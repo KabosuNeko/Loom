@@ -173,6 +173,7 @@ struct Monitor {
   int nmaster;
   int num;
   int by;             /* bar geometry */
+  int bx, bw;         /* bar geometry */
   int mx, my, mw, mh; /* screen size */
   int wx, wy, ww, wh; /* window area  */
   int gappih;         /* horizontal gap between windows */
@@ -536,7 +537,7 @@ void buttonpress(XEvent *e) {
       arg.ui = 1 << i;
     } else if (ev->x < x + TEXTW(selmon->ltsymbol))
       click = ClkLtSymbol;
-    else if (ev->x > selmon->ww - (int)TEXTW(stext) - getsystraywidth())
+    else if (ev->x > selmon->bw - (int)TEXTW(stext) - getsystraywidth())
       click = ClkStatusText;
     else
       click = ClkWinTitle;
@@ -883,7 +884,7 @@ int drawstatusbar(Monitor *m, int bh, char *stext) {
   text = p;
 
   w += 2; /* 1px padding on both sides */
-  ret = x = m->ww - stw - w;
+  ret = x = m->bw - stw - w;
 
   drw_setscheme(drw, scheme[LENGTH(colors)]);
   drw->scheme[ColFg] = scheme[SchemeNorm][ColFg];
@@ -982,7 +983,7 @@ void drawbar(Monitor *m) {
 
   /* draw status first so it can be overdrawn by tags later */
   if (m == selmon) {
-    tw = m->ww - drawstatusbar(m, bh, stext);
+    tw = m->bw - drawstatusbar(m, bh, stext);
   }
 
   resizebarwin(m);
@@ -1010,7 +1011,7 @@ void drawbar(Monitor *m) {
   drw_setscheme(drw, scheme[SchemeNorm]);
   x = drw_text(drw, x, 0, w, bh, lrpad / 2, m->ltsymbol, 0);
 
-  if ((w = m->ww - tw - x) > bh) {
+  if ((w = m->bw - tw - x) > bh) {
     if (m->sel) {
       drw_setscheme(drw, scheme[SchemeNorm]);
       drw_text(drw, x, 0, w, bh, lrpad / 2, m->sel->name, 0);
@@ -1021,7 +1022,7 @@ void drawbar(Monitor *m) {
       drw_rect(drw, x, 0, w, bh, 1, 1);
     }
   }
-  drw_map(drw, m->barwin, 0, 0, m->ww - stw, bh);
+  drw_map(drw, m->barwin, 0, 0, m->bw - stw, bh);
 }
 
 void drawbars(void) {
@@ -1693,10 +1694,10 @@ removesystrayicon(Client *i)
 
 void
 resizebarwin(Monitor *m) {
-  unsigned int w = m->ww;
+  unsigned int w = m->bw;
   if (showsystray && m == systraytomon(m) && !systrayonleft)
     w -= getsystraywidth();
-  XMoveResizeWindow(dpy, m->barwin, m->wx, m->by, w, bh);
+  XMoveResizeWindow(dpy, m->barwin, m->bx, m->by, w, bh);
 }
 
 void resize(Client *c, int x, int y, int w, int h, int interact) {
@@ -2270,14 +2271,21 @@ void updatebars(void) {
 }
 
 void updatebarpos(Monitor *m) {
+  int y_pad = enablegaps ? m->gappoh : 0;
+  int x_pad = enablegaps ? m->gappov : 0;
   m->wy = m->my;
   m->wh = m->mh;
   if (m->showbar) {
-    m->wh -= bh;
-    m->by = m->topbar ? m->wy : m->wy + m->wh;
-    m->wy = m->topbar ? m->wy + bh : m->wy;
-  } else
+    m->wh -= bh + y_pad;
+    m->by = m->topbar ? m->wy + y_pad : m->wy + m->wh;
+    m->wy = m->topbar ? m->wy + bh + y_pad : m->wy;
+    m->bx = m->wx + x_pad;
+    m->bw = m->ww - 2 * x_pad;
+  } else {
     m->by = -bh;
+    m->bx = m->wx;
+    m->bw = m->ww;
+  }
 }
 
 void updateclientlist() {
@@ -2489,7 +2497,7 @@ updatesystray(void)
   XWindowChanges wc;
   Client *i;
   Monitor *m = systraytomon(NULL);
-  unsigned int x = m->mx + m->mw;
+  unsigned int x = m->bx + m->bw;
   unsigned int sw = TEXTW(stext) - lrpad + systrayspacing;
   unsigned int w = 1;
 
