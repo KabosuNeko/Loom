@@ -107,6 +107,7 @@ cd ~/Loom && stow -n -t ~ home
 | **attachaside** | New clients attach to stack side instead of master |
 | **actualfullscreen** | Real fullscreen |
 | **systray** | System tray |
+| **floating bar** | Bar floats inset by gaps; Alt+0 toggles gaps and bar placement |
 
 ### st
 | Patch | Description |
@@ -117,6 +118,7 @@ cd ~/Loom && stow -n -t ~ home
 | **harfbuzz** | Ligature support |
 | **graphics/kitty** | Kitty image protocol (view images in terminal) |
 | **scrollback** | Scroll back (Shift+PageUp/Down) |
+| **wheel scroll** | Mouse wheel scrolls scrollback on the primary screen, sends Ctrl+Y/Ctrl+E to alt-screen apps (universcroll) |
 | **externalpipe** | Pipe terminal content to external command (Ctrl+Shift+F9) |
 | **clipboard** | Copy/paste clipboard (Ctrl+Shift+C/V) |
 | **blink** | Blinking text support |
