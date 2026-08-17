@@ -1168,6 +1168,12 @@ tswapscreen(void)
 	tfulldirt();
 }
 
+int
+tisaltscr(void)
+{
+	return IS_SET(MODE_ALTSCREEN);
+}
+
 void
 kscrollup(const Arg *a)
 {

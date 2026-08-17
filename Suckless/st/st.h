@@ -26,6 +26,14 @@
 // not a 24-bit color because the 25-th bit is not set.
 #define DECOR_DEFAULT_COLOR	0x0ffffff
 
+/* mouse shortcuts screen flag: 0 matches any screen */
+enum mouse_shortcut_screen {
+	S_PRI = -1,
+	S_ALT = 1
+};
+
+int tisaltscr(void);
+
 enum glyph_attribute {
 	ATTR_NULL       = 0,
 	ATTR_BOLD       = 1 << 0,
