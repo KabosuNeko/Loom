@@ -10,19 +10,14 @@ if [ -d /etc/X11/xinit/xinitrc.d ]; then
     unset f
 fi
 
-# >>> wallpaper.sh managed >>>
-feh --bg-fill "/home/mibanh/Pictures/Wallpapers/sunset.jpg" &
-wal -n -o "$HOME/.config/wal/deploy.sh" -i "/home/mibanh/Pictures/Wallpapers/sunset.jpg"
-# <<< wallpaper.sh managed <<<
-
+[ -f "$HOME/.Xresources" ] && xrdb -merge "$HOME/.Xresources"
+# Ringo's island is transparent outside the pill: it needs a compositor
 picom &
-dunst &
-slstatus &
-clipmenud &
+# Ringo: bar, launcher, notifications, wallpaper, night light, clipboard history, polkit
+ringo-shell &
 fcitx5 -d &
-redshift &
-lxqt-policykit-agent &
-xautolock -time 10 -notify 10 -notifier "notify-send 'Locking in 10s'" -locker "slock" -detectsleep &
-xset r rate 200 35 &
+xset r rate 200 35
+xset s 600 600
+xss-lock -- slock &
 
 exec dwm

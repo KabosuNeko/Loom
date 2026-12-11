@@ -147,10 +147,10 @@ else
 fi
 
 # ─── Build suckless tools ────────────────────────────────────────────────
-read -p "===> Build and install suckless tools (dwm, slstatus, st, slock, dmenu)? (y/n): " confirm
+read -p "===> Build and install suckless tools (dwm, st, slock)? (y/n): " confirm
 if [[ $confirm == [yY] ]]; then
     echo "==> Building suckless tools..."
-    for tool in dwm slstatus st slock dmenu; do
+    for tool in dwm st slock; do
         echo "  -> Building $tool..."
         if ! sudo make -C "$DOTDIR/Suckless/$tool" clean install; then
             echo "XXX [ERROR] Failed to build $tool." >&2

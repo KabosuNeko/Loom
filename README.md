@@ -10,6 +10,8 @@
 
 My personal suckless builds and dwm dots files. This setup is built around **dwm** (dynamic window manager), focusing on minimalism, performance, and a cozy aesthetic.
 
+The bar, launcher, notifications, wallpaper, night light and clipboard history come from [Ringo](https://github.com/KabosuNeko/Ringo)'s Quickshell island, which runs on X11 as well as on niri. Install Ringo first (its `install.sh`, or stow + build its backend); dwm here has no bar of its own.
+
 ## Preview
 
 | <img width="1920" height="1080" alt="screenshot_1" src="https://github.com/user-attachments/assets/3c77d4fe-aa25-4cb8-a883-68528fc93283" /> | <img width="1920" height="1080" alt="screenshot_2" src="https://github.com/user-attachments/assets/fe898bd1-e3b4-489e-a8cf-27a260b878dc" /> |
@@ -31,7 +33,7 @@ chmod +x install.sh
 The script automates everything:
 1. Installs xlibre and all dependencies from `pkg.txt` (official repo + AUR via yay)
 2. Deploys dotfiles via GNU Stow (symlinks into `~/.config`, `~/.local/bin`, etc.)
-3. Builds and installs `dwm`,`dmenu`, `slstatus`, `st`, `slock` from source
+3. Builds and installs `dwm`, `st`, `slock` from source
 
 Start your session with `startx` to launch dwm.
 
@@ -76,7 +78,7 @@ All dependencies are listed in [`pkg.txt`](pkg.txt).
 stow --restow --no-folding -t ~ home
 
 # Build suckless tools
-for tool in dwm dmenu slstatus st slock; do
+for tool in dwm st slock; do
     sudo make -C "Suckless/$tool" clean install
 done
 ```
@@ -97,17 +99,18 @@ cd ~/Loom && stow -n -t ~ home
 ## Patches
 
 ### dwm
+
+dwm **6.8**, each patch from dwm.suckless.org in its own commit, plus `dock.c` (written for Loom).
+
 | Patch | Description |
 |---|---|
 | **vanitygaps** | 13 layouts (tile, bstack, bstackhoriz, grid, nrowgrid, horizgrid, gaplessgrid, spiral, dwindle, deck, centeredmaster, centeredfloatingmaster) + gap controls |
-| **cfact** | Per-client factor adjustment (Shift+H/L/O) |
-| **movestack** | Move clients in stack (Shift+J/K) |
-| **xrdb** | Reload X resources (Super+F5) |
-| **warp** | Focus warp to client on switch |
+| **cfacts** | Per-client factor adjustment (Shift+H/L/O) |
+| **push_no_master** | Move clients in stack (Shift+J/K) |
+| **xrdb** | Border colors from pywal's `*color0/4/8`; reloads by itself when `xrdb` merges new ones (Super+F5 by hand) |
 | **attachaside** | New clients attach to stack side instead of master |
 | **actualfullscreen** | Real fullscreen |
-| **systray** | System tray |
-| **floating bar** | Bar floats inset by gaps; Alt+0 toggles gaps and bar placement |
+| **dock.c** | External bar: EWMH docks are not tiled, their struts are reserved, they stay above windows (not above fullscreen) and may take the keyboard. Publishes `_DWM_MONITORS` (geometry, viewed/occupied/urgent tags, focus) and views a tag on `_NET_CURRENT_DESKTOP` (`xdotool set_desktop N`) |
 
 ### st
 | Patch | Description |
@@ -124,19 +127,6 @@ cd ~/Loom && stow -n -t ~ home
 | **blink** | Blinking text support |
 | **synchronized updates** | Synchronized terminal updates |
 
-### dmenu
-| Patch | Description |
-|---|---|
-| **center** | Center on screen |
-| **xresources** | Load colors from X resources |
-| **mouse support** | Basic mouse support |
-| **alpha** | Transparency (opacity 0.8) |
-
-### slstatus
-| Feature | Description |
-|---|---|
-| **status2d colors** | `^C#[HEX]^`/`^d^` format in status bar |
-
 ### slock
 Vanilla — no patches, only basic color config.
 
@@ -145,16 +135,17 @@ Vanilla — no patches, only basic color config.
 | Key Combination | Action |
 | --------------- | ------ |
 | `Super + Enter` | Open Terminal (st) |
-| `Super + D`     | Open Launcher (dmenu) |
+| `Super + D`     | Launcher (Ringo) |
+| `Super + Shift + V` | Clipboard history (Ringo) |
+| `Super + Shift + P` | Power menu (Ringo) |
+| `Super + Ctrl + C`  | Control center (Ringo) |
 | `Super + Q`     | Close Window |
 | `Super + Shift + Q` | Quit dwm |
 | `Super + S`     | Take Screenshot |
 | `Super + Shift + S`     | Take Screenshot (fullscreen) |
 | `Super + Shift + R`     | Screen recorder |
-| `Super + R`     | Open Projects (dmenu) |
-| `Super + O`     | Tmux Sessions (dmenu) |
 | `Super + F`     | Fullscreen |
-| `Alt + W`       | Wallpaper Picker |
+| `Alt + W`       | Wallpaper switcher (Ringo) |
 
 ---
 

@@ -98,11 +98,33 @@ dockunmap(Window w)
 	return 1;
 }
 
+/* a dock that turns its input hint on (a launcher opening) takes the keyboard;
+ * turning it off hands the keyboard back to the selected client */
+static void
+dockinputhint(Window w)
+{
+	XWMHints *wmh = XGetWMHints(dpy, w);
+	Window cur;
+	int rev;
+
+	if (wmh && (wmh->flags & InputHint) && wmh->input)
+		XSetInputFocus(dpy, w, RevertToPointerRoot, CurrentTime);
+	else {
+		XGetInputFocus(dpy, &cur, &rev);
+		if (cur == w)
+			focus(NULL);
+	}
+	if (wmh)
+		XFree(wmh);
+}
+
 static void
 dockproperty(Window w, Atom prop)
 {
-	if ((prop == atomstrut || prop == atomstrutpartial) && isdockwin(w))
+	if (prop == atomstrut || prop == atomstrutpartial)
 		dockrelayout();
+	else if (prop == XA_WM_HINTS)
+		dockinputhint(w);
 }
 
 /* reads the 12 _NET_WM_STRUT_PARTIAL values, widening a plain _NET_WM_STRUT */

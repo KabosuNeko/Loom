@@ -92,7 +92,6 @@ static const Key keys[] = {
 	{ Mod1Mask,                     XK_w,      spawn,          RINGO("wallpaperSwitcher", "toggle") },
 	{ MODKEY|ControlMask,           XK_c,      spawn,          RINGO("controlCenter", "toggle") },
 	{ MODKEY|ControlMask,           XK_s,      spawn,          RINGO("settings", "toggle") },
-	{ MODKEY,                       XK_slash,  spawn,          RINGO("keybinds", "toggle") },
 	/* media, volume and brightness: Ringo's OSD follows PipeWire and the backlight */
 	{ 0, XF86XK_AudioRaiseVolume,              spawn,          SHCMD("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 2%+") },
 	{ 0, XF86XK_AudioLowerVolume,              spawn,          SHCMD("wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-") },
@@ -109,7 +108,6 @@ static const Key keys[] = {
 	{ MODKEY,                       XK_s,      spawn,          SHCMD("~/.local/bin/screenshot") },
 	{ MODKEY|ShiftMask,             XK_s,      spawn,          SHCMD("~/.local/bin/screenshot full") },
 	{ MODKEY|ShiftMask,             XK_r,      spawn,          SHCMD("~/.local/bin/recorder") },
-	{ MODKEY,                       XK_o,      spawn,          SHCMD("~/.local/bin/tmux") },
 	/* apps */
 	{ MODKEY,                       XK_Return, spawn,          {.v = termcmd } },
 	{ MODKEY,                       XK_w,      spawn,          {.v = firefoxcmd } },
