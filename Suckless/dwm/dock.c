@@ -28,6 +28,8 @@ static void dockpublish(void);
 static void docksetup(void);
 
 static Window docks[MAXDOCKS];
+/* the dock holding the keyboard: pointer crossings must not take it back */
+static Window dockkeyboard;
 static int ndocks;
 static Atom atomdock, atomstrut, atomstrutpartial, atommonitors;
 
@@ -93,6 +95,8 @@ dockunmap(Window w)
 	if (i == ndocks)
 		return 0;
 	docks[i] = docks[--ndocks];
+	if (dockkeyboard == w)
+		dockkeyboard = None;
 	dockrelayout();
 	focus(NULL);
 	return 1;
@@ -107,9 +111,12 @@ dockinputhint(Window w)
 	Window cur;
 	int rev;
 
-	if (wmh && (wmh->flags & InputHint) && wmh->input)
+	if (wmh && (wmh->flags & InputHint) && wmh->input) {
+		dockkeyboard = w;
 		XSetInputFocus(dpy, w, RevertToPointerRoot, CurrentTime);
-	else {
+	} else {
+		if (dockkeyboard == w)
+			dockkeyboard = None;
 		XGetInputFocus(dpy, &cur, &rev);
 		if (cur == w)
 			focus(NULL);
