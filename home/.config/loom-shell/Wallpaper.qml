@@ -15,6 +15,29 @@ Singleton {
 
   function apply(path) { Settings.s.wallpaper = path }
 
+  // grid thumbnails: 480x300 JPEGs named by the md5 of the wallpaper's path; thumbsMade bumps when a pass ends
+  readonly property string thumbDir: Quickshell.env("HOME") + "/.cache/loom/thumbs"
+  property int thumbsMade: 0
+  function thumb(path) { return "file://" + thumbDir + "/" + Qt.md5(path) + ".jpg?" + thumbsMade }
+  function makeThumbs() { if (!thumbs.running) thumbs.running = true }
+  readonly property bool thumbsBusy: thumbs.running
+
+  // another picture from the folder, never the current one
+  function random() { if (!pick.running) pick.running = true }
+  Process {
+    id: pick
+    command: ["sh", "-c", 'find "$1" -maxdepth 1 -type f \\( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" \\) ! -path "$2" | shuf -n 1',
+              "sh", root.dir, root.current]
+    stdout: StdioCollector { onStreamFinished: if (text.trim() !== "") root.apply(text.trim()) }
+  }
+  Process {
+    id: thumbs
+    command: ["sh", "-c", 'mkdir -p "$1"; for f in "$2"/*; do case $(printf %s "${f##*.}" | tr A-Z a-z) in jpg|jpeg|png|webp) ;; *) continue ;; esac; '
+      + 't="$1/$(printf %s "$f" | md5sum | cut -d" " -f1).jpg"; [ -f "$t" ] || magick "$f[0]" -thumbnail 480x300^ -gravity center -extent 480x300 -quality 85 "$t"; done',
+      "sh", root.thumbDir, root.dir]
+    onExited: root.thumbsMade++
+  }
+
   function repaint() {
     if (current === "") return
     error = ""

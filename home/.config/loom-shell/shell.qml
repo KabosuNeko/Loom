@@ -48,6 +48,11 @@ ShellRoot {
   }
 
   LazyLoader {
+    active: Panels.wallpaperOpen
+    WallpaperPicker { screen: root.focusedScreen }
+  }
+
+  LazyLoader {
     active: Panels.layoutAt >= 0
     LayoutPopup { screen: root.focusedScreen }
   }
@@ -92,6 +97,12 @@ ShellRoot {
   IpcHandler {
     target: "picker"
     function open(mode: string): void { Panels.openPicker(mode) }
+  }
+
+  IpcHandler {
+    target: "wallpaper"
+    function toggle(): void { Panels.wallpaperOpen = !Panels.wallpaperOpen }
+    function random(): void { Wallpaper.random() }
   }
 
   IpcHandler {

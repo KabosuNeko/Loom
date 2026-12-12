@@ -238,7 +238,7 @@ PanelWindow {
     Pill {
       visible: Settings.shown("tray")
       Label {
-        value: bar.trayOpen ? "<" : ">"
+        icon: bar.trayOpen ? "󰅂" : "󰅁"
         onClicked: bar.trayOpen = !bar.trayOpen
       }
     }

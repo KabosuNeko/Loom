@@ -26,6 +26,7 @@ PanelWindow {
     { id: "monitor", icon: "󰍹", name: "Monitor" }
   ]
   readonly property var page: pages.find(p => p.id === Panels.settingsPage) ?? pages[0]
+  function step(d) { Panels.settingsPage = pages[(pages.indexOf(page) + d + pages.length) % pages.length].id }
   readonly property var sources: ({ network: "CcNetwork.qml", bluetooth: "CcBluetooth.qml", monitor: "CcMonitor.qml" })
 
   anchors { top: true; bottom: true; left: true; right: true }
@@ -45,6 +46,8 @@ PanelWindow {
     border.color: Theme.surface2
     focus: true
     Keys.onEscapePressed: Panels.settingsOpen = false
+    Keys.onUpPressed: win.step(-1)
+    Keys.onDownPressed: win.step(1)
 
     MouseArea { anchors.fill: parent }
 

@@ -54,3 +54,17 @@ assert.strictEqual(defaultFor(setDefaults("", ["a/b"], "x.desktop"), "a/b"), "x.
 const m2 = setDefaults("[Default Applications]\na/b=y.desktop;\n\n[Other]\nk=v\n", ["a/b"], "x.desktop")
 assert.strictEqual(m2, "[Default Applications]\na/b=x.desktop;\n\n[Other]\nk=v\n")
 console.log("mimeapps.js: ok")
+
+// pages and IPC that keys and buttons name must exist: Cc<Name>.qml / Set<Name>.qml are loaded by name
+const dir = __dirname + "/../home/.config/loom-shell/"
+const qml = fs.readdirSync(dir).filter(f => f.endsWith(".qml")).map(f => fs.readFileSync(dir + f, "utf8")).join("\n")
+const dwmConf = fs.readFileSync(__dirname + "/../Suckless/dwm/config.def.h", "utf8")
+const pageIds = file => [...src(file).matchAll(/\{ id: "([a-z]+)", icon:/g)].map(m => m[1])
+const ccPages = pageIds("ControlCenter.qml"), setPages = pageIds("SettingsWindow.qml")
+const used = re => [...(qml + dwmConf).matchAll(re)].map(m => m[1])
+for (const id of used(/(?:Panels\.toggle\("|ccPage = "|LOOM\("cc", "open )([a-z]+)/g)) assert(ccPages.includes(id), "no control center page " + id)
+for (const id of used(/(?:Panels\.openSettings\("|LOOM\("settings", "open )([a-z]+)/g)) assert(setPages.includes(id), "no settings page " + id)
+const ipc = {}
+for (const m of src("shell.qml").matchAll(/target: "(\w+)"([\s\S]*?)\n  \}/g)) ipc[m[1]] = [...m[2].matchAll(/function (\w+)\(/g)].map(f => f[1])
+for (const m of dwmConf.matchAll(/LOOM\("(\w+)", "(\w+)/g)) assert((ipc[m[1]] ?? []).includes(m[2]), "no IPC " + m[1] + " " + m[2])
+console.log("pages and IPC: ok")

@@ -98,7 +98,8 @@ static const Key keys[] = {
 	{ MODKEY,                       XK_r,      spawn,          LOOM("picker", "open repos") },
 	{ MODKEY,                       XK_o,      spawn,          LOOM("picker", "open tmux") },
 	{ MODKEY,                       XK_p,      spawn,          LOOM("colorPicker", "toggle") },
-	{ Mod1Mask,                     XK_w,      spawn,          LOOM("cc", "open wallpaper") },
+	{ MODKEY|ControlMask,           XK_w,      spawn,          LOOM("wallpaper", "toggle") },
+	{ MODKEY|ControlMask|ShiftMask, XK_w,      spawn,          LOOM("wallpaper", "random") },
 	/* media, volume and brightness; the shell's OSD follows PipeWire, brightness asks for it */
 	{ 0, XF86XK_AudioRaiseVolume,              spawn,          SHCMD("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 2%+") },
 	{ 0, XF86XK_AudioLowerVolume,              spawn,          SHCMD("wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-") },

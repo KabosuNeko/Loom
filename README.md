@@ -133,7 +133,8 @@ Vanilla — no patches, only basic color config.
 | `Super + Enter` | Open Terminal (kitty) |
 | `Super + Shift + P` | Control center, power page |
 | `Super + Ctrl + C`  | Control center |
-| `Alt + W`       | Wallpaper (control center page) |
+| `Super + Ctrl + W` | Wallpaper picker (arrows, Enter, type to filter, Esc) |
+| `Super + Ctrl + Shift + W` | Random wallpaper |
 | `Super + D`     | App launcher |
 | `Super + W`     | Open windows on every tag |
 | `Super + Shift + S` | Settings |

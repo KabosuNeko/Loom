@@ -65,6 +65,23 @@ ColumnLayout {
     T { text: page.locale || "unknown" }
   }
 
+  T { text: "Clipboard"; font.bold: true; Layout.topMargin: 6 }
+  Setting {
+    label: "Keep clipboard history"
+    hint: "Copied text for Super+Shift+V, in memory only; passwords you copy land here too"
+    Toggle { checked: Settings.s.clipboardHistory; onToggled: c => Settings.s.clipboardHistory = c }
+  }
+  Setting {
+    label: "Forget after"
+    hint: "0 keeps entries until the shell restarts"
+    Range { value: Settings.s.clipboardForgetMinutes; from: 0; to: 120; step: 5; suffix: " min"; onMoved: v => Settings.s.clipboardForgetMinutes = v }
+  }
+  Setting {
+    label: "History"
+    hint: Clipboard.history.length + " entries"
+    Button { text: "Clear"; enabled: Clipboard.history.length > 0; onClicked: Clipboard.wipe() }
+  }
+
   RowLayout {
     Layout.topMargin: 6
     T { text: "Health"; font.bold: true; Layout.fillWidth: true }

@@ -19,7 +19,7 @@ PanelWindow {
         .sort((a, b) => a.name.localeCompare(b.name))
         .map(a => ({ name: a.name, sub: a.comment || a.genericName, icon: a.icon, run: () => a.execute() }))
     if (mode === "clipboard")
-      return Clipboard.history.map(t => ({ name: t.split("\n")[0], glyph: "󰅍", run: () => Quickshell.clipboardText = t }))
+      return Clipboard.history.map(h => ({ name: h.text.split("\n")[0], glyph: "󰅍", run: () => Quickshell.clipboardText = h.text }))
     if (mode === "keybinds")
       return Parse.parseKeys(lines.join("\n")).map(k => ({ name: k.keys, detail: k.action, glyph: "󰌌", run: () => {} }))
     if (mode === "repos")
@@ -41,7 +41,7 @@ PanelWindow {
     { id: "tmux", glyph: "", name: "Tmux" }, { id: "keybinds", glyph: "󰌌", name: "Keys" }
   ]
   readonly property var items: all.filter(i => [i.name, i.detail, i.sub].join(" ").toLowerCase().includes(search.text.toLowerCase()))
-  readonly property string empty: ({ clipboard: "Clipboard history is empty", repos: "No folders in ~/Projects",
+  readonly property string empty: ({ clipboard: Settings.s.clipboardHistory ? "Clipboard history is empty" : "Clipboard history is off (Settings > System)", repos: "No folders in ~/Projects",
                                      tmux: "No tmux sessions" })[mode] ?? "Nothing found"
 
   function pick(item) {

@@ -11,12 +11,17 @@ Singleton {
   readonly property alias s: adapter
   property bool loaded: false
 
+  Timer { id: save; interval: 300; onTriggered: file.writeAdapter() }
+  // a change still waiting when the shell quits is written now
+  Component.onDestruction: if (save.running) file.writeAdapter()
+
   FileView {
     id: file
     path: Quickshell.env("HOME") + "/.local/state/loom-shell/settings.json"
     watchChanges: true
     onFileChanged: reload()
-    onAdapterUpdated: writeAdapter()
+    // a slider drag changes the adapter many times a second: write once it settles
+    onAdapterUpdated: save.restart()
     onLoaded: root.loaded = true
     // first run: no file yet, write the defaults
     onLoadFailed: err => { if (err === FileViewError.FileNotFound) writeAdapter(); root.loaded = true }
@@ -40,6 +45,9 @@ Singleton {
       // bar widgets, by name: battery visualizer media tray notifications clipboard
       // network bluetooth volume brightness awake recorder updates
       property var barHidden: []
+      // clipboard history for the picker; 0 keeps entries until the shell restarts
+      property bool clipboardHistory: true
+      property int clipboardForgetMinutes: 0
       property int barHeight: 34
       property real barScale: 1
 

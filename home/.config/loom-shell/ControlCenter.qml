@@ -18,6 +18,7 @@ PanelWindow {
     { id: "notifications", icon: "󰂚", name: "Notifications" }
   ]
   readonly property var page: pages.find(p => p.id === Panels.ccPage) ?? pages[0]
+  function step(d) { Panels.ccPage = pages[(pages.indexOf(page) + d + pages.length) % pages.length].id }
 
   anchors { top: true; bottom: true; left: true; right: true }
   exclusionMode: ExclusionMode.Ignore
@@ -40,6 +41,8 @@ PanelWindow {
     border.color: Theme.surface2
     focus: true
     Keys.onEscapePressed: Panels.ccOpen = false
+    Keys.onUpPressed: win.step(-1)
+    Keys.onDownPressed: win.step(1)
 
     MouseArea { anchors.fill: parent }
 

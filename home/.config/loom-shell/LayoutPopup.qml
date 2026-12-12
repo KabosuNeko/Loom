@@ -28,7 +28,7 @@ PanelWindow {
       anchors { fill: parent; margins: 12 }
       spacing: 8
       T { text: "Layout"; size: 2; font.bold: true }
-      CcLayout { width: parent.width }
+      CcLayout { width: parent.width; focus: true }
     }
   }
 }
