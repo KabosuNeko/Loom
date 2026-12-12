@@ -32,6 +32,7 @@ PanelWindow {
 
   Rectangle {
     id: panel
+    transform: Appear { target: panel }
     x: Math.round((parent.width - width) / 2)
     y: Theme.barHeight + 6
     width: 500

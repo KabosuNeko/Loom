@@ -61,6 +61,11 @@ ColumnLayout {
       }
     }
   }
+  Setting {
+    label: "Panel opacity"
+    hint: "The bar, control center, settings, launcher and popups"
+    Range { value: Settings.s.panelOpacity; from: 0.5; to: 1; step: 0.05; decimals: 2; onMoved: v => Settings.s.panelOpacity = v }
+  }
 
   T { text: "Text"; font.bold: true; Layout.topMargin: 6 }
   Setting {

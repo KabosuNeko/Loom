@@ -52,6 +52,8 @@ Singleton {
       property int clipboardForgetMinutes: 0
       property int barHeight: 34
       property real barScale: 1
+      // how much of the desktop the bar, panels and popups hide (1: solid)
+      property real panelOpacity: 0.9
 
       // notifications
       property bool dnd: false

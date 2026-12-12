@@ -37,6 +37,8 @@ PanelWindow {
   MouseArea { anchors.fill: parent; onClicked: Panels.settingsOpen = false }
 
   Rectangle {
+    id: panel
+    transform: Appear { target: panel }
     x: Math.round((parent.width - width) / 2)
     y: Math.round((parent.height - height) / 2)
     width: 780

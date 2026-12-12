@@ -13,7 +13,7 @@ ColumnLayout {
 
     Rectangle {
       implicitWidth: 120; implicitHeight: 120; radius: Theme.radius
-      color: Theme.surface
+      color: Theme.card
       clip: true
       T { anchors.centerIn: parent; text: "󰝚"; size: 24; color: Theme.dim }
       Image { anchors.fill: parent; source: p?.trackArtUrl ?? ""; fillMode: Image.PreserveAspectCrop; asynchronous: true }
@@ -64,7 +64,7 @@ ColumnLayout {
         implicitWidth: label.implicitWidth + 16
         implicitHeight: 22
         radius: Theme.radius
-        color: modelData === Media.player ? Theme.accent : Theme.surface
+        color: modelData === Media.player ? Theme.accent : Theme.card
         T { id: label; anchors.centerIn: parent; text: parent.modelData.identity; size: -1; color: parent.modelData === Media.player ? Theme.bg : Theme.fg }
         TapHandler { onTapped: Media.chosen = parent.modelData }
       }

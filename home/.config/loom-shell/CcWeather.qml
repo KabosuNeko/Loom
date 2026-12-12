@@ -31,7 +31,7 @@ ColumnLayout {
       Layout.fillWidth: true
       implicitHeight: 32
       radius: Theme.radius
-      color: Theme.surface
+      color: Theme.card
       RowLayout {
         anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
         T { Layout.preferredWidth: 110; text: Qt.formatDate(new Date(modelData.date + "T00:00"), "ddd dd/MM") }

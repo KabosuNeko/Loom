@@ -23,7 +23,7 @@ ColumnLayout {
       width: ListView.view.width
       implicitHeight: col.implicitHeight + 16
       radius: Theme.radius
-      color: Theme.surface
+      color: Theme.card
 
       Column {
         id: col

@@ -15,7 +15,7 @@ ColumnLayout {
     Layout.fillWidth: true
     implicitHeight: 66
     radius: Theme.radius
-    color: Theme.surface
+    color: Theme.card
 
     Row {
       anchors { fill: parent; margins: 10 }
@@ -49,7 +49,7 @@ ColumnLayout {
         Layout.fillWidth: true
         implicitHeight: 76
         radius: Theme.radius
-        color: Theme.surface
+        color: Theme.card
 
         Row {
           anchors { fill: parent; margins: 10 }
@@ -82,7 +82,7 @@ ColumnLayout {
         Layout.fillWidth: true
         implicitHeight: 56
         radius: Theme.radius
-        color: Theme.surface
+        color: Theme.card
 
         Row {
           anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }

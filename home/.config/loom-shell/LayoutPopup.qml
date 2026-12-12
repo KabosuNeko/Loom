@@ -11,6 +11,8 @@ PanelWindow {
   MouseArea { anchors.fill: parent; onClicked: Panels.layoutAt = -1 }
 
   Rectangle {
+    id: panel
+    transform: Appear { target: panel }
     x: Math.round(Math.max(8, Math.min(parent.width - width - 8, Panels.layoutAt - 20)))
     y: Theme.barHeight + 6
     width: 420

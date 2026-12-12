@@ -81,6 +81,8 @@ PanelWindow {
 
   // wallpaper on the left, a prompt-style header and list on the right
   Rectangle {
+    id: panel
+    transform: Appear { target: panel }
     x: Math.round((parent.width - width) / 2)
     y: Math.round((parent.height - height) / 2)
     width: win.mode === "keybinds" ? 1000 : 860
@@ -181,7 +183,7 @@ PanelWindow {
 
       Rectangle {
         anchors { top: field.bottom; topMargin: 8; bottom: parent.bottom; left: parent.left; right: parent.right }
-        color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.5)
+        color: Theme.card
         radius: Theme.radius
         border.color: Theme.surface2
 

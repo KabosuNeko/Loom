@@ -12,7 +12,7 @@ Rectangle {
   implicitWidth: size
   implicitHeight: size
   radius: Theme.radius
-  color: active ? Theme.accent : hover.hovered ? Theme.surface2 : Theme.surface
+  color: active ? Theme.accent : hover.hovered ? Theme.surface2 : Theme.card
 
   Text {
     anchors.centerIn: parent
