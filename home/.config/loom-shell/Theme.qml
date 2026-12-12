@@ -10,11 +10,13 @@ Singleton {
   readonly property string font: "Maple Mono NF"
   readonly property int fontSize: 12
   readonly property int barHeight: 26
+  readonly property int radius: 4
 
   property color bg: "#161616"
   property color fg: "#dadada"
   property color accent: "#979797"
   readonly property color surface: Qt.lighter(bg, 1.6)
+  readonly property color surface2: Qt.lighter(bg, 2.2)
   readonly property color dim: Qt.darker(fg, 1.8)
 
   FileView {

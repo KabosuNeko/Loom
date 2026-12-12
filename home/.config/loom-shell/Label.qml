@@ -9,7 +9,7 @@ Text {
   signal clicked(var mouse)
   signal wheel(int delta)
 
-  text: value ? icon + " " + value : icon
+  text: [icon, value].filter(s => s !== "").join(" ")
   color: Theme.fg
   font.family: Theme.font
   font.pixelSize: Theme.fontSize

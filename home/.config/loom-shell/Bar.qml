@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
-import Quickshell.Services.Mpris
 import Quickshell.Services.Pipewire
 import Quickshell.Services.SystemTray
 import Quickshell.Services.UPower
@@ -14,7 +13,7 @@ PanelWindow {
 
   required property var modelData
   readonly property var monitor: Dwm.monitorAt(modelData)
-  readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0] ?? null
+  readonly property var player: Media.player
   readonly property var sink: Pipewire.defaultAudioSink
   readonly property var battery: UPower.displayDevice
   readonly property var netDevice: Networking.devices.values.find(d => d.connected) ?? null
@@ -71,13 +70,11 @@ PanelWindow {
     anchors.centerIn: parent
     spacing: 14
 
-    Text {
-      text: Qt.formatDateTime(clock.date, "MMM dd  hh:mm").toUpperCase()
-      color: Theme.fg
-      font.family: Theme.font
-      font.pixelSize: Theme.fontSize
+    Label {
+      value: Qt.formatDateTime(clock.date, "MMM dd  hh:mm").toUpperCase()
       font.bold: true
       font.letterSpacing: 1
+      onClicked: Panels.toggle("home")
     }
 
     Label {
@@ -90,7 +87,7 @@ PanelWindow {
         return s.length > 48 ? s.slice(0, 47) + "…" : s
       }
       color: Theme.dim
-      onClicked: bar.player.togglePlaying()
+      onClicked: mouse => mouse.button === Qt.RightButton ? Panels.toggle("media") : bar.player.togglePlaying()
     }
   }
 
@@ -133,14 +130,14 @@ PanelWindow {
     Label {
       icon: !bar.netDevice ? "󰖪" : bar.netDevice.type === DeviceType.Wifi ? "󰖩" : "󰈀"
       color: bar.netDevice ? Theme.fg : Theme.dim
-      onClicked: Quickshell.execDetached(["st", "-e", "nmtui"])
+      onClicked: Panels.toggle("network")
     }
 
     Label {
       visible: bar.adapter !== null
       icon: !bar.adapter?.enabled ? "󰂲" : bar.adapter.devices.values.some(d => d.connected) ? "󰂱" : "󰂯"
       color: bar.adapter?.enabled ? Theme.fg : Theme.dim
-      onClicked: bar.adapter.enabled = !bar.adapter.enabled
+      onClicked: Panels.toggle("bluetooth")
     }
 
     Label {
@@ -148,7 +145,7 @@ PanelWindow {
       visible: audio !== null
       icon: audio?.muted ? "󰝟" : "󰕾"
       value: audio ? Math.round(audio.volume * 100) + "%" : ""
-      onClicked: audio.muted = !audio.muted
+      onClicked: mouse => mouse.button === Qt.RightButton ? Panels.toggle("audio") : audio.muted = !audio.muted
       onWheel: delta => audio.volume = Math.max(0, Math.min(1.5, audio.volume + (delta > 0 ? 0.05 : -0.05)))
     }
 
@@ -159,6 +156,13 @@ PanelWindow {
       icon: charging ? "󰂄" : ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"][Math.min(9, Math.floor(level / 10))]
       value: level + "%"
       color: level <= 15 && !charging ? Theme.accent : Theme.fg
+      onClicked: Panels.toggle("power")
+    }
+
+    Label {
+      icon: "󰐥"
+      color: Panels.ccOpen ? Theme.accent : Theme.fg
+      onClicked: Panels.toggle("power")
     }
   }
 }

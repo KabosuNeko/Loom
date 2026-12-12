@@ -10,7 +10,7 @@
 
 My personal suckless builds and dwm dots files. This setup is built around **dwm** (dynamic window manager), focusing on minimalism, performance, and a cozy aesthetic.
 
-The bar, launcher, notifications, wallpaper, night light and clipboard history come from [Ringo](https://github.com/KabosuNeko/Ringo)'s Quickshell island, which runs on X11 as well as on niri. Install Ringo first (its `install.sh`, or stow + build its backend); dwm here has no bar of its own.
+The bar, control center and notifications come from `loom-shell` (`home/.config/loom-shell`), a pure-QML Quickshell config started by `.xinitrc`; dwm here has no bar of its own. Its IPC: `qs ipc -p ~/.config/loom-shell call cc toggle`.
 
 ## Preview
 
@@ -135,17 +135,14 @@ Vanilla — no patches, only basic color config.
 | Key Combination | Action |
 | --------------- | ------ |
 | `Super + Enter` | Open Terminal (st) |
-| `Super + D`     | Launcher (Ringo) |
-| `Super + Shift + V` | Clipboard history (Ringo) |
-| `Super + Shift + P` | Power menu (Ringo) |
-| `Super + Ctrl + C`  | Control center (Ringo) |
+| `Super + Shift + P` | Control center, power page |
+| `Super + Ctrl + C`  | Control center |
 | `Super + Q`     | Close Window |
 | `Super + Shift + Q` | Quit dwm |
 | `Super + S`     | Take Screenshot |
 | `Super + Shift + S`     | Take Screenshot (fullscreen) |
 | `Super + Shift + R`     | Screen recorder |
 | `Super + F`     | Fullscreen |
-| `Alt + W`       | Wallpaper switcher (Ringo) |
 
 ---
 
