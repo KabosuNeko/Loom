@@ -15,6 +15,7 @@
 #include <unistd.h>
 #include <locale.h>
 #include <poll.h>
+#include <stdint.h>
 #include <time.h>
 #include <spawn.h>
 #include <sys/types.h>
@@ -22,6 +23,8 @@
 #include <X11/keysym.h>
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
+#include <X11/Xatom.h>
+#include <X11/XKBlib.h>
 #include <X11/Xresource.h>
 #include <X11/Xft/Xft.h>
 
@@ -42,12 +45,15 @@ struct lock {
 	Window root, win;
 	Pixmap pmap;
 	unsigned long colors[NUMCOLS];
+	Pixmap bg;            /* the blurred wallpaper, or None: the INIT colour */
+	Pixmap buf;           /* drawn here, then copied, so typing does not flicker */
+	unsigned int bw, bh;
 	XftDraw *draw;
 };
 
-/* the clock; no font means no clock, never a failed lock */
-static XftFont *timefont, *datefont;
-static XftColor textcolor;
+/* the clock and the password line; no font means no text, never a failed lock */
+static XftFont *timefont, *datefont, *hintfont;
+static XftColor textcolor, dimcolor, inputcolor, failedcolor;
 
 struct xrandr {
 	int active;
@@ -144,32 +150,172 @@ waitx(Display *dpy)
 	return poll(&p, 1, 1000 * (60 - time(NULL) % 60)) > 0;
 }
 
-/* time and date centred on the window, over its current colour.
+static void
+centre(Display *dpy, struct lock *lock, XftFont *f, XftColor *c, int w, int y, const char *t)
+{
+	XGlyphInfo e;
+
+	XftTextExtentsUtf8(dpy, f, (FcChar8 *)t, strlen(t), &e);
+	XftDrawStringUtf8(lock->draw, c, f, (w - e.xOff) / 2, y, (FcChar8 *)t, strlen(t));
+}
+
+/* the lock screen: wallpaper, time and date, then a dot per typed character (16 at most),
+ * "Wrong password" after a failure or a hint when empty, and a Caps Lock warning.
+ * state is INIT, INPUT or FAILED.
  * shortcut: centred on the whole X screen, so it straddles two side-by-side monitors; use XRRGetMonitors to centre on each. */
 static void
-drawclock(Display *dpy, struct lock *lock)
+draw(Display *dpy, struct lock *lock, unsigned int len, int state, int caps)
 {
-	char t[32], d[64];
+	char t[32], d[64], dots[16 * 4 + 1] = "";
 	time_t now = time(NULL);
 	struct tm *tm = localtime(&now);
-	XGlyphInfo e;
 	Window r;
-	int x, y;
-	unsigned int w, h, b, depth;
+	GC gc = DefaultGC(dpy, lock->screen);
+	int x, y, mid;
+	unsigned int w, h, b, depth, i;
 
-	XClearWindow(dpy, lock->win);
-	if (!lock->draw || !timefont || !datefont)
-		return;
 	XGetGeometry(dpy, lock->win, &r, &x, &y, &w, &h, &b, &depth);
-	strftime(t, sizeof(t), timeformat, tm);
-	strftime(d, sizeof(d), dateformat, tm);
-	XftTextExtentsUtf8(dpy, timefont, (FcChar8 *)t, strlen(t), &e);
-	XftDrawStringUtf8(lock->draw, &textcolor, timefont, ((int)w - e.xOff) / 2, (int)h / 2,
-	                  (FcChar8 *)t, strlen(t));
-	XftTextExtentsUtf8(dpy, datefont, (FcChar8 *)d, strlen(d), &e);
-	XftDrawStringUtf8(lock->draw, &textcolor, datefont, ((int)w - e.xOff) / 2,
-	                  (int)h / 2 + datefont->ascent + datefont->descent + 12, (FcChar8 *)d, strlen(d));
+	if (!lock->buf || lock->bw != w || lock->bh != h) {
+		if (lock->draw)
+			XftDrawDestroy(lock->draw);
+		if (lock->buf)
+			XFreePixmap(dpy, lock->buf);
+		lock->buf = XCreatePixmap(dpy, lock->win, w, h, depth);
+		lock->draw = XftDrawCreate(dpy, lock->buf, DefaultVisual(dpy, lock->screen),
+		                           DefaultColormap(dpy, lock->screen));
+		lock->bw = w;
+		lock->bh = h;
+	}
+	if (lock->bg) {
+		XSetTile(dpy, gc, lock->bg);
+		XSetFillStyle(dpy, gc, FillTiled);
+	} else {
+		XSetForeground(dpy, gc, lock->colors[INIT]);
+	}
+	XFillRectangle(dpy, lock->buf, gc, 0, 0, w, h);
+	XSetFillStyle(dpy, gc, FillSolid);
+
+	if (timefont && datefont && hintfont) {
+		mid = (int)h / 2 - 40;
+		strftime(t, sizeof(t), timeformat, tm);
+		strftime(d, sizeof(d), dateformat, tm);
+		centre(dpy, lock, timefont, &textcolor, w, mid, t);
+		centre(dpy, lock, datefont, &dimcolor, w, mid + datefont->height + 8, d);
+		mid += datefont->height + 8 + 70;
+		if (len) {
+			for (i = 0; i < len && i < 16; i++)
+				strcat(dots, i ? " ●" : "●");
+			centre(dpy, lock, datefont, &inputcolor, w, mid, dots);
+		} else if (state == FAILED) {
+			centre(dpy, lock, hintfont, &failedcolor, w, mid, "Wrong password");
+		} else {
+			centre(dpy, lock, hintfont, &dimcolor, w, mid, "Type your password to unlock");
+		}
+		if (caps)
+			centre(dpy, lock, hintfont, &failedcolor, w, mid + hintfont->height + 14, "Caps Lock is on");
+	}
+	XCopyArea(dpy, lock->buf, lock->win, gc, 0, 0, w, h, 0, 0);
 	XFlush(dpy);
+}
+
+/* one blur pass along a line of n pixels, step apart: the average of the 2r+1 around each, edges repeated */
+static void
+boxline(uint32_t *p, int n, int step, int r, uint32_t *tmp)
+{
+	unsigned int s[3] = { 0, 0, 0 }, k, d = 2 * r + 1;
+	int i;
+
+#define AT(i) tmp[(i) < 0 ? 0 : (i) >= n ? n - 1 : (i)]
+	for (i = 0; i < n; i++)
+		tmp[i] = p[i * step];
+	for (i = -r; i <= r; i++) {
+		k = AT(i);
+		s[0] += k >> 16 & 0xff; s[1] += k >> 8 & 0xff; s[2] += k & 0xff;
+	}
+	for (i = 0; i < n; i++) {
+		p[i * step] = (s[0] / d) << 16 | (s[1] / d) << 8 | s[2] / d;
+		k = AT(i - r);
+		s[0] -= k >> 16 & 0xff; s[1] -= k >> 8 & 0xff; s[2] -= k & 0xff;
+		k = AT(i + r + 1);
+		s[0] += k >> 16 & 0xff; s[1] += k >> 8 & 0xff; s[2] += k & 0xff;
+	}
+#undef AT
+}
+
+static int
+ignorexerror(Display *dpy, XErrorEvent *e)
+{
+	(void)dpy;
+	(void)e;
+	return 0;
+}
+
+/* the wallpaper feh left on the root window (_XROOTPMAP_ID), blurred and darkened towards the INIT colour:
+ * only the wallpaper, never what windows show. None when there is none, or the visual is not 24-bit RGB. */
+static Pixmap
+background(Display *dpy, struct lock *lock)
+{
+	Atom prop = XInternAtom(dpy, "_XROOTPMAP_ID", True), type;
+	XErrorHandler old;
+	XImage *img = NULL;
+	Visual *vis;
+	XColor c;
+	Pixmap src = None, pm = None;
+	Window r;
+	unsigned char *data = NULL;
+	unsigned long n, after;
+	unsigned int w = 0, h = 0, b, depth = 0, init, k;
+	int fmt, x, y, pass, ok = 0;
+	uint32_t *px, *tmp;
+
+	if (prop == None || XGetWindowProperty(dpy, lock->root, prop, 0, 1, False, XA_PIXMAP, &type,
+	                                       &fmt, &n, &after, &data) != Success || !data)
+		return None;
+	if (n == 1 && fmt == 32)
+		src = *(Pixmap *)data;
+	XFree(data);
+	if (!src)
+		return None;
+	/* a stale pixmap id is an X error: the default handler would exit, and a dead slock is an unlocked screen */
+	XSync(dpy, False);
+	old = XSetErrorHandler(ignorexerror);
+	if (XGetGeometry(dpy, src, &r, &x, &y, &w, &h, &b, &depth) &&
+	    depth == (unsigned int)DefaultDepth(dpy, lock->screen))
+		img = XGetImage(dpy, src, 0, 0, w, h, AllPlanes, ZPixmap);
+	XSync(dpy, False);
+	XSetErrorHandler(old);
+	if (!img)
+		return None;
+	/* a pixmap's image carries no channel masks: the screen's visual has them */
+	vis = DefaultVisual(dpy, lock->screen);
+	if (img->bits_per_pixel == 32 && vis->red_mask == 0xff0000 && vis->green_mask == 0xff00 &&
+	    vis->blue_mask == 0xff && (tmp = malloc(sizeof(*tmp) * (w > h ? w : h)))) {
+		XParseColor(dpy, DefaultColormap(dpy, lock->screen), colorname[INIT], &c);
+		init = (c.red >> 8) << 16 | (c.green >> 8) << 8 | c.blue >> 8;
+		for (pass = 0; pass < 3; pass++) {
+			for (y = 0; y < (int)h; y++)
+				boxline((uint32_t *)(img->data + y * img->bytes_per_line), w, 1, blurradius, tmp);
+			for (x = 0; x < (int)w; x++)
+				boxline((uint32_t *)img->data + x, h, img->bytes_per_line / 4, blurradius, tmp);
+		}
+		free(tmp);
+		for (y = 0; y < (int)h; y++) {
+			px = (uint32_t *)(img->data + y * img->bytes_per_line);
+			for (x = 0; x < (int)w; x++) {
+				k = px[x];
+#define MIX(sh) ((((k >> sh & 0xff) * (100 - dim) + (init >> sh & 0xff) * dim) / 100) << sh)
+				px[x] = MIX(16) | MIX(8) | MIX(0);
+#undef MIX
+			}
+		}
+		ok = 1;
+	}
+	if (ok) {
+		pm = XCreatePixmap(dpy, lock->root, w, h, depth);
+		XPutImage(dpy, pm, DefaultGC(dpy, lock->screen), img, 0, 0, 0, 0, w, h);
+	}
+	XDestroyImage(img);
+	return pm;
 }
 
 static void
@@ -178,21 +324,26 @@ readpw(Display *dpy, struct xrandr *rr, struct lock **locks, int nscreens,
 {
 	XRRScreenChangeNotifyEvent *rre;
 	char buf[32], passwd[256], *inputhash;
-	int num, screen, running, failure, oldc;
-	unsigned int len, color;
+	int num, screen, running, failure;
+	unsigned int len, color, caps;
 	KeySym ksym;
 	XEvent ev;
 
 	len = 0;
 	running = 1;
 	failure = 0;
-	oldc = INIT;
+	color = INIT;
+	caps = 0;
+	XkbGetIndicatorState(dpy, XkbUseCoreKbd, &caps);
+	caps &= 1;
+	for (screen = 0; screen < nscreens; screen++)
+		draw(dpy, locks[screen], len, color, caps);
 
 	while (running) {
 		/* nothing to read before the next minute: redraw the clock */
 		if (!XPending(dpy) && !waitx(dpy)) {
 			for (screen = 0; screen < nscreens; screen++)
-				drawclock(dpy, locks[screen]);
+				draw(dpy, locks[screen], len, color, caps);
 			continue;
 		}
 		XNextEvent(dpy, &ev);
@@ -211,6 +362,8 @@ readpw(Display *dpy, struct xrandr *rr, struct lock **locks, int nscreens,
 			    IsPFKey(ksym) ||
 			    IsPrivateKeypadKey(ksym))
 				continue;
+			/* the state is from before this key: Caps Lock itself flips it */
+			caps = !!(ev.xkey.state & LockMask) ^ (ksym == XK_Caps_Lock);
 			switch (ksym) {
 			case XK_Return:
 				passwd[len] = '\0';
@@ -239,22 +392,17 @@ readpw(Display *dpy, struct xrandr *rr, struct lock **locks, int nscreens,
 				    (len + num < sizeof(passwd))) {
 					memcpy(passwd + len, buf, num);
 					len += num;
+					failure = 0;
 				} else if (buf[0] == '\025') { /* ctrl-u clears input */
 					explicit_bzero(&passwd, sizeof(passwd));
 					len = 0;
 				}
 				break;
 			}
-			color = len ? INPUT : ((failure || failonclear) ? FAILED : INIT);
-			if (running && oldc != color) {
-				for (screen = 0; screen < nscreens; screen++) {
-					XSetWindowBackground(dpy,
-					                     locks[screen]->win,
-					                     locks[screen]->colors[color]);
-					drawclock(dpy, locks[screen]);
-				}
-				oldc = color;
-			}
+			color = len ? INPUT : failure ? FAILED : INIT;
+			if (running)
+				for (screen = 0; screen < nscreens; screen++)
+					draw(dpy, locks[screen], len, color, caps);
 		} else if (rr->active && ev.type == rr->evbase + RRScreenChangeNotify) {
 			rre = (XRRScreenChangeNotifyEvent*)&ev;
 			for (screen = 0; screen < nscreens; screen++) {
@@ -266,14 +414,14 @@ readpw(Display *dpy, struct xrandr *rr, struct lock **locks, int nscreens,
 					else
 						XResizeWindow(dpy, locks[screen]->win,
 						              rre->width, rre->height);
-					drawclock(dpy, locks[screen]);
+					draw(dpy, locks[screen], len, color, caps);
 					break;
 				}
 			}
 		} else if (ev.type == Expose) {
 			for (screen = 0; screen < nscreens; screen++)
 				if (locks[screen]->win == ev.xexpose.window && !ev.xexpose.count)
-					drawclock(dpy, locks[screen]);
+					draw(dpy, locks[screen], len, color, caps);
 		} else {
 			for (screen = 0; screen < nscreens; screen++)
 				XRaiseWindow(dpy, locks[screen]->win);
@@ -308,12 +456,25 @@ static void
 loadclock(Display *dpy)
 {
 	int s = DefaultScreen(dpy);
+	Visual *v = DefaultVisual(dpy, s);
+	Colormap cm = DefaultColormap(dpy, s);
+	XRenderColor faded;
 
 	setlocale(LC_TIME, "");
+
 	timefont = XftFontOpenName(dpy, s, timefontname);
 	datefont = XftFontOpenName(dpy, s, datefontname);
-	if (!XftColorAllocName(dpy, DefaultVisual(dpy, s), DefaultColormap(dpy, s), textname, &textcolor))
-		timefont = datefont = NULL;
+	hintfont = XftFontOpenName(dpy, s, hintfontname);
+	if (!XftColorAllocName(dpy, v, cm, textname, &textcolor) ||
+	    !XftColorAllocName(dpy, v, cm, colorname[INPUT], &inputcolor) ||
+	    !XftColorAllocName(dpy, v, cm, colorname[FAILED], &failedcolor)) {
+		timefont = NULL;
+		return;
+	}
+	faded = textcolor.color;
+	faded.alpha = 0xaaaa;
+	if (!XftColorAllocValue(dpy, v, cm, &faded, &dimcolor))
+		timefont = NULL;
 }
 
 static struct lock *
@@ -331,6 +492,9 @@ lockscreen(Display *dpy, struct xrandr *rr, int screen)
 
 	lock->screen = screen;
 	lock->root = RootWindow(dpy, lock->screen);
+	lock->bg = lock->buf = None;
+	lock->bw = lock->bh = 0;
+	lock->draw = NULL;
 
 	for (i = 0; i < NUMCOLS; i++) {
 		XAllocNamedColor(dpy, DefaultColormap(dpy, lock->screen),
@@ -369,8 +533,6 @@ lockscreen(Display *dpy, struct xrandr *rr, int screen)
 		/* input is grabbed: we can lock the screen */
 		if (ptgrab == GrabSuccess && kbgrab == GrabSuccess) {
 			XSelectInput(dpy, lock->win, ExposureMask);
-			lock->draw = XftDrawCreate(dpy, lock->win, DefaultVisual(dpy, screen),
-			                           DefaultColormap(dpy, screen));
 			XMapRaised(dpy, lock->win);
 			if (rr->active)
 				XRRSelectInput(dpy, lock->win, RRScreenChangeNotifyMask);
@@ -486,6 +648,10 @@ main(int argc, char **argv) {
 			    argv[0], strerror(err));
 		}
 	}
+
+	/* locked on a plain colour; now the slower part, the blurred wallpaper */
+	for (s = 0; s < nscreens; s++)
+		locks[s]->bg = background(dpy, locks[s]);
 
 	/* everything is now blank. Wait for the correct password */
 	readpw(dpy, &rr, locks, nscreens, hash);

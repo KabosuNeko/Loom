@@ -73,7 +73,7 @@ RowLayout {
           radius: Theme.radius
           color: modelData === Media.player ? Theme.accent : Theme.card
           T { id: label; anchors.centerIn: parent; text: parent.modelData.identity; size: -1; color: parent.modelData === Media.player ? Theme.bg : Theme.fg }
-          TapHandler { onTapped: Media.chosen = parent.modelData }
+          Press { onActivated: Media.chosen = parent.modelData }
         }
       }
     }

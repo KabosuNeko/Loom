@@ -17,5 +17,5 @@ Rectangle {
 
   T { id: label; anchors.centerIn: parent; text: root.text; color: root.accent ? Theme.bg : Theme.fg }
   HoverHandler { id: hover; cursorShape: root.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor }
-  TapHandler { enabled: root.enabled; onTapped: root.clicked() }
+  Press { enabled: root.enabled; onActivated: root.clicked() }
 }

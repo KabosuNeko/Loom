@@ -27,9 +27,11 @@ Rectangle {
     color: Theme.fg
     font.family: Theme.font
     font.pixelSize: Theme.fontSize
-    onAccepted: { root.accepted(text); focus = false }
+    // focus stays: dropping it would leave the keyboard nowhere (nav.js walks on from here)
+    onAccepted: root.accepted(text)
     onActiveFocusChanged: if (!activeFocus && text !== root.text) root.accepted(text)
-    Keys.onEscapePressed: { text = root.text; focus = false }
+    // Esc puts the saved text back; a second Esc goes on to the panel
+    Keys.onEscapePressed: e => { e.accepted = text !== root.text; text = root.text }
   }
   T {
     anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }

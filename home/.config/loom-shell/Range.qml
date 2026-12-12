@@ -20,6 +20,7 @@ RowLayout {
     Layout.preferredWidth: 160
     value: root.value - root.from
     max: root.to - root.from
+    keyStep: root.step
     onMoved: v => {
       const snapped = Math.round((v + root.from) / root.step) * root.step
       const out = Number(Math.max(root.from, Math.min(root.to, snapped)).toFixed(root.decimals))

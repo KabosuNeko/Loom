@@ -11,6 +11,8 @@ ColumnLayout {
   required property string current
   property int pinned: 0
   property bool labels: false
+  // the keyboard is on the pages (not inside one): the current page shows the focus outline
+  property bool active: false
   property string hovered: ""
   signal picked(string id)
 
@@ -43,6 +45,7 @@ ColumnLayout {
         onHoveredChanged: rail.hovered = hovered ? parent.modelData.id : rail.hovered === parent.modelData.id ? "" : rail.hovered
       }
       TapHandler { onTapped: rail.picked(parent.modelData.id) }
+      FocusRing { shown: rail.active && parent.current }
     }
   }
 }

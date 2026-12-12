@@ -32,10 +32,20 @@ Rectangle {
   }
 
   HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
-  TapHandler { onTapped: { search.text = ""; popup.open(); if (search.visible) search.forceActiveFocus() } }
+  Press {
+    onActivated: {
+      search.text = ""
+      list.currentIndex = list.model.findIndex(i => i.value === root.current)
+      popup.open()
+      if (search.visible) search.forceActiveFocus()
+      else list.forceActiveFocus()
+    }
+  }
+  function choose(i) { if (i >= 0 && i < list.count) { root.picked(list.model[i].value); popup.close() } }
 
   Popup {
     id: popup
+    focus: true
     y: root.height + 2
     width: Math.max(root.width, 240)
     height: Math.min(320, list.contentHeight + (search.visible ? 44 : 12))
@@ -61,6 +71,10 @@ Rectangle {
           font.family: Theme.font
           font.pixelSize: Theme.fontSize
           Keys.onEscapePressed: popup.close()
+          Keys.onUpPressed: list.decrementCurrentIndex()
+          Keys.onDownPressed: list.incrementCurrentIndex()
+          onAccepted: root.choose(Math.max(0, list.currentIndex))
+          onTextChanged: list.currentIndex = 0
         }
       }
 
@@ -69,6 +83,10 @@ Rectangle {
         width: parent.width
         height: parent.height - (searchBox.visible ? 32 : 0)
         clip: true
+        highlightMoveDuration: 0
+        Keys.onReturnPressed: root.choose(currentIndex)
+        Keys.onEnterPressed: root.choose(currentIndex)
+        Keys.onSpacePressed: root.choose(currentIndex)
         model: root.items.filter(i => i.label.toLowerCase().includes(search.text.toLowerCase()))
         delegate: Rectangle {
           required property var modelData
@@ -76,6 +94,8 @@ Rectangle {
           height: 26
           radius: Theme.radius
           color: modelData.value === root.current ? Theme.surface2 : rowHover.hovered ? Theme.surface : "transparent"
+          border.width: ListView.isCurrentItem ? 1 : 0
+          border.color: Theme.accent
           T {
             anchors { left: parent.left; right: parent.right; leftMargin: 8; rightMargin: 8; verticalCenter: parent.verticalCenter }
             text: parent.modelData.label

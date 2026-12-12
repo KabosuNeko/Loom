@@ -24,6 +24,9 @@ ColumnLayout {
     Layout.fillHeight: true
     clip: true
     focus: true
+    // reached by the keyboard (nav.js): the arrows then move through the pictures, Left at the edge goes back
+    activeFocusOnTab: true
+    onActiveFocusChanged: if (activeFocus && currentIndex < 0 && count > 0) currentIndex = 0
     currentIndex: -1
     cellWidth: Math.floor(width / page.columns)
     Keys.onReturnPressed: if (currentIndex >= 0) Wallpaper.apply(folder.get(currentIndex, "filePath"))

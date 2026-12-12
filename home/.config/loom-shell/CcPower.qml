@@ -46,7 +46,7 @@ ColumnLayout {
           T { anchors.horizontalCenter: parent.horizontalCenter; text: isArmed ? "Click again" : modelData.name; size: -1; color: isArmed ? Theme.bg : Theme.fg }
         }
         HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
-        TapHandler { onTapped: page.run(modelData) }
+        Press { onActivated: page.run(modelData) }
       }
     }
   }
@@ -69,7 +69,7 @@ ColumnLayout {
         radius: Theme.radius
         color: current ? Theme.accent : Theme.surface
         T { id: label; anchors.centerIn: parent; text: modelData.name; color: parent.current ? Theme.bg : Theme.fg }
-        TapHandler { onTapped: PowerProfiles.profile = modelData.p }
+        Press { onActivated: PowerProfiles.profile = modelData.p }
       }
     }
   }

@@ -12,6 +12,8 @@ ColumnLayout {
   }
 
   ListView {
+    // the arrows walk the rows' buttons (nav.js), not the list's own current item
+    keyNavigationEnabled: false
     Layout.fillWidth: true
     Layout.fillHeight: true
     clip: true

@@ -30,6 +30,8 @@ ColumnLayout {
   T { visible: page.adapter === null; text: "No Bluetooth adapter"; color: Theme.dim }
 
   ListView {
+    // the arrows walk the rows' buttons (nav.js), not the list's own current item
+    keyNavigationEnabled: false
     Layout.fillWidth: true
     Layout.fillHeight: true
     clip: true
@@ -55,8 +57,8 @@ ColumnLayout {
         }
       }
 
-      TapHandler {
-        onTapped: {
+      Press {
+        onActivated: {
           const d = parent.modelData
           if (d.connected) d.disconnect()
           else if (d.paired) d.connect()

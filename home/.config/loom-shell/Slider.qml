@@ -6,9 +6,15 @@ Item {
 
   property real value: 0
   property real max: 1
+  // one press of Left/Right
+  property real keyStep: max / 20
   signal moved(real value)
 
   implicitHeight: 14
+  activeFocusOnTab: true
+  Keys.onLeftPressed: moved(Math.max(0, value - keyStep))
+  Keys.onRightPressed: moved(Math.min(max, value + keyStep))
+  FocusRing {}
 
   Rectangle {
     id: track

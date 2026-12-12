@@ -23,5 +23,5 @@ Rectangle {
   }
 
   HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
-  TapHandler { onTapped: root.clicked() }
+  Press { onActivated: root.clicked() }
 }

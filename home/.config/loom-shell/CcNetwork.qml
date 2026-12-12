@@ -25,6 +25,8 @@ ColumnLayout {
   T { visible: page.wifi === null; text: "No Wi-Fi device"; color: Theme.dim }
 
   ListView {
+    // the arrows walk the rows' buttons (nav.js), not the list's own current item
+    keyNavigationEnabled: false
     Layout.fillWidth: true
     Layout.fillHeight: true
     clip: true
@@ -48,8 +50,8 @@ ColumnLayout {
         T { visible: secured; text: "󰌾"; color: Theme.dim }
       }
 
-      TapHandler {
-        onTapped: {
+      Press {
+        onActivated: {
           const n = parent.modelData
           if (n.connected) n.disconnect()
           else if (n.known || !parent.secured) n.connect()

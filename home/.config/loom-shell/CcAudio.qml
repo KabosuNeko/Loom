@@ -49,7 +49,7 @@ ColumnLayout {
         anchors { left: parent.left; right: parent.right; leftMargin: 10; rightMargin: 10; verticalCenter: parent.verticalCenter }
         text: (parent.current ? "󰄬  " : "    ") + (parent.modelData.description || parent.modelData.name)
       }
-      TapHandler { onTapped: Pipewire.preferredDefaultAudioSink = parent.modelData }
+      Press { onActivated: Pipewire.preferredDefaultAudioSink = parent.modelData }
     }
   }
 

@@ -75,7 +75,7 @@ ColumnLayout {
             }
           }
         }
-        TapHandler { onTapped: Panels.ccPage = "media" }
+        Press { onActivated: Panels.ccPage = "media" }
       }
 
       Rectangle {
@@ -98,7 +98,7 @@ ColumnLayout {
             }
           }
         }
-        TapHandler { onTapped: Panels.ccPage = "weather" }
+        Press { onActivated: Panels.ccPage = "weather" }
       }
     }
 

@@ -14,6 +14,7 @@ The bar, control center, notifications, launcher and Settings come from `loom-sh
 
 What the shell does without extra daemons:
 
+- **Keyboard** in the control center and Settings: Up/Down pick a page, Right (or Tab, Enter) goes into it, then Up/Down/Tab walk its controls, Enter/Space press them, Left/Right move sliders, and Left or Esc come back.
 - **Settings** (`Super+Shift+S`): appearance (wallpaper, fit, colour theme from the wallpaper or a preset, panel opacity, font, GTK/icon/cursor theme), bar widgets, size and scale, notifications, displays (xrandr, kept or reverted after 15 s, replayed at login), keyboard and pointer, dwm layout (master size, gaps, border), compositor (picom opacity, shadows, blur, fading, corners), screen locking and DPMS, default apps (`mimeapps.list`), startup apps (XDG autostart), audio devices and app volumes, network, Bluetooth, night light, updates, time zone, hostname and health checks. Saved in `~/.local/state/loom-shell/settings.json`.
 - **Palette** from the wallpaper's dominant colours (Quickshell's `ColorQuantizer`, no pywal) or a preset theme: the shell, dwm's borders (`*color0..15` through xrdb), slock (`slock.init`, `slock.input`), kitty (`~/.config/kitty/loom-colors.conf`), fish (`~/.cache/loom/colors.fish`), and through pywal16 (its templates, rendered from the shell's palette) GTK, Qt (qt6ct), nvim, vesktop, btop and Firefox (pywalfox).
 - **Launcher** (`Super+D`): apps, windows, clipboard, repos, tmux and keybinds; `Tab` / `Shift+Tab` switch between them. Fuzzy matching (`ff` finds Firefox), the apps you open most listed first.
@@ -123,7 +124,7 @@ dwm **6.8**, each patch from dwm.suckless.org in its own commit, plus `dock.c` (
 | **dock.c** | External bar: EWMH docks are not tiled, their struts are reserved, they stay above windows (not above fullscreen) and may take the keyboard. Publishes `_DWM_MONITORS` (geometry, viewed/occupied/urgent tags, focus, layout) and views a tag on `_NET_CURRENT_DESKTOP`. The `_DWM_VIEW` (tag index), `_DWM_ACTIVATE` (window id) and `_DWM_SETLAYOUT` (`layouts[]` index) root properties view a tag, jump to a window or set the layout, with plain `xprop`. Each client carries `_NET_WM_DESKTOP` (its first tag); SIGHUP makes dwm exec itself again and put every window back on that tag (`loom-dwm-apply`) |
 
 ### slock
-Two changes of Loom's own: a clock (time and date, in your locale) in the middle of the lock screen, and colours from xrdb (`slock.init`, `slock.input`, `slock.failed`, `slock.text`, written by the shell), falling back to `config.h`.
+Loom's own lock screen: the wallpaper (the root pixmap feh sets, never the windows) blurred and darkened towards `slock.init`; the time and date (in your locale); a dot per typed character in `slock.input`, "Wrong password" in `slock.failed`, and a Caps Lock warning. Colours come from xrdb (written by the shell), falling back to `config.h`, which also sets the fonts, blur radius and dimming.
 
 ## Tests
 `sh tests/lint-shell.sh`, `node tests/shell.test.js`, `node tests/dwm.test.js`, `sh tests/patches.test.sh` and `sh tests/autostart.test.sh`; GitHub Actions runs them on an Arch container for every pull request and push to `main`, then builds dwm and slock.

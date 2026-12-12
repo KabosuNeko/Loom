@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import "nav.js" as Nav
 
 // Settings: a sidebar of named sections, one page loaded at a time, scrolling when long
 PanelWindow {
@@ -48,9 +49,18 @@ PanelWindow {
     radius: Theme.radius
     border.color: Theme.edge
     focus: true
-    Keys.onEscapePressed: Panels.settingsOpen = false
-    Keys.onUpPressed: win.step(-1)
-    Keys.onDownPressed: win.step(1)
+    Keys.onPressed: e => e.accepted = Nav.key(e.key, e.modifiers, panel, loader, Window.activeFocusItem, win.step, () => Panels.settingsOpen = false)
+    // a control reached by the keyboard scrolls into view
+    readonly property Item focused: Window.activeFocusItem
+    onFocusedChanged: {
+      let i = focused
+      while (i && i !== loader) i = i.parent
+      if (!i) return
+      const y = focused.mapToItem(flick.contentItem, 0, 0).y
+      if (y < flick.contentY) flick.contentY = Math.max(0, y - 8)
+      else if (y + focused.height > flick.contentY + flick.height)
+        flick.contentY = Math.min(flick.contentHeight - flick.height, y + focused.height - flick.height + 8)
+    }
 
     MouseArea { anchors.fill: parent }
 
@@ -66,7 +76,8 @@ PanelWindow {
         current: win.page.id
         // names, not only icons: Settings has too many pages to tell apart by icon
         labels: true
-        onPicked: id => Panels.settingsPage = id
+        active: panel.activeFocus
+        onPicked: id => { Panels.settingsPage = id; panel.forceActiveFocus() }
       }
 
       Rectangle { Layout.fillHeight: true; implicitWidth: 1; color: Theme.surface }

@@ -1,7 +1,9 @@
-// node tests/shell.test.js: the shell's pure JS (palette, xrandr, mimeapps, rank)
+// node tests/shell.test.js: the shell's pure JS (palette, xrandr, mimeapps, rank, nav)
 const fs = require("fs"), assert = require("assert")
 const src = f => fs.readFileSync(__dirname + "/../home/.config/loom-shell/" + f, "utf8")
-eval(src("palette.js") + src("xrandr.js") + src("mimeapps.js") + src("rank.js"))
+const Qt = { Key_Up: 1, Key_Down: 2, Key_Left: 3, Key_Right: 4, Key_Tab: 5, Key_Backtab: 6, Key_Return: 7, Key_Enter: 8,
+             Key_Escape: 9, Key_Space: 10, ShiftModifier: 0x02000000 }
+eval(src("palette.js") + src("xrandr.js") + src("mimeapps.js") + src("rank.js") + src("nav.js"))
 
 const p = palette([{ r: 0.9, g: 0.4, b: 0.4 }, { r: 0.1, g: 0.1, b: 0.15 }, { r: 0.95, g: 0.9, b: 0.85 }])
 assert.strictEqual(p.length, 16)
@@ -79,3 +81,26 @@ assert.deepStrictEqual(rank(apps, "", { kitty: 5 })[0].name, "kitty", "most used
 assert.deepStrictEqual(rank(apps, "browser", {}).map(a => a.name), ["Firefox"], "description matches")
 assert.deepStrictEqual(rank(apps, "fi", { files: 3 })[0].name, "Files")
 console.log("rank.js: ok")
+
+{
+  // a focus chain: panel, page loader, two controls; activeFocus follows forceActiveFocus
+  let focus = null
+  const item = name => ({ name, get activeFocus() { return focus === this }, forceActiveFocus() { focus = this } })
+  const panel = item("panel"), page = item("page"), a = item("a"), b = item("b")
+  page.nextItemInFocusChain = () => a
+  // two controls: either way from one is the other
+  a.nextItemInFocusChain = () => b
+  b.nextItemInFocusChain = () => a
+  let stepped = 0, closed = false
+  const press = (k, mods = 0) => key(k, mods, panel, page, focus, d => stepped += d, () => closed = true)
+  focus = panel
+  assert(press(Qt.Key_Down) && stepped === 1 && focus === panel, "Down on the pages steps")
+  assert(press(Qt.Key_Right) && focus === a, "Right goes into the page")
+  assert(press(Qt.Key_Down) && focus === b && stepped === 1, "Down inside walks, the page stays")
+  assert(press(Qt.Key_Tab, Qt.ShiftModifier) && focus === a, "Shift+Tab walks back")
+  assert(!press(Qt.Key_Space), "keys a control uses are left to it")
+  assert(press(Qt.Key_Left) && focus === panel, "Left comes back to the pages")
+  press(Qt.Key_Return); assert(press(Qt.Key_Escape) && focus === panel && !closed, "Esc inside comes back")
+  assert(press(Qt.Key_Escape) && closed, "Esc on the pages closes")
+}
+console.log("nav.js: ok")

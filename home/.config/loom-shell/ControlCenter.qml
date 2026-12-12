@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import "nav.js" as Nav
 
 // Drop-down control center: a rail of page icons, one page loaded at a time, as tall as it needs
 PanelWindow {
@@ -41,9 +42,7 @@ PanelWindow {
     radius: Theme.radius
     border.color: Theme.edge
     focus: true
-    Keys.onEscapePressed: Panels.ccOpen = false
-    Keys.onUpPressed: win.step(-1)
-    Keys.onDownPressed: win.step(1)
+    Keys.onPressed: e => e.accepted = Nav.key(e.key, e.modifiers, panel, body, Window.activeFocusItem, win.step, () => Panels.ccOpen = false)
 
     MouseArea { anchors.fill: parent }
 
@@ -58,7 +57,8 @@ PanelWindow {
         pages: win.pages
         current: win.page.id
         pinned: 1
-        onPicked: id => Panels.ccPage = id
+        active: panel.activeFocus
+        onPicked: id => { Panels.ccPage = id; panel.forceActiveFocus() }
       }
 
       Rectangle { Layout.fillHeight: true; implicitWidth: 1; color: Theme.surface }
