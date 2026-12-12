@@ -6,17 +6,19 @@
  *   never tile, never take a tag, and stay above tiled windows. Their
  *   _NET_WM_STRUT_PARTIAL (or _NET_WM_STRUT) is taken off the monitor's
  *   window area, so tiling leaves room for them.
- * - The root window carries _DWM_MONITORS, 8 CARDINALs per monitor in dwm's
- *   order: x, y, w, h, viewed tags, occupied tags, urgent tags, focused.
+ * - The root window carries _DWM_MONITORS, 9 CARDINALs per monitor in dwm's
+ *   order: x, y, w, h, viewed tags, occupied tags, urgent tags, focused, layouts[] index.
  *   It is rewritten only when it changes, so `xprop -spy` sees real updates.
  * - A _NET_CURRENT_DESKTOP client message on the root views that tag index on
- *   the selected monitor (`xdotool set_desktop N`).
+ *   the selected monitor (`xdotool set_desktop N`); _DWM_VIEW, _DWM_ACTIVATE and _DWM_SETLAYOUT root
+ *   properties do the same without a ClientMessage tool (see dockrootproperty).
  */
 
 #define MAXDOCKS 64
 
 static int dockmanage(Window w);
 static void dockrelayout(void);
+static void dockinputhint(Window w);
 static int dockunmap(Window w);
 static int isdockwin(Window w);
 static void dockproperty(Window w, Atom prop);
@@ -25,13 +27,15 @@ static void dockraise(Monitor *m);
 static int dockfocus(Window w);
 static void dockrootmessage(XClientMessageEvent *cme);
 static void dockpublish(void);
+static int dockrootproperty(Atom prop);
 static void docksetup(void);
+static void dockrestoretags(Client *c);
 
 static Window docks[MAXDOCKS];
 /* the dock holding the keyboard: pointer crossings must not take it back */
 static Window dockkeyboard;
 static int ndocks;
-static Atom atomdock, atomstrut, atomstrutpartial, atommonitors;
+static Atom atomdock, atomstrut, atomstrutpartial, atommonitors, atomview, atomactivate, atomsetlayout;
 
 static int
 isdocktype(Window w)
@@ -72,6 +76,7 @@ dockmanage(Window w)
 		XSelectInput(dpy, w, PropertyChangeMask);
 	}
 	XMapRaised(dpy, w);
+	dockinputhint(w); /* a launcher maps with its input hint already on */
 	dockrelayout();
 	return 1;
 }
@@ -227,9 +232,9 @@ dockrootmessage(XClientMessageEvent *cme)
 static void
 dockpublish(void)
 {
-	static long last[8 * 16];
+	static long last[9 * 16];
 	static int nlast = -1;
-	long v[8 * 16];
+	long v[9 * 16];
 	int n = 0;
 	Monitor *m;
 	Client *c;
@@ -238,6 +243,12 @@ dockpublish(void)
 	for (m = mons; m && n < (int)LENGTH(v); m = m->next) {
 		occ = urg = 0;
 		for (c = m->clients; c; c = c->next) {
+			if (c->ptags != c->tags) {
+				long d = ffs(c->tags) - 1;
+				XChangeProperty(dpy, c->win, netatom[NetWMDesktop], XA_CARDINAL, 32,
+					PropModeReplace, (unsigned char *)&d, 1);
+				c->ptags = c->tags;
+			}
 			occ |= c->tags;
 			if (c->isurgent)
 				urg |= c->tags;
@@ -250,6 +261,7 @@ dockpublish(void)
 		v[n++] = occ;
 		v[n++] = urg;
 		v[n++] = m == selmon;
+		v[n++] = m->lt[m->sellt] - layouts;
 	}
 	if (n == nlast && !memcmp(v, last, n * sizeof *v))
 		return;
@@ -268,6 +280,76 @@ docksetup(void)
 	atomstrut = XInternAtom(dpy, "_NET_WM_STRUT", False);
 	atomstrutpartial = XInternAtom(dpy, "_NET_WM_STRUT_PARTIAL", False);
 	atommonitors = XInternAtom(dpy, "_DWM_MONITORS", False);
+	atomview = XInternAtom(dpy, "_DWM_VIEW", False);
+	atomactivate = XInternAtom(dpy, "_DWM_ACTIVATE", False);
+	atomsetlayout = XInternAtom(dpy, "_DWM_SETLAYOUT", False);
 	XChangeProperty(dpy, root, netatom[NetNumberOfDesktops], XA_CARDINAL, 32,
 		PropModeReplace, (unsigned char *)&ntags, 1);
+}
+
+/* after a restart, a client goes back to the tag dockpublish left in its _NET_WM_DESKTOP */
+static void
+dockrestoretags(Client *c)
+{
+	int di;
+	unsigned long n, dl;
+	unsigned char *p = NULL;
+	Atom da;
+	long d;
+
+	if (XGetWindowProperty(dpy, c->win, netatom[NetWMDesktop], 0L, 1L, False, XA_CARDINAL,
+		&da, &di, &n, &dl, &p) != Success || !p || n != 1) {
+		if (p)
+			XFree(p);
+		return;
+	}
+	d = *(long *)p;
+	XFree(p);
+	if (d >= 0 && d < (long)LENGTH(tags))
+		c->tags = 1 << d;
+}
+
+/* commands from a dock through root properties, so it needs no ClientMessage tool:
+ *   xprop -root -f _DWM_VIEW 32c -set _DWM_VIEW <tag index>
+ *   xprop -root -f _DWM_ACTIVATE 32c -set _DWM_ACTIVATE <window id>
+ *   xprop -root -f _DWM_SETLAYOUT 32c -set _DWM_SETLAYOUT <layouts[] index>
+ * every set is a PropertyNotify, even with the same value */
+static int
+dockrootproperty(Atom prop)
+{
+	int di;
+	unsigned long n, dl;
+	unsigned char *p = NULL;
+	Atom da;
+	long v;
+	Client *c;
+
+	if (prop != atomview && prop != atomactivate && prop != atomsetlayout)
+		return 0;
+	if (XGetWindowProperty(dpy, root, prop, 0L, 1L, False, AnyPropertyType,
+		&da, &di, &n, &dl, &p) != Success || !p || n != 1) {
+		if (p)
+			XFree(p);
+		return 1;
+	}
+	v = *(long *)p;
+	XFree(p);
+	if (prop == atomview) {
+		if (v >= 0 && v < (long)LENGTH(tags))
+			view(&(Arg){ .ui = 1 << v });
+	} else if (prop == atomsetlayout) {
+		/* the same layout again would make setlayout swap back to the previous one */
+		if (v >= 0 && v < (long)LENGTH(layouts) - 1 && &layouts[v] != selmon->lt[selmon->sellt])
+			setlayout(&(Arg){ .v = &layouts[v] });
+	} else if ((c = wintoclient((Window)v))) {
+		if (c->mon != selmon) {
+			unfocus(selmon->sel, 0);
+			selmon = c->mon;
+		}
+		if (!ISVISIBLE(c))
+			view(&(Arg){ .ui = c->tags });
+		focus(c);
+		restack(selmon);
+	}
+	return 1;
 }

@@ -78,15 +78,26 @@ static const Layout layouts[] = {
 #define LOOM(target, fn) SHCMD("qs ipc -p ~/.config/loom-shell call " target " " fn)
 
 /* commands */
-static const char *termcmd[]    = { "st", NULL };
-static const char *filescmd[]   = { "pcmanfm", NULL };
+static const char *termcmd[]    = { "kitty", NULL };
+static const char *filescmd[]   = { "thunar", NULL };
 static const char *firefoxcmd[] = { "firefox", NULL };
+static const char scratchpadname[] = "scratchpad";
+static const char *scratchpadcmd[] = { "kitty", "--title", scratchpadname, "-o", "initial_window_width=120c", "-o", "initial_window_height=34c", NULL };
 
 static const Key keys[] = {
 	/* modifier                     key        function        argument */
 	/* Ringo shell */
 	{ MODKEY|ShiftMask,             XK_p,      spawn,          LOOM("cc", "open power") },
 	{ MODKEY|ControlMask,           XK_c,      spawn,          LOOM("cc", "toggle") },
+	{ MODKEY,                       XK_d,      spawn,          LOOM("picker", "open apps") },
+	{ MODKEY|ShiftMask,             XK_v,      spawn,          LOOM("picker", "open clipboard") },
+	{ MODKEY,                       XK_w,      spawn,          LOOM("picker", "open windows") },
+	{ MODKEY|ShiftMask,             XK_s,      spawn,          LOOM("settings", "toggle") },
+	{ MODKEY|ShiftMask,             XK_c,      spawn,          LOOM("clipboard", "wipe") },
+	{ MODKEY,                       XK_slash,  spawn,          LOOM("picker", "open keybinds") },
+	{ MODKEY,                       XK_r,      spawn,          LOOM("picker", "open repos") },
+	{ MODKEY,                       XK_o,      spawn,          LOOM("picker", "open tmux") },
+	{ MODKEY,                       XK_p,      spawn,          LOOM("colorPicker", "toggle") },
 	{ Mod1Mask,                     XK_w,      spawn,          LOOM("cc", "open wallpaper") },
 	/* media, volume and brightness; the shell's OSD follows PipeWire, brightness asks for it */
 	{ 0, XF86XK_AudioRaiseVolume,              spawn,          SHCMD("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 2%+") },
@@ -102,12 +113,15 @@ static const Key keys[] = {
 	{ 0, XF86XK_MonBrightnessDown,             spawn,          SHCMD("brightnessctl -q set 5%-; qs ipc -p ~/.config/loom-shell call osd brightness") },
 	/* Loom scripts */
 	{ MODKEY,                       XK_s,      spawn,          SHCMD("~/.local/bin/screenshot") },
-	{ MODKEY|ShiftMask,             XK_s,      spawn,          SHCMD("~/.local/bin/screenshot full") },
-	{ MODKEY|ShiftMask,             XK_r,      spawn,          SHCMD("~/.local/bin/recorder") },
+	{ MODKEY|ShiftMask,             XK_r,      spawn,          LOOM("recorder", "toggle") },
+	{ MODKEY,                       XK_F11,    spawn,          LOOM("recorder", "toggle") },
+	{ 0,                            XK_Print,  spawn,          SHCMD("~/.local/bin/screenshot") },
+	{ ControlMask,                  XK_Print,  spawn,          SHCMD("~/.local/bin/screenshot full") },
 	/* apps */
 	{ MODKEY,                       XK_Return, spawn,          {.v = termcmd } },
-	{ MODKEY,                       XK_w,      spawn,          {.v = firefoxcmd } },
+	{ MODKEY,                       XK_b,      spawn,          {.v = firefoxcmd } },
 	{ MODKEY,                       XK_e,      spawn,          {.v = filescmd } },
+	{ MODKEY,                       XK_grave,  togglescratch,  {.v = scratchpadcmd } },
 	/* windows */
 	{ MODKEY,                       XK_f,      togglefullscr,  {0} },
 	{ MODKEY,                       XK_j,      focusstack,     {.i = +1 } },
@@ -170,6 +184,7 @@ static const Key keys[] = {
 	TAGKEYS(                        XK_8,                      7)
 	TAGKEYS(                        XK_9,                      8)
 	{ MODKEY|ShiftMask,             XK_q,      quit,           {0} },
+	{ MODKEY,                       XK_Escape, spawn,          SHCMD("~/.local/bin/loom-dwm-apply") },
 	{ MODKEY,                       XK_F5,     xrdb,           {.v = NULL } },
 };
 

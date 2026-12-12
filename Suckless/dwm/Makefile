@@ -12,6 +12,7 @@ all: dwm
 	${CC} -c ${CFLAGS} $<
 
 ${OBJ}: config.h config.mk
+dwm.o: dock.c vanitygaps.c
 
 config.h:
 	cp config.def.h $@

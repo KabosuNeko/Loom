@@ -23,6 +23,8 @@
 #include <errno.h>
 #include <locale.h>
 #include <signal.h>
+#include <strings.h>
+#include <time.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -57,6 +59,11 @@
 #define HEIGHT(X)               ((X)->h + 2 * (X)->bw)
 #define TAGMASK                 ((1 << LENGTH(tags)) - 1)
 #define TEXTW(X)                (drw_fontset_getwidth(drw, (X)) + lrpad)
+/* numbers from xrdb, kept inside [lo, hi] */
+#define XRDB_LOAD_INT(R,V,lo,hi)   if (XrmGetResource(xrdb, R, NULL, &type, &value) == True && value.addr) \
+                                     V = MAX(lo, MIN(hi, atoi(value.addr)));
+#define XRDB_LOAD_FLOAT(R,V,lo,hi) if (XrmGetResource(xrdb, R, NULL, &type, &value) == True && value.addr) \
+                                     V = MAX(lo, MIN(hi, (float)atof(value.addr)));
 #define XRDB_LOAD_COLOR(R,V)    if (XrmGetResource(xrdb, R, NULL, &type, &value) == True) { \
                                   if (value.addr != NULL && strnlen(value.addr, 8) == 7 && value.addr[0] == '#') { \
                                     int i = 1; \
@@ -78,7 +85,7 @@ enum { CurNormal, CurResize, CurMove, CurLast }; /* cursor */
 enum { SchemeNorm, SchemeSel }; /* color schemes */
 enum { NetSupported, NetWMName, NetWMState, NetWMCheck,
        NetWMFullscreen, NetActiveWindow, NetWMWindowType,
-       NetWMWindowTypeDialog, NetClientList, NetCurrentDesktop, NetNumberOfDesktops, NetLast }; /* EWMH atoms */
+       NetWMWindowTypeDialog, NetClientList, NetCurrentDesktop, NetNumberOfDesktops, NetWMDesktop, NetLast }; /* EWMH atoms */
 enum { WMProtocols, WMDelete, WMState, WMTakeFocus, WMLast }; /* default atoms */
 enum { ClkTagBar, ClkLtSymbol, ClkStatusText, ClkWinTitle,
        ClkClientWin, ClkRootWin, ClkLast }; /* clicks */
@@ -108,7 +115,7 @@ struct Client {
 	int oldx, oldy, oldw, oldh;
 	int basew, baseh, incw, inch, maxw, maxh, minw, minh, hintsvalid;
 	int bw, oldbw;
-	unsigned int tags;
+	unsigned int tags, ptags; /* ptags: last tags published as _NET_WM_DESKTOP */
 	int isfixed, isfloating, isurgent, neverfocus, oldstate, isfullscreen;
 	Client *next;
 	Client *snext;
@@ -223,6 +230,7 @@ static void resizemouse(const Arg *arg);
 static void restack(Monitor *m);
 static void run(void);
 static void scan(void);
+static void sighup(int unused);
 static int sendevent(Client *c, Atom proto);
 static void sendmon(Client *c, Monitor *m);
 static void setclientstate(Client *c, long state);
@@ -235,6 +243,7 @@ static void setup(void);
 static void seturgent(Client *c, int urg);
 static void showhide(Client *c);
 static void spawn(const Arg *arg);
+static void togglescratch(const Arg *arg);
 static void tag(const Arg *arg);
 static void tagmon(const Arg *arg);
 static void togglebar(const Arg *arg);
@@ -291,6 +300,9 @@ static void (*handler[LASTEvent]) (XEvent *) = {
 };
 static Atom wmatom[WMLast], netatom[NetLast];
 static int running = 1;
+/* SIGHUP: leave run() and exec dwm again (loom-dwm-apply); scan() then restores client tags */
+static volatile sig_atomic_t restart = 0;
+static int scanning = 0;
 static Cur *cursor[CurLast];
 static Clr **scheme;
 static Display *dpy;
@@ -300,6 +312,16 @@ static Window root, wmcheckwin;
 
 /* configuration, allows nested code to access above variables */
 #include "config.h"
+
+/* layout values: config.h defaults, overridden by xrdb (dwm.mfact, dwm.nmaster, dwm.gapinner, dwm.gapouter, dwm.borderpx) */
+static float xmfact = mfact;
+static int xnmaster = nmaster, xgapinner = gappih, xgapouter = gappoh, xborderpx = borderpx;
+/* the values last applied: a merge that leaves them alone keeps Mod+G/L adjustments */
+static float lmfact;
+static int lnmaster, lgapinner, lgapouter, lborderpx;
+
+/* the scratchpad lives on a tag past the last one (dwm.suckless.org/patches/scratchpad) */
+static unsigned int scratchtag = 1 << LENGTH(tags);
 #include "dock.c"
 
 /* compile-time check if all tags fit into an unsigned int bit array. */
@@ -688,14 +710,12 @@ createmon(void)
 
 	m = ecalloc(1, sizeof(Monitor));
 	m->tagset[0] = m->tagset[1] = 1;
-	m->mfact = mfact;
-	m->nmaster = nmaster;
+	m->mfact = xmfact;
+	m->nmaster = xnmaster;
 	m->showbar = showbar;
 	m->topbar = topbar;
-	m->gappih = gappih;
-	m->gappiv = gappiv;
-	m->gappoh = gappoh;
-	m->gappov = gappov;
+	m->gappih = m->gappiv = xgapinner;
+	m->gappoh = m->gappov = xgapouter;
 	m->lt[0] = &layouts[0];
 	m->lt[1] = &layouts[1 % LENGTH(layouts)];
 	strncpy(m->ltsymbol, layouts[0].symbol, sizeof m->ltsymbol);
@@ -1076,9 +1096,15 @@ keypress(XEvent *e)
 void
 killclient(const Arg *arg)
 {
+	/* a window that ignored the first close request is killed by the second */
+	static Window asked;
+	static time_t askedat;
+
 	if (!selmon->sel)
 		return;
-	if (!sendevent(selmon->sel, wmatom[WMDelete])) {
+	if ((selmon->sel->win == asked && time(NULL) - askedat < 10)
+	|| !sendevent(selmon->sel, wmatom[WMDelete])) {
+		asked = None;
 		XGrabServer(dpy);
 		XSetErrorHandler(xerrordummy);
 		XSetCloseDownMode(dpy, DestroyAll);
@@ -1086,6 +1112,9 @@ killclient(const Arg *arg)
 		XSync(dpy, False);
 		XSetErrorHandler(xerror);
 		XUngrabServer(dpy);
+	} else {
+		asked = selmon->sel->win;
+		askedat = time(NULL);
 	}
 }
 
@@ -1113,6 +1142,11 @@ loadxrdb()
         XRDB_LOAD_COLOR("color8", selbordercolor);
         XRDB_LOAD_COLOR("color4", selbgcolor);
         XRDB_LOAD_COLOR("color0", selfgcolor);
+        XRDB_LOAD_FLOAT("dwm.mfact", xmfact, 0.05, 0.95);
+        XRDB_LOAD_INT("dwm.nmaster", xnmaster, 0, 10);
+        XRDB_LOAD_INT("dwm.gapinner", xgapinner, 0, 100);
+        XRDB_LOAD_INT("dwm.gapouter", xgapouter, 0, 100);
+        XRDB_LOAD_INT("dwm.borderpx", xborderpx, 0, 20);
       }
     }
   }
@@ -1146,6 +1180,8 @@ manage(Window w, XWindowAttributes *wa)
 	} else {
 		c->mon = selmon;
 		applyrules(c);
+		if (scanning)
+			dockrestoretags(c);
 	}
 
 	if (c->x + WIDTH(c) > c->mon->wx + c->mon->ww)
@@ -1154,7 +1190,15 @@ manage(Window w, XWindowAttributes *wa)
 		c->y = c->mon->wy + c->mon->wh - HEIGHT(c);
 	c->x = MAX(c->x, c->mon->wx);
 	c->y = MAX(c->y, c->mon->wy);
-	c->bw = borderpx;
+	c->bw = xborderpx;
+
+	selmon->tagset[selmon->seltags] &= ~scratchtag;
+	if (!strcmp(c->name, scratchpadname)) {
+		c->mon->tagset[c->mon->seltags] |= c->tags = scratchtag;
+		c->isfloating = True;
+		c->x = c->mon->wx + (c->mon->ww / 2 - WIDTH(c) / 2);
+		c->y = c->mon->wy + (c->mon->wh / 2 - HEIGHT(c) / 2);
+	}
 
 	wc.border_width = c->bw;
 	XConfigureWindow(dpy, w, CWBorderWidth, &wc);
@@ -1343,7 +1387,9 @@ propertynotify(XEvent *e)
 	if ((ev->window == root) && (ev->atom == XA_WM_NAME))
 		updatestatus();
 	else if (ev->window == root && ev->atom == XA_RESOURCE_MANAGER)
-		xrdb(NULL); /* pywal merged new colors (*color0...) */
+		xrdb(NULL); /* new colors (*color0...) or layout values (dwm.mfact...) */
+	else if (ev->window == root && ev->state == PropertyNewValue && dockrootproperty(ev->atom))
+		return;
 	else if (ev->state == PropertyDelete)
 		return; /* ignore */
 	else if (isdockwin(ev->window))
@@ -1548,6 +1594,7 @@ scan(void)
 	Window d1, d2, *wins = NULL;
 	XWindowAttributes wa;
 
+	scanning = 1;
 	if (XQueryTree(dpy, root, &d1, &d2, &wins, &num)) {
 		for (i = 0; i < num; i++) {
 			if (!XGetWindowAttributes(dpy, wins[i], &wa)
@@ -1566,6 +1613,14 @@ scan(void)
 		if (wins)
 			XFree(wins);
 	}
+	scanning = 0;
+}
+
+void
+sighup(int unused)
+{
+	restart = 1;
+	running = 0; /* run() sees it at the next event; loom-dwm-apply sends one */
 }
 
 void
@@ -1718,6 +1773,9 @@ setup(void)
 	sa.sa_flags = SA_NOCLDSTOP | SA_NOCLDWAIT | SA_RESTART;
 	sa.sa_handler = SIG_IGN;
 	sigaction(SIGCHLD, &sa, NULL);
+	sa.sa_flags = SA_RESTART;
+	sa.sa_handler = sighup;
+	sigaction(SIGHUP, &sa, NULL);
 
 	/* clean up any zombies (inherited from .xinitrc etc) immediately */
 	while (waitpid(-1, NULL, WNOHANG) > 0);
@@ -1750,6 +1808,7 @@ setup(void)
 	netatom[NetClientList] = XInternAtom(dpy, "_NET_CLIENT_LIST", False);
 	netatom[NetCurrentDesktop] = XInternAtom(dpy, "_NET_CURRENT_DESKTOP", False);
 	netatom[NetNumberOfDesktops] = XInternAtom(dpy, "_NET_NUMBER_OF_DESKTOPS", False);
+	netatom[NetWMDesktop] = XInternAtom(dpy, "_NET_WM_DESKTOP", False);
 	docksetup();
 	/* init cursors */
 	cursor[CurNormal] = drw_cur_create(drw, XC_left_ptr);
@@ -1821,6 +1880,7 @@ spawn(const Arg *arg)
 {
 	struct sigaction sa;
 
+	selmon->tagset[selmon->seltags] &= ~scratchtag;
 	if (fork() == 0) {
 		if (dpy)
 			close(ConnectionNumber(dpy));
@@ -1834,6 +1894,28 @@ spawn(const Arg *arg)
 		execvp(((char **)arg->v)[0], (char **)arg->v);
 		die("dwm: execvp '%s' failed:", ((char **)arg->v)[0]);
 	}
+}
+
+void
+togglescratch(const Arg *arg)
+{
+	Client *c;
+	unsigned int found = 0;
+
+	for (c = selmon->clients; c && !(found = c->tags & scratchtag); c = c->next);
+	if (found) {
+		unsigned int newtagset = selmon->tagset[selmon->seltags] ^ scratchtag;
+		if (newtagset) {
+			selmon->tagset[selmon->seltags] = newtagset;
+			focus(NULL);
+			arrange(selmon);
+		}
+		if (ISVISIBLE(c)) {
+			focus(c);
+			restack(selmon);
+		}
+	} else
+		spawn(arg);
 }
 
 void
@@ -2282,10 +2364,26 @@ xerrorstart(Display *dpy, XErrorEvent *ee)
 void
 xrdb(const Arg *arg)
 {
-  loadxrdb();
+  Monitor *m;
+  Client *c;
   int i;
+
+  loadxrdb();
   for (i = 0; i < LENGTH(colors); i++)
                 scheme[i] = drw_scm_create(drw, colors[i], 3);
+  for (m = mons; m; m = m->next) {
+    if (xmfact != lmfact) m->mfact = xmfact;
+    if (xnmaster != lnmaster) m->nmaster = xnmaster;
+    if (xgapinner != lgapinner) m->gappih = m->gappiv = xgapinner;
+    if (xgapouter != lgapouter) m->gappoh = m->gappov = xgapouter;
+    if (xborderpx != lborderpx)
+      for (c = m->clients; c; c = c->next)
+        if (!c->isfullscreen) {
+          c->bw = xborderpx;
+          XSetWindowBorderWidth(dpy, c->win, c->bw);
+        }
+  }
+  lmfact = xmfact; lnmaster = xnmaster; lgapinner = xgapinner; lgapouter = xgapouter; lborderpx = xborderpx;
   focus(NULL);
   arrange(NULL);
 }
@@ -2316,6 +2414,7 @@ main(int argc, char *argv[])
 	checkotherwm();
         XrmInitialize();
         loadxrdb();
+	lmfact = xmfact; lnmaster = xnmaster; lgapinner = xgapinner; lgapouter = xgapouter; lborderpx = xborderpx;
 	setup();
 #ifdef __OpenBSD__
 	if (pledge("stdio rpath proc exec", NULL) == -1)
@@ -2325,5 +2424,7 @@ main(int argc, char *argv[])
 	run();
 	cleanup();
 	XCloseDisplay(dpy);
+	if (restart)
+		execvp(argv[0], argv);
 	return EXIT_SUCCESS;
 }
