@@ -53,7 +53,6 @@ PanelWindow {
       ColumnLayout {
         Layout.preferredWidth: 130
         Layout.minimumWidth: 130
-        Layout.minimumWidth: 130
         Layout.maximumWidth: 130
         Layout.fillHeight: true
         spacing: 2
