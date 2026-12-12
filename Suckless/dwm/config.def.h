@@ -87,7 +87,8 @@ static const Key keys[] = {
 	/* Ringo shell */
 	{ MODKEY|ShiftMask,             XK_p,      spawn,          LOOM("cc", "open power") },
 	{ MODKEY|ControlMask,           XK_c,      spawn,          LOOM("cc", "toggle") },
-	/* media, volume and brightness: Ringo's OSD follows PipeWire and the backlight */
+	{ Mod1Mask,                     XK_w,      spawn,          LOOM("cc", "open wallpaper") },
+	/* media, volume and brightness; the shell's OSD follows PipeWire, brightness asks for it */
 	{ 0, XF86XK_AudioRaiseVolume,              spawn,          SHCMD("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 2%+") },
 	{ 0, XF86XK_AudioLowerVolume,              spawn,          SHCMD("wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-") },
 	{ 0, XF86XK_AudioMute,                     spawn,          SHCMD("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle") },
@@ -97,8 +98,8 @@ static const Key keys[] = {
 	{ 0, XF86XK_AudioStop,                     spawn,          LOOM("media", "stop") },
 	{ 0, XF86XK_AudioPrev,                     spawn,          LOOM("media", "prev") },
 	{ 0, XF86XK_AudioNext,                     spawn,          LOOM("media", "next") },
-	{ 0, XF86XK_MonBrightnessUp,               spawn,          SHCMD("brightnessctl set 5%+") },
-	{ 0, XF86XK_MonBrightnessDown,             spawn,          SHCMD("brightnessctl set 5%-") },
+	{ 0, XF86XK_MonBrightnessUp,               spawn,          SHCMD("brightnessctl -q set 5%+; qs ipc -p ~/.config/loom-shell call osd brightness") },
+	{ 0, XF86XK_MonBrightnessDown,             spawn,          SHCMD("brightnessctl -q set 5%-; qs ipc -p ~/.config/loom-shell call osd brightness") },
 	/* Loom scripts */
 	{ MODKEY,                       XK_s,      spawn,          SHCMD("~/.local/bin/screenshot") },
 	{ MODKEY|ShiftMask,             XK_s,      spawn,          SHCMD("~/.local/bin/screenshot full") },

@@ -13,6 +13,8 @@ fi
 [ -f "$HOME/.Xresources" ] && xrdb -merge "$HOME/.Xresources"
 # the shell's panels are translucent: they need a compositor
 picom &
+# the wallpaper wal applied last (the shell's wallpaper page writes it)
+[ -f "$HOME/.cache/wal/wal" ] && feh --no-fehbg --bg-fill "$(cat "$HOME/.cache/wal/wal")" &
 # Loom's Quickshell bar (~/.config/loom-shell)
 qs -n -d -p "$HOME/.config/loom-shell" &
 fcitx5 -d &

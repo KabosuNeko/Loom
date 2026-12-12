@@ -22,7 +22,17 @@ ShellRoot {
     Toasts { screen: root.focusedScreen }
   }
 
+  LazyLoader {
+    active: Osd.shown
+    OsdWindow { screen: root.focusedScreen }
+  }
+
   // qs ipc -p ~/.config/loom-shell call <target> <function>
+  IpcHandler {
+    target: "osd"
+    function brightness(): void { Osd.brightness() }
+  }
+
   IpcHandler {
     target: "cc"
     function toggle(): void { Panels.toggle() }

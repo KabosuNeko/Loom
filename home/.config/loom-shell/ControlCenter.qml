@@ -15,6 +15,7 @@ PanelWindow {
     { id: "power", icon: "󰐥", name: "Power" },
     { id: "network", icon: "󰖩", name: "Network" },
     { id: "bluetooth", icon: "󰂯", name: "Bluetooth" },
+    { id: "wallpaper", icon: "󰸉", name: "Wallpaper" },
     { id: "weather", icon: "󰖐", name: "Weather" },
     { id: "calendar", icon: "󰃭", name: "Calendar" },
     { id: "notifications", icon: "󰂚", name: "Notifications" }

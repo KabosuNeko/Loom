@@ -137,6 +137,7 @@ Vanilla — no patches, only basic color config.
 | `Super + Enter` | Open Terminal (st) |
 | `Super + Shift + P` | Control center, power page |
 | `Super + Ctrl + C`  | Control center |
+| `Alt + W`       | Wallpaper (control center page) |
 | `Super + Q`     | Close Window |
 | `Super + Shift + Q` | Quit dwm |
 | `Super + S`     | Take Screenshot |
