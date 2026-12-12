@@ -18,8 +18,6 @@ PanelWindow {
     { id: "power", icon: "󰐥", name: "Power" }
   ]
   readonly property var page: pages.find(p => p.id === Panels.ccPage) ?? pages[0]
-  // the rail icon under the pointer names itself in the header
-  property string hovered: ""
   function step(d) { Panels.ccPage = pages[(pages.indexOf(page) + d + pages.length) % pages.length].id }
 
   anchors { top: true; bottom: true; left: true; right: true }
@@ -53,35 +51,13 @@ PanelWindow {
       anchors.margins: 10
       spacing: 10
 
-      ColumnLayout {
+      Rail {
         id: rail
         Layout.fillHeight: true
-        spacing: 2
-
-        Repeater { model: win.pages.slice(0, -1); delegate: railButton }
-        // power sits apart at the bottom
-        Item { Layout.fillHeight: true }
-        Repeater { model: win.pages.slice(-1); delegate: railButton }
-
-        Component {
-          id: railButton
-          Rectangle {
-            required property var modelData
-            readonly property bool current: modelData.id === win.page.id
-            implicitWidth: 32
-            implicitHeight: 32
-            radius: Theme.radius
-            color: current ? Theme.accent : hover.hovered ? Theme.surface : "transparent"
-
-            T { anchors.centerIn: parent; text: parent.modelData.icon; size: 2; color: parent.current ? Theme.bg : Theme.fg }
-            HoverHandler {
-              id: hover
-              cursorShape: Qt.PointingHandCursor
-              onHoveredChanged: win.hovered = hovered ? parent.modelData.id : win.hovered === parent.modelData.id ? "" : win.hovered
-            }
-            TapHandler { onTapped: Panels.ccPage = parent.modelData.id }
-          }
-        }
+        pages: win.pages
+        current: win.page.id
+        pinned: 1
+        onPicked: id => Panels.ccPage = id
       }
 
       Rectangle { Layout.fillHeight: true; implicitWidth: 1; color: Theme.surface }
@@ -95,8 +71,9 @@ PanelWindow {
           id: header
           Layout.fillWidth: true
           T {
-            text: (win.pages.find(p => p.id === win.hovered) ?? win.page).name
-            color: win.hovered !== "" && win.hovered !== win.page.id ? Theme.dim : Theme.fg
+            // the rail icon under the pointer names itself here
+            text: (win.pages.find(p => p.id === rail.hovered) ?? win.page).name
+            color: rail.hovered !== "" && rail.hovered !== win.page.id ? Theme.dim : Theme.fg
             size: 2
             font.bold: true
             Layout.fillWidth: true

@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 
-// Settings: a sidebar of sections, one page loaded at a time, scrolling when long
+// Settings: a rail of sections, one page loaded at a time, scrolling when long
 PanelWindow {
   id: win
 
@@ -23,7 +23,7 @@ PanelWindow {
     { id: "nightlight", icon: "󰖔", name: "Night light" },
     { id: "updates", icon: "󰚰", name: "Updates" },
     { id: "system", icon: "󰌢", name: "System" },
-    { id: "monitor", icon: "󰍹", name: "Monitor" }
+    { id: "monitor", icon: "󰓅", name: "Monitor" }
   ]
   readonly property var page: pages.find(p => p.id === Panels.settingsPage) ?? pages[0]
   function step(d) { Panels.settingsPage = pages[(pages.indexOf(page) + d + pages.length) % pages.length].id }
@@ -39,8 +39,8 @@ PanelWindow {
   Rectangle {
     x: Math.round((parent.width - width) / 2)
     y: Math.round((parent.height - height) / 2)
-    width: 860
-    height: 600
+    width: 780
+    height: 620
     color: Theme.panel
     radius: Theme.radius
     border.color: Theme.edge
@@ -56,34 +56,15 @@ PanelWindow {
       anchors.margins: 12
       spacing: 14
 
-      ColumnLayout {
-        Layout.preferredWidth: 150
-        Layout.minimumWidth: 150
-        Layout.maximumWidth: 150
+      Rail {
+        id: rail
         Layout.fillHeight: true
-        spacing: 2
-
-        Repeater {
-          model: win.pages
-          Rectangle {
-            required property var modelData
-            readonly property bool current: modelData.id === win.page.id
-            Layout.fillWidth: true
-            implicitHeight: 26
-            radius: Theme.radius
-            color: current ? Theme.accent : hover.hovered ? Theme.surface : "transparent"
-
-            T {
-              anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
-              text: parent.modelData.icon + "  " + parent.modelData.name
-              color: parent.current ? Theme.bg : Theme.fg
-            }
-            HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
-            TapHandler { onTapped: Panels.settingsPage = parent.modelData.id }
-          }
-        }
-        Item { Layout.fillHeight: true }
+        pages: win.pages
+        current: win.page.id
+        onPicked: id => Panels.settingsPage = id
       }
+
+      Rectangle { Layout.fillHeight: true; implicitWidth: 1; color: Theme.surface }
 
       ColumnLayout {
         Layout.fillWidth: true
@@ -92,7 +73,13 @@ PanelWindow {
 
         RowLayout {
           Layout.fillWidth: true
-          T { text: win.page.name; size: 2; font.bold: true; Layout.fillWidth: true }
+          T {
+            text: (win.pages.find(p => p.id === rail.hovered) ?? win.page).name
+            color: rail.hovered !== "" && rail.hovered !== win.page.id ? Theme.dim : Theme.fg
+            size: 2
+            font.bold: true
+            Layout.fillWidth: true
+          }
           IconButton { icon: "󰅖"; size: 24; onClicked: Panels.settingsOpen = false }
         }
 

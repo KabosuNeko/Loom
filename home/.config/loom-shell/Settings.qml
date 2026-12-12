@@ -45,6 +45,8 @@ Singleton {
       // bar widgets, by name: battery visualizer media tray notifications clipboard
       // network bluetooth volume brightness awake recorder updates
       property var barHidden: []
+      // launcher: times each app (desktop entry id) was opened, most used list first
+      property var appUses: ({})
       // clipboard history for the picker; 0 keeps entries until the shell restarts
       property bool clipboardHistory: true
       property int clipboardForgetMinutes: 0

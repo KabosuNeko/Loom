@@ -1,7 +1,7 @@
-// node tests/shell.test.js: the shell's pure JS (palette, xrandr, mimeapps)
+// node tests/shell.test.js: the shell's pure JS (palette, xrandr, mimeapps, rank)
 const fs = require("fs"), assert = require("assert")
 const src = f => fs.readFileSync(__dirname + "/../home/.config/loom-shell/" + f, "utf8")
-eval(src("palette.js") + src("xrandr.js") + src("mimeapps.js"))
+eval(src("palette.js") + src("xrandr.js") + src("mimeapps.js") + src("rank.js"))
 
 const p = palette([{ r: 0.9, g: 0.4, b: 0.4 }, { r: 0.1, g: 0.1, b: 0.15 }, { r: 0.95, g: 0.9, b: 0.85 }])
 assert.strictEqual(p.length, 16)
@@ -68,3 +68,14 @@ const ipc = {}
 for (const m of src("shell.qml").matchAll(/target: "(\w+)"([\s\S]*?)\n  \}/g)) ipc[m[1]] = [...m[2].matchAll(/function (\w+)\(/g)].map(f => f[1])
 for (const m of dwmConf.matchAll(/LOOM\("(\w+)", "(\w+)/g)) assert((ipc[m[1]] ?? []).includes(m[2]), "no IPC " + m[1] + " " + m[2])
 console.log("pages and IPC: ok")
+
+const apps = [{ name: "Brave Origin", key: "brave" }, { name: "Firefox", key: "firefox", sub: "Web browser" }, { name: "Files", key: "files" }, { name: "kitty", key: "kitty" }]
+assert.strictEqual(fuzzy("ff", "Firefox") > 0, true)
+assert.strictEqual(fuzzy("xz", "Firefox"), -1)
+assert.ok(fuzzy("fi", "Files") > fuzzy("fi", "Firefox") - 1, "runs score")
+assert.deepStrictEqual(rank(apps, "ff", {}).map(a => a.name), ["Firefox"])
+assert.deepStrictEqual(rank(apps, "", {}).map(a => a.name), ["Brave Origin", "Firefox", "Files", "kitty"], "empty query keeps order")
+assert.deepStrictEqual(rank(apps, "", { kitty: 5 })[0].name, "kitty", "most used first")
+assert.deepStrictEqual(rank(apps, "browser", {}).map(a => a.name), ["Firefox"], "description matches")
+assert.deepStrictEqual(rank(apps, "fi", { files: 3 })[0].name, "Files")
+console.log("rank.js: ok")

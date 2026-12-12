@@ -4,7 +4,7 @@ import Quickshell
 import "palette.js" as Lib
 
 // The session palette from the wallpaper's dominant colours (no pywal), or a fixed theme (Settings.s.theme):
-// the shell reads `colors`, dwm and X clients get *color0..15 through xrdb, fish a colors.fish, kitty loom-colors.conf
+// the shell reads `colors`, dwm and X clients get *color0..15 (slock its slock.*) through xrdb, fish a colors.fish, kitty loom-colors.conf
 Singleton {
   id: root
 
@@ -32,7 +32,8 @@ Singleton {
     colors = p
     accent = t ? t.accent : p[1]
     if (preview !== "") return
-    const res = p.map((c, i) => "*color" + i + ": " + c).concat(["*background: " + p[0], "*foreground: " + p[7]])
+    const res = p.map((c, i) => "*color" + i + ": " + c).concat(["*background: " + p[0], "*foreground: " + p[7],
+                                                                "slock.init: " + p[0], "slock.input: " + accent])
     const fish = p.map((c, i) => "set color" + i + " '" + c + "'").concat(["set background '" + p[0] + "'", "set foreground '" + p[7] + "'"])
     const kitty = p.map((c, i) => "color" + i + " " + c).concat(["background " + p[0], "foreground " + p[7], "cursor " + p[7],
                                                               "selection_background " + accent, "selection_foreground " + p[0]])

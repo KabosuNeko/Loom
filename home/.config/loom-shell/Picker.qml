@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Widgets
 import "dwm.js" as Parse
+import "rank.js" as Rank
 
 // One searchable list for apps, clipboard history, keybinds, open windows, ~/Projects and tmux sessions:
 // type to filter, Up/Down to pick, Enter to run
@@ -17,7 +18,7 @@ PanelWindow {
     if (mode === "apps")
       return DesktopEntries.applications.values.filter(a => !a.noDisplay)
         .sort((a, b) => a.name.localeCompare(b.name))
-        .map(a => ({ name: a.name, sub: a.comment || a.genericName, icon: a.icon, run: () => a.execute() }))
+        .map(a => ({ name: a.name, sub: a.comment || a.genericName, icon: a.icon, key: a.id, run: () => a.execute() }))
     if (mode === "clipboard")
       return Clipboard.history.map(h => ({ name: h.text.split("\n")[0], glyph: "󰅍", run: () => Quickshell.clipboardText = h.text }))
     if (mode === "keybinds")
@@ -40,7 +41,7 @@ PanelWindow {
     { id: "clipboard", glyph: "󰅍", name: "Clipboard" }, { id: "repos", glyph: "󰉋", name: "Repos" },
     { id: "tmux", glyph: "", name: "Tmux" }, { id: "keybinds", glyph: "󰌌", name: "Keys" }
   ]
-  readonly property var items: all.filter(i => [i.name, i.detail, i.sub].join(" ").toLowerCase().includes(search.text.toLowerCase()))
+  readonly property var items: Rank.rank(all, search.text, Settings.s.appUses)
   readonly property string empty: ({ clipboard: Settings.s.clipboardHistory ? "Clipboard history is empty" : "Clipboard history is off (Settings > System)", repos: "No folders in ~/Projects",
                                      tmux: "No tmux sessions" })[mode] ?? "Nothing found"
 
@@ -50,6 +51,7 @@ PanelWindow {
   }
   function pick(item) {
     Panels.picker = ""
+    if (item.key) Settings.s.appUses = Object.assign({}, Settings.s.appUses, { [item.key]: (Settings.s.appUses[item.key] ?? 0) + 1 })
     item.run()
   }
 
