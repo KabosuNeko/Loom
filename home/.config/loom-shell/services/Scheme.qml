@@ -3,7 +3,7 @@ import QtQuick
 import Quickshell
 import "../lib/palette.js" as Lib
 
-// The session palette from the wallpaper's dominant colours (no pywal), or a fixed theme (Settings.s.theme):
+// The session palette from the wallpaper's dominant colours (ColorQuantizer), or a fixed theme (Settings.s.theme):
 // the shell reads `colors`, dwm and X clients get *color0..15 (slock its slock.*) through xrdb, fish a colors.fish, kitty loom-colors.conf
 Singleton {
   id: root

@@ -26,7 +26,7 @@ ColumnLayout {
         width: 46; height: 46; radius: 23
         color: Theme.accent
         T { anchors.centerIn: parent; text: "󰀄"; color: Theme.bg; size: 10 }
-        // sourceSize: the file is a 4.6 MB photo, decode it at avatar size
+        // sourceSize: decode the photo at avatar size, not full size
         Image { anchors.fill: parent; source: "file://" + Quickshell.env("HOME") + "/.pfp.png"; sourceSize: Qt.size(92, 92); fillMode: Image.PreserveAspectCrop; asynchronous: true }
       }
       Column {

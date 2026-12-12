@@ -5,7 +5,6 @@ const m = parseMonitors("_DWM_MONITORS(CARDINAL) = 0, 0, 1920, 1080, 4, 5, 0, 1,
 assert.strictEqual(m.length, 2)
 assert.deepStrictEqual(m[0], { x: 0, y: 0, w: 1920, h: 1080, tags: 4, occupied: 5, urgent: 0, focused: true, layout: 3 })
 assert.strictEqual(m[1].x, 1920); assert.strictEqual(m[1].urgent, 2); assert.strictEqual(m[1].focused, false)
-assert.strictEqual(parseMonitors("_DWM_MONITORS(CARDINAL) = 0, 0, 1920, 1080, 2, 3, 0, 1")[0].layout, -1)
 assert.deepStrictEqual(parseMonitors("_DWM_MONITORS:  not found."), [])
 assert.deepStrictEqual(parseMonitors("_DWM_MONITORS(CARDINAL) = 0, 0, x"), [])
 assert.strictEqual(stepTag(4, 1, 9), 3, "from tag 3 to 4 (0-based 2 to 3)")

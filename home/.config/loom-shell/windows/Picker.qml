@@ -33,7 +33,7 @@ PanelWindow {
       return Parse.parseWindows(lines.join("\n")).map(w => ({ name: w.title || w.cls, detail: (w.tag >= 0 ? (w.tag + 1) + "  " : "") + w.cls,
         icon: DesktopEntries.heuristicLookup(w.cls)?.icon ?? "", run: () => Dwm.activate(w.id) }))
     if (mode === "tmux")
-      // reuse a tmux client already open in kitty, else open one (old Loom's tmux script)
+      // reuse a tmux client already open in kitty, else open one
       return lines.map(n => ({ name: n, glyph: "", run: () => Quickshell.execDetached(["sh", "-c",
         'c=$(tmux list-clients -F "#{client_tty} #{client_termname}" 2>/dev/null | awk \'$2 ~ /kitty/ { print $1; exit }\'); '
         + 'if [ -n "$c" ]; then tmux switch-client -c "$c" -t "$1"; else exec kitty tmux attach -t "$1"; fi', "sh", n]) }))
@@ -173,7 +173,6 @@ PanelWindow {
           Keys.onDownPressed: list.incrementCurrentIndex()
           Keys.onReturnPressed: if (win.items.length > 0) win.pick(win.items[list.currentIndex])
           Keys.onEnterPressed: if (win.items.length > 0) win.pick(win.items[list.currentIndex])
-          // Tab / Shift+Tab step through the modes
           Keys.onTabPressed: win.step(1)
           Keys.onBacktabPressed: win.step(-1)
 

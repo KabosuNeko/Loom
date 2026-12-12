@@ -46,7 +46,6 @@ if set -q foreground
     set fish_pager_color_selected_description $color8
     set fish_pager_color_selected_prefix $color4
 end
-# =============================================================================
 
 
 ## Set values

@@ -15,6 +15,8 @@ Singleton {
   readonly property color bg: (Scheme.colors ?? [])[0] ?? "#161616"
   readonly property color fg: (Scheme.colors ?? [])[7] ?? "#dadada"
   readonly property color accent: Scheme.accent || "#979797"
+  // warnings (low battery) stay red whatever the wallpaper's palette: they have to read as warnings
+  readonly property color danger: "#e5484d"
   readonly property color surface: Qt.lighter(bg, 1.6)
   readonly property color surface2: Qt.lighter(bg, 2.2)
   readonly property color dim: Qt.darker(fg, 1.8)

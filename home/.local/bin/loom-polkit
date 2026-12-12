@@ -1,5 +1,5 @@
 #!/bin/sh
-# Start the first polkit authentication agent that is installed (old Loom used lxqt's).
+# Start the first polkit authentication agent that is installed.
 for agent in \
 	/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 \
 	/usr/bin/lxqt-policykit-agent \

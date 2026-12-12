@@ -65,8 +65,7 @@ PanelWindow {
       readonly property bool shown: (bar.battery?.isLaptopBattery ?? false) && Settings.shown("battery")
       readonly property bool low: level <= 15 && !plugged
       readonly property bool critical: level <= 5 && !plugged
-      // a warning red whatever the wallpaper's palette: it has to read as one
-      readonly property color tint: low ? "#e5484d" : Theme.accent
+      readonly property color tint: low ? Theme.danger : Theme.accent
       readonly property bool motion: !Settings.s.reduceMotion
       // tenths shown by the glyph: fills up from the level while charging
       property int fill: Math.round(level / 10)
@@ -80,7 +79,7 @@ PanelWindow {
         onRunningChanged: if (!running) batt.fill = Qt.binding(() => Math.round(batt.level / 10))
       }
 
-      // dim until dwm publishes its layout (a dwm build without the layout field)
+      // dim until dwm publishes its layout
       Label {
         id: layoutIcon
         icon: Dwm.layouts[Math.max(0, Dwm.layout)].glyph

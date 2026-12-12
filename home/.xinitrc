@@ -1,5 +1,13 @@
 #!/bin/sh
 
+# set before anything starts: apps opened from the shell, dwm, autostart and D-Bus all inherit these
+# fcitx5 for Vietnamese and other input methods (kitty speaks its ibus protocol)
+if command -v fcitx5 >/dev/null; then
+    export GTK_IM_MODULE=fcitx QT_IM_MODULE=fcitx SDL_IM_MODULE=fcitx XMODIFIERS=@im=fcitx GLFW_IM_MODULE=ibus
+fi
+# Qt apps take their palette from qt6ct, which pywal16 renders from the shell's scheme
+command -v qt6ct >/dev/null && export QT_QPA_PLATFORMTHEME=qt6ct
+
 dbus-update-activation-environment --all
 eval "$(gnome-keyring-daemon --start --components=secrets)"
 
@@ -18,8 +26,6 @@ if [ -f "$p" ]; then picom --config "$p" & else picom & fi
 # Loom's Quickshell shell (~/.config/loom-shell): bar, panels, wallpaper and palette, and it
 # applies Settings (keyboard, pointer, screen blanking, displays, dwm layout) on start
 qs -n -d -p "$HOME/.config/loom-shell" &
-# Qt apps started from here on (dwm's children, autostart) take the palette from qt6ct, which pywal16 renders from the shell's scheme
-command -v qt6ct >/dev/null && export QT_QPA_PLATFORMTHEME=qt6ct
 # GUI password prompts for apps asking polkit for root
 "$HOME/.local/bin/loom-polkit" &
 # XDG autostart entries (fcitx5, ...), switchable in Settings

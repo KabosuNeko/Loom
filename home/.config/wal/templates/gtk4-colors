@@ -3,7 +3,7 @@
    Covers both plain GTK4 applications (they read gtk-theme-name) and
    libadwaita ones (they ignore the theme and only use the libadwaita names). */
 
-/* --- names used by GTK4 themes --- */
+/* names used by GTK4 themes */
 @define-color theme_bg_color {background};
 @define-color theme_fg_color {foreground};
 @define-color theme_base_color {color0};
@@ -27,7 +27,7 @@
 @define-color unfocused_borders rgba({foreground.rgb}, 0.08);
 @define-color placeholder_text_color rgba({foreground.rgb}, 0.5);
 
-/* --- libadwaita names; overlaying them on Adwaita's own stylesheet is what
+/* libadwaita names; overlaying them on Adwaita's own stylesheet is what
    makes libadwaita windows follow the wallpaper --- */
 @define-color window_bg_color {background};
 @define-color window_fg_color {foreground};
@@ -63,7 +63,7 @@
 /* destructive_* / success_* / warning_* / error_* keep libadwaita's values:
    the wallpaper has no red/green/yellow semantics to map them onto. */
 
-/* --- the surfaces a themed GTK4 application paints with literal colours of
+/* the surfaces a themed GTK4 application paints with literal colours of
    its own; same selectors and specificity as Gruvbox-Orange-Dark, and user CSS
    is loaded with a higher provider priority, so these win --- */
 window.background,

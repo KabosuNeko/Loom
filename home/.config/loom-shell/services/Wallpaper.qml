@@ -58,12 +58,6 @@ Singleton {
   }
   Component.onCompleted: if (Settings.loaded) repaint()
 
-  // one-time move from pywal: start from the wallpaper it last applied
-  FileView {
-    path: Settings.loaded && Settings.s.wallpaper === "" ? Quickshell.env("HOME") + "/.cache/wal/wal" : ""
-    onLoaded: if (text().trim() !== "") Settings.s.wallpaper = text().trim()
-  }
-
   Process {
     id: paint
     stderr: StdioCollector { id: err }

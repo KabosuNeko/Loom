@@ -40,7 +40,7 @@ Singleton {
     { name: "Centered float", glyph: "󰕱", boxes: [[0, 0, .5, 1], [.5, 0, .5, 1], [.2, .15, .6, .7]] },
     { name: "Floating", glyph: "󰕰", boxes: [[.05, .08, .55, .6], [.38, .34, .57, .6]] }
   ]
-  // the focused monitor's layouts[] index, -1 before a dwm that publishes it (or one with a layout we don't list)
+  // the focused monitor's layouts[] index, -1 until dwm publishes it (or for a layout not listed here)
   readonly property int layout: {
     const l = monitors.find(m => m.focused)?.layout ?? -1
     return l >= 0 && l < layouts.length ? l : -1

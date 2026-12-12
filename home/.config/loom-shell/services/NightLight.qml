@@ -3,7 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// redshift following the sun at the weather location (on at login, as old Loom's `redshift &`);
+// redshift following the sun at the weather location, on from login;
 // a fixed warm gamma until wttr.in has answered
 Singleton {
   id: root

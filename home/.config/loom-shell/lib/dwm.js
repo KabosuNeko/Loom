@@ -6,11 +6,9 @@ function parseMonitors(line) {
   const v = line.slice(eq + 1).split(",").map(s => parseInt(s, 10))
   if (v.some(isNaN)) return []
   const out = []
-  // shortcut: also reads the 8-field form of a dwm built before the layout field (layout stays -1), drop once that dwm is gone
-  const n = v.length % 9 === 0 ? 9 : 8
-  for (let i = 0; i + n <= v.length; i += n)
+  for (let i = 0; i + 9 <= v.length; i += 9)
     out.push({ x: v[i], y: v[i + 1], w: v[i + 2], h: v[i + 3],
-               tags: v[i + 4], occupied: v[i + 5], urgent: v[i + 6], focused: v[i + 7] === 1, layout: n === 9 ? v[i + 8] : -1 })
+               tags: v[i + 4], occupied: v[i + 5], urgent: v[i + 6], focused: v[i + 7] === 1, layout: v[i + 8] })
   return out
 }
 

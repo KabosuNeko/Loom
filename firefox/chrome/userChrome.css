@@ -15,7 +15,7 @@
    frame -> --lwt-accent-color, toolbar -> --toolbar-background-color, icons -> --toolbarbutton-icon-fill;
    pywalfox fills them with pywal's background, its lighter shade and the accent. */
 
-/* ---- SETTINGS (fully quit Firefox to apply changes) ---- */
+/* Settings (fully quit Firefox to apply changes) */
 :root {
 	/* transparency */
 	--a: .35;          /* toolbar, tabs, address bar opacity */
@@ -71,7 +71,7 @@ body {
 	--toolbar-bgcolor: transparent !important;
 }
 
-/* ---- WINDOW AND PAGE CONTAINERS ---------------------- */
+/* Window and page containers */
 :root,
 body,
 #browser,
@@ -82,7 +82,7 @@ browser {
 	background: transparent !important;
 }
 
-/* ---- TOOLBAR BAND ------------------------------------ */
+/* Toolbar band */
 #navigator-toolbox {
 	background-color: var(--uc-toolbar-bg) !important;
 	background-image: none !important;
@@ -102,7 +102,7 @@ browser {
 	border-color: transparent !important;
 }
 
-/* ---- TEXT READABILITY OVER THE BLUR ------------------- */
+/* Text readability over the blur */
 #TabsToolbar,
 #nav-bar,
 #PersonalToolbar,
@@ -115,7 +115,7 @@ browser {
 	text-shadow: none !important;
 }
 
-/* --- GENERAL DEBLOAT ---------------------------------- */
+/* General debloat */
 
 /* Bottom left page loading status or url preview */
 #statuspanel { display: none !important; }
@@ -128,7 +128,7 @@ menu, menuitem, menucaption { border-radius: 0 !important; }
 menupopup > #context-navigation { display: none !important; }
 menupopup > #context-sep-navigation { display: none !important; }
 
-/* --- DEBLOAT NAVBAR ----------------------------------- */
+/* Debloat navbar */
 
 #back-button { display: none; }
 #forward-button { display: none; }
@@ -140,7 +140,7 @@ menupopup > #context-sep-navigation { display: none !important; }
 #customizableui-special-spring1, #customizableui-special-spring2 { display: none; }
 .private-browsing-indicator-with-label { display: none; }
 
-/* --- STYLE NAVBAR ------------------------------------ */
+/* Style navbar */
 
 /* remove padding between toolbar buttons */
 toolbar .toolbarbutton-1 { padding: 0 0 !important; }
@@ -194,7 +194,7 @@ toolbarbutton, toolbaritem {
 	height: var(--navbar-height-setting) !important;
 }
 
-/* --- ADDRESS BAR, FINDBAR, TABS ----------------------- */
+/* Address bar, findbar, tabs */
 
 #urlbar-background {
 	background-color: var(--uc-toolbar-bg) !important;
@@ -213,7 +213,7 @@ toolbarbutton, toolbaritem {
 	background-image: none !important;
 }
 
-/* --- UNIFIED EXTENSIONS BUTTON ------------------------ */
+/* Unified extensions button */
 
 /* make extension icons smaller */
 #unified-extensions-view {
@@ -251,7 +251,7 @@ toolbarbutton, toolbaritem {
 	padding: 4px !important;
 }
 
-/* --- QUICK BOOKMARK POPUP ----------------------------- */
+/* Quick bookmark popup */
 
 menupopup, panel { &::part(content) { height: auto !important; } }
 
@@ -263,7 +263,7 @@ menupopup, panel { &::part(content) { height: auto !important; } }
 	display: none !important;
 }
 
-/* --- DEBLOAT URLBAR ----------------------------------- */
+/* Debloat urlbar */
 
 #pageActionButton { display: none; }
 #pocket-button { display: none; }
@@ -290,7 +290,7 @@ menupopup, panel { &::part(content) { height: auto !important; } }
 /* remove container indicator from urlbar */
 #userContext-label, #userContext-indicator { display: none !important;}
 
-/* --- STYLE TAB TOOLBAR -------------------------------- */
+/* Style tab toolbar */
 
 #titlebar {
 	--proton-tab-block-margin: 0 !important;
@@ -418,12 +418,12 @@ tab {
 	margin-top: 0 !important;
 }
 
-/* ---- PAGE AREA TINT ---------------------------------- */
+/* Page area tint */
 .browserContainer {
 	background-color: var(--uc-content-bg) !important;
 }
 
-/* ---- SIDEBAR ----------------------------------------- */
+/* Sidebar */
 #sidebar-container,
 #sidebar-box,
 #sidebar-main {
@@ -436,7 +436,7 @@ tab {
 	background: var(--uc-solid-bg) !important;
 }
 
-/* --- AUTOHIDE NAVBAR ---------------------------------- */
+/* Autohide navbar */
 
 :root {
 	--uc-navbar-transform: calc(0px - var(--navbar-height-setting));

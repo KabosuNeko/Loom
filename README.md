@@ -18,7 +18,7 @@ What the shell does without extra daemons:
 - **Touchpad gestures** (touchegg, `~/.config/touchegg/touchegg.conf`): three fingers left/right step through tags, up opens the launcher, down the control center; four fingers left/right change the layout.
 - **Keyboard** in the control center and Settings: Up/Down pick a page, Right (or Tab, Enter) goes into it, then Up/Down/Tab walk its controls, Enter/Space press them, Left/Right move sliders, and Left or Esc come back.
 - **Settings** (`Super+Shift+S`): appearance (wallpaper, fit, colour theme from the wallpaper or a preset, panel opacity, font, GTK/icon/cursor theme), bar widgets, size and scale, notifications, displays (xrandr, kept or reverted after 15 s, replayed at login), keyboard, mouse and touchpad (speed, scrolling, tap, tap-and-drag, right click, off while typing, gestures), dwm layout (master size, gaps, border), compositor (picom opacity, shadows, blur, fading, corners), screen locking and DPMS, default apps (`mimeapps.list`), startup apps (XDG autostart), audio devices and app volumes, network, Bluetooth, night light, updates, time zone, hostname and health checks. Saved in `~/.local/state/loom-shell/settings.json`.
-- **Palette** from the wallpaper's dominant colours (Quickshell's `ColorQuantizer`, no pywal) or a preset theme: the shell, dwm's borders (`*color0..15` through xrdb), slock (`slock.init`, `slock.input`), kitty (`~/.config/kitty/loom-colors.conf`), fish (`~/.cache/loom/colors.fish`), and through pywal16 (its templates, rendered from the shell's palette) GTK, Qt (qt6ct), nvim, vesktop, btop and Firefox (pywalfox).
+- **Palette** from the wallpaper's dominant colours (Quickshell's `ColorQuantizer`, computed by the shell, not pywal's backends) or a preset theme: the shell, dwm's borders (`*color0..15` through xrdb), slock (`slock.init`, `slock.input`), kitty (`~/.config/kitty/loom-colors.conf`), fish (`~/.cache/loom/colors.fish`), and through pywal16 (its templates, rendered from the shell's palette) GTK, Qt (qt6ct), nvim, vesktop, btop and Firefox (pywalfox).
 - **Launcher** (`Super+D`): apps, windows, clipboard, repos, tmux and keybinds; `Tab` / `Shift+Tab` switch between them. Fuzzy matching (`ff` finds Firefox), the apps you open most listed first.
 - **Wallpaper picker** (`Super+Ctrl+W`): a strip along the bottom; the arrows preview each picture on the desktop and recolour the shell, `Enter` keeps it (and only then rewrites the palette for other programs), `Esc` puts the old one back.
 - **Updates**: `checkupdates`, `yay -Qua` and Loom's own git remote, every 3 hours; updating opens a terminal (`yay -Syu`, or `loom-update`: pull, restow, rebuild).
@@ -130,6 +130,8 @@ dwm **6.8**, each patch from dwm.suckless.org in its own commit, plus `dock.c` (
 Loom's own lock screen: the wallpaper (the root pixmap feh sets, never the windows) blurred and darkened towards `slock.init`; the time and date (in your locale); a dot per typed character in `slock.input`, "Wrong password" in `slock.failed`, and a Caps Lock warning. Colours come from xrdb (written by the shell), falling back to `config.h`, which also sets the fonts, blur radius and dimming.
 
 ## loom-shell layout
+Working on the repo (as a person or an agent): read [AGENTS.md](AGENTS.md) first.
+
 `~/.config/loom-shell`, one folder per kind of file; QML imports a folder as `import qs.<folder>`:
 ```
 shell.qml        entry: the bar on each screen, the panels, the IPC targets (qs ipc ... call <target> <fn>)

@@ -1,6 +1,6 @@
 # Loom packages. install.sh installs every line that is not a comment.
 
-# --- build and deploy
+# build and deploy
 git
 base-devel
 stow

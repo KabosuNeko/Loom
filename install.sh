@@ -8,9 +8,15 @@ AUR_HELPER="yay-bin"
 
 [ -f "$PKGLIST" ] || { echo "XXX [ERROR] pkg.txt not found"; exit 1; }
 
-# ─── Install XLibre (official method) ─────────────────────────────────────
-read -p "===> Install XLibre (official repository)? (y/n): " confirm
-if [[ $confirm == [yY] ]]; then
+ask() { # ask "question" default(y/n): returns 0 for yes
+    local hint=y/N a
+    [ "$2" = y ] && hint=Y/n
+    read -p "===> $1 ($hint): " a
+    [[ ${a:-$2} == [yY]* ]]
+}
+
+# Install XLibre (official method)
+if ask "Install XLibre (official repository)?" n; then
     echo "==> Adding XLibre signing key..."
     if ! curl -O https://xlibre-arch.github.io/xlibre-archlinux.asc; then
         echo "XXX [ERROR] Failed to download XLibre signing key." >&2
@@ -39,9 +45,8 @@ else
     echo ":: Skipping XLibre installation."
 fi
 
-# ─── Install yay (AUR helper) ─────────────────────────────────────────────
-read -p "===> Install $AUR_HELPER (AUR helper)? (y/n): " confirm
-if [[ $confirm == [yY] ]]; then
+# Install yay (AUR helper)
+if ask "Install $AUR_HELPER (AUR helper)?" n; then
     sudo pacman -S --needed --noconfirm git base-devel
     if ! git clone "https://aur.archlinux.org/$AUR_HELPER.git" /tmp/yay; then
         echo "XXX [ERROR] Failed to clone $AUR_HELPER repository." >&2
@@ -56,15 +61,11 @@ else
     echo ":: Skipping $AUR_HELPER installation."
 fi
 
-# ─── Install all packages via yay ─────────────────────────────────────────
+# Install all packages via yay
 if command -v yay >/dev/null 2>&1; then
-    read -p "===> Install all packages from pkg.txt via yay? (y/n): " confirm
-    if [[ $confirm == [yY] ]]; then
-        pkgs="$(grep -v '^#' "$PKGLIST" | grep -v '^$' | tr '\n' ' ')"
-        set -- $pkgs
-        if [ $# -gt 0 ]; then
-            yay -S --needed --noconfirm "$@"
-        fi
+    if ask "Install all packages from pkg.txt via yay?" n; then
+        mapfile -t pkgs < <(grep -vE '^[[:space:]]*(#|$)' "$PKGLIST")
+        yay -S --needed --noconfirm "${pkgs[@]}"
     else
         echo ":: Skipping package installation."
     fi
@@ -72,16 +73,10 @@ else
     echo ":: yay not found — skipping package installation."
 fi
 
-# ─── Laptop extras ───────────────────────────────────────────────────────
+# Laptop extras
 # asked with a default from what the machine reports: a battery means a laptop, the DMI vendor an ASUS
 is_laptop=n; ls /sys/class/power_supply/BAT* >/dev/null 2>&1 && is_laptop=y
 is_asus=n; grep -qi asus /sys/class/dmi/id/sys_vendor 2>/dev/null && is_asus=y
-ask() { # ask "question" default(y/n): returns 0 for yes
-    local hint=y/N a
-    [ "$2" = y ] && hint=Y/n
-    read -p "===> $1 ($hint): " a
-    [[ ${a:-$2} == [yY]* ]]
-}
 
 if ask "Set up laptop extras (touchpad gestures, battery charge limit)?" "$is_laptop"; then
     if ask "Touchpad gestures with touchegg (3 fingers: tags, launcher, control center; 4: layouts)?" y; then
@@ -112,9 +107,8 @@ if [ -n "${charge_limit:-}" ]; then
     echo ":: Charging stops at $charge_limit% (/etc/udev/rules.d/99-loom-charge-limit.rules)."
 fi
 
-# ─── Deploy dotfiles via GNU Stow ──────────────────────────────────────
-read -p "===> Deploy dotfiles via GNU Stow (symlinks)? (y/n): " confirm
-if [[ $confirm == [yY] ]]; then
+# Deploy dotfiles via GNU Stow
+if ask "Deploy dotfiles via GNU Stow (symlinks)?" n; then
     echo ":: Checking for stow..."
     if ! command -v stow &>/dev/null; then
         echo "XXX [ERROR] stow is not installed. Install it first (it's in pkg.txt)." >&2
@@ -128,15 +122,13 @@ if [[ $confirm == [yY] ]]; then
         echo "XXX [ERROR] Stow deployment failed." >&2
         exit 1
     fi
-    echo ":: To uninstall later:  cd $DOTDIR && stow -D -t \$HOME home"
-    echo ":: To update later:     cd $DOTDIR && stow --restow -t \$HOME home"
+    echo ":: Later: loom-update pulls, restows and rebuilds; cd $DOTDIR && stow -D -t \$HOME home removes the links."
 else
     echo ":: Skipping dotfiles deployment."
 fi
 
-# ─── Wallpapers ────────────────────────────────────────────────────
-read -p "===> Download my Wallpapers collections? (y/n): " confirm
-if [[ $confirm == [yY] ]]; then
+# Wallpapers
+if ask "Download my Wallpapers collections?" n; then
     echo "==> Fetching Wallpapers..."
     mkdir -p "$HOME/Pictures"
     WALLPAPER_DIR="$HOME/Pictures/Wallpapers"
@@ -155,7 +147,7 @@ else
     echo ":: Skipping Wallpapers clone."
 fi
 
-# ─── Firefox colours (pywalfox) ───────────────────────────────────────────
+# Firefox colours (pywalfox)
 # pywalfox registers its native host under ~/.mozilla; a Firefox using XDG dirs reads ~/.config/mozilla
 if command -v pywalfox &>/dev/null; then
     pywalfox install >/dev/null
@@ -164,7 +156,7 @@ if command -v pywalfox &>/dev/null; then
     echo ":: pywalfox registered: install the Pywalfox add-on in Firefox, then restart Firefox once."
 fi
 
-# ─── Firefox theme (userChrome.css) ──────────────────────────────────────
+# Firefox theme (userChrome.css)
 # linked into every profile Firefox has made (start it once first); a profile's own files are kept as .bak,
 # and a user.js of its own is left alone
 linked=0
@@ -192,11 +184,10 @@ else
     echo ":: No Firefox profile yet: start Firefox once, then run this script again for its theme."
 fi
 
-# ─── Install Custom Fonts (Maple Mono NF Unhinted) ───────────────────────
+# Install Custom Fonts (Maple Mono NF Unhinted)
 # the shell draws every bar, panel and launcher icon with this Nerd Font
 echo "===> Maple Mono NF draws loom-shell's icons; without it (or another Nerd Font set in Settings) they show as boxes."
-read -p "===> Install Maple Mono NF (Unhinted) from GitHub? (Y/n): " confirm
-if [[ $confirm != [nN] ]]; then
+if ask "Install Maple Mono NF (Unhinted) from GitHub?" y; then
     echo "==> Downloading and installing Maple Mono NF Unhinted..."
 
     sudo pacman -S --needed --noconfirm unzip jq
@@ -216,7 +207,7 @@ if [[ $confirm != [nN] ]]; then
         rm /tmp/MapleMono.zip
 
         echo ":: Rebuilding font cache..."
-        fc-cache -fv
+        fc-cache -f
         echo ":: Maple Mono Unhinted installed successfully."
     else
         echo "XXX [ERROR] Failed to find the download link. Please check GitHub API." >&2
@@ -225,9 +216,8 @@ else
     echo ":: Skipping Maple Mono: pick another Nerd Font in Settings > Appearance > Font and in ~/.config/kitty/kitty.conf."
 fi
 
-# ─── Build suckless tools ────────────────────────────────────────────────
-read -p "===> Build and install suckless tools (dwm, slock)? (y/n): " confirm
-if [[ $confirm == [yY] ]]; then
+# Build suckless tools
+if ask "Build and install suckless tools (dwm, slock)?" n; then
     echo "==> Building suckless tools..."
     # dwm goes to ~/.local/bin, where .xinitrc starts it and Super+Escape rebuilds it, no root needed;
     # slock must be setuid root to read /etc/shadow, so it alone needs sudo
@@ -246,22 +236,8 @@ else
 fi
 
 gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
-gsettings set org.gnome.desktop.interface gtk-theme 'Gruvbox-Orange-Dark'
-gsettings set org.gnome.desktop.interface icon-theme 'Gruvbox-Plus-Dark'
-gsettings set org.gnome.desktop.interface cursor-theme 'Bibata-Modern-Amber'
-
-systemctl --user stop pipewire pipewire-pulse wireplumber 2>/dev/null || true
-
-pkill -x pipewire || true
-pkill -x pipewire-pulse || true
-pkill -x wireplumber || true
-
-rm -rf ~/.local/state/wireplumber ~/.cache/wireplumber
-
-systemctl --user daemon-reload
+# audio: pipewire's user services (socket-activated, so this only makes sure they are on)
 systemctl --user enable --now pipewire.service pipewire-pulse.service wireplumber.service
-
-systemctl --user restart pipewire pipewire-pulse wireplumber
 
 echo ""
 echo "==> All done!"

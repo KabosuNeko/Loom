@@ -13,7 +13,7 @@ ShellRoot {
 
   // the clipboard history has to listen from startup, not from the first Mod+Shift+V
   readonly property var clipboard: Clipboard
-  // the night light comes on at login, like old Loom's `redshift &`
+  // the night light comes on at login
   readonly property var nightLight: NightLight
   // Settings applied to X at startup (keyboard, pointer, displays, dwm layout, picom), the wallpaper painted
   readonly property var session: Session
