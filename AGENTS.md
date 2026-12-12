@@ -88,6 +88,6 @@ This repo is usually edited on the machine running it. Do not break the user's s
 - Shell scripts: POSIX sh unless bash is needed, `set -u`, quote everything, pass values to `sh -c` as arguments.
 - Comments say why, in one line where possible. No banners, no history ("used to", "old ..."), no restating code.
 - ASCII punctuation in code and docs; Nerd Font glyphs only where the UI shows them.
-- No images, videos or other binaries in git: every clone carries them forever. README media are assets of
-  the `media` GitHub release (`gh release upload media <file> --clobber`), linked by URL.
+- No images, videos or other binaries in git: every clone carries them forever. README media are
+  dragged into a GitHub issue or the web editor and linked by their `user-attachments` URL.
 - User data stays private: no personal names, emails or paths in code; settings live in ~/.local/state, not the repo.
