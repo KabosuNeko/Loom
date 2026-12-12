@@ -57,9 +57,15 @@ PanelWindow {
       id: batt
       readonly property int level: Math.round((bar.battery?.percentage ?? 0) * 100)
       readonly property bool charging: bar.battery?.state === UPowerDeviceState.Charging
+      // on the charger, charging or already full: the glyph keeps its bolt
+      readonly property bool plugged: charging || bar.battery?.state === UPowerDeviceState.FullyCharged
+                                      || bar.battery?.state === UPowerDeviceState.PendingCharge
       readonly property real remaining: charging ? bar.battery?.timeToFull ?? 0 : bar.battery?.timeToEmpty ?? 0
       readonly property bool shown: (bar.battery?.isLaptopBattery ?? false) && Settings.shown("battery")
-      readonly property bool low: level <= 15 && !charging
+      readonly property bool low: level <= 15 && !plugged
+      readonly property bool critical: level <= 5 && !plugged
+      // a warning red whatever the wallpaper's palette: it has to read as one
+      readonly property color tint: low ? "#e5484d" : Theme.accent
       readonly property bool motion: !Settings.s.reduceMotion
       // tenths shown by the glyph: fills up from the level while charging
       property int fill: Math.round(level / 10)
@@ -84,16 +90,26 @@ PanelWindow {
       Label {
         id: battIcon
         visible: batt.shown
-        icon: Battery.glyph(batt.fill, batt.charging)
-        color: Theme.accent
+        icon: Battery.glyph(batt.fill, batt.plugged)
+        color: batt.tint
         onClicked: Panels.toggle("power")
 
         SequentialAnimation on opacity {
-          running: batt.shown && batt.low && batt.motion
+          running: batt.shown && batt.critical && batt.motion
           loops: Animation.Infinite
           NumberAnimation { to: 0.25; duration: 600 }
           NumberAnimation { to: 1; duration: 600 }
           onRunningChanged: if (!running) battIcon.opacity = 1
+        }
+        // plugging in or out: a short bounce, so the change is seen
+        SequentialAnimation {
+          id: bump
+          NumberAnimation { target: battIcon; property: "scale"; to: 1.4; duration: 120; easing.type: Easing.OutQuad }
+          NumberAnimation { target: battIcon; property: "scale"; to: 1; duration: 220; easing.type: Easing.OutBack }
+        }
+        Connections {
+          target: batt
+          function onPluggedChanged() { if (batt.motion) bump.restart() }
         }
       }
       Rectangle {
@@ -107,18 +123,20 @@ PanelWindow {
           width: parent.width * batt.level / 100
           height: parent.height
           radius: 2
-          color: Theme.accent
+          color: batt.tint
           Behavior on width { enabled: batt.motion; NumberAnimation { duration: 300 } }
+          Behavior on color { enabled: batt.motion; ColorAnimation { duration: 300 } }
         }
       }
       Label {
-        visible: batt.shown && batt.remaining > 0
-        value: batt.remaining >= 3600 ? Math.round(batt.remaining / 3600) + "h" : Math.round(batt.remaining / 60) + "m"
+        visible: batt.shown && value !== ""
+        value: Battery.duration(batt.remaining)
+        color: Theme.dim
       }
       Label {
         visible: batt.shown
         value: batt.level + "%"
-        color: batt.low ? Theme.accent : Theme.fg
+        color: batt.low ? batt.tint : Theme.fg
       }
     }
   }

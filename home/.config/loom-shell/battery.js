@@ -12,3 +12,10 @@ function glyph(tenths, charging) {
   return (charging ? ["󰢟", "󰢜", "󰂆", "󰂇", "󰂈", "󰢝", "󰂉", "󰢞", "󰂊", "󰂋", "󰂅"]
                    : ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"])[t]
 }
+
+// Seconds left as "5h 12m", "48m" or "" when unknown
+function duration(seconds) {
+  const m = Math.round(seconds / 60)
+  if (m <= 0) return ""
+  return m >= 60 ? Math.floor(m / 60) + "h " + String(m % 60).padStart(2, "0") + "m" : m + "m"
+}

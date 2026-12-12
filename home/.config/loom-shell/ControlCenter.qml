@@ -85,6 +85,9 @@ PanelWindow {
 
         Loader {
           id: body
+          // each page settles in, shorter than the panel's own entrance: stepping through pages stays quick
+          transform: Appear { id: pageIn; target: body; from: 6; duration: 100 }
+          onLoaded: pageIn.replay()
           Layout.fillWidth: true
           Layout.fillHeight: true
           source: "Cc" + win.page.name + ".qml"

@@ -73,8 +73,23 @@ Singleton {
 
   function applyDisplay() { if (s.displayArgs.length > 0) Quickshell.execDetached(["xrandr"].concat(s.displayArgs)) }
 
+  // ~/.local/bin/screenshot and recorder are started by dwm, not the shell: they read this file,
+  // key=value a line, matched by name, so nothing in it is ever run
+  readonly property var capture: ({
+    shot_dir: s.screenshotDir, shot_name: s.screenshotName, shot_format: s.screenshotFormat, shot_delay: s.screenshotDelay,
+    shot_cursor: s.screenshotCursor, shot_clipboard: s.screenshotClipboard, shot_notify: s.screenshotNotify,
+    rec_dir: s.recordDir, rec_name: s.recordName, rec_what: s.recordWhat, rec_audio: s.recordAudio, rec_fps: s.recordFps,
+    rec_quality: s.recordQuality, rec_codec: s.recordCodec, rec_container: s.recordContainer,
+    rec_audio_codec: s.recordAudioCodec, rec_cursor: s.recordCursor
+  })
+  onCaptureChanged: captureTimer.restart()
+  function applyCapture() {
+    const lines = Object.keys(capture).map(k => k + "=" + String(capture[k]).replace(/\n/g, " "))
+    sh('f="$HOME/.local/state/loom-shell/capture"; mkdir -p "${f%/*}"; printf "%s\\n" "$@" > "$f"', ...lines)
+  }
+
   function applyAll() {
-    applyDisplay(); applyInput(); applyLayout(); applyPower(); applyCursor(); applyPicom(true)
+    applyDisplay(); applyInput(); applyLayout(); applyPower(); applyCursor(); applyPicom(true); applyCapture()
   }
 
   Connections {
@@ -89,6 +104,7 @@ Singleton {
   Timer { id: power; interval: 400; onTriggered: root.applyPower() }
   Timer { id: look; interval: 400; onTriggered: { root.applyCursor(); root.applyGtk() } }
   Timer { id: picom; interval: 600; onTriggered: root.applyPicom(false) }
+  Timer { id: captureTimer; interval: 400; onTriggered: root.applyCapture() }
 
   Connections {
     target: Settings.s

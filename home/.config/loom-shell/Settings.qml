@@ -54,6 +54,28 @@ Singleton {
       property real barScale: 1
       // how much of the desktop the bar, panels and popups hide (1: solid)
       property real panelOpacity: 0.9
+      // ~/.local/bin/screenshot (maim): folder ("" for ~/Pictures/Screenshots), strftime file name, format,
+      // delay in seconds, cursor in the picture, clipboard copy, notification
+      property string screenshotDir: ""
+      property string screenshotName: "%Y%m%d_%H%M%S"
+      property string screenshotFormat: "png"
+      property int screenshotDelay: 0
+      property bool screenshotCursor: false
+      property bool screenshotClipboard: true
+      property bool screenshotNotify: true
+      // ~/.local/bin/recorder (gpu-screen-recorder): folder ("" for ~/Videos), strftime file name, what to record
+      // (screen: every monitor, a monitor name, region, focused), audio (system, mic, both, none or a device name),
+      // frame rate, quality, video codec, container, audio codec, cursor
+      property string recordDir: ""
+      property string recordName: "screencast_%F_%H-%M-%S"
+      property string recordWhat: "screen"
+      property string recordAudio: "system"
+      property int recordFps: 60
+      property string recordQuality: "very_high"
+      property string recordCodec: "h264"
+      property string recordContainer: "mp4"
+      property string recordAudioCodec: "aac"
+      property bool recordCursor: true
 
       // notifications
       property bool dnd: false

@@ -115,9 +115,20 @@ else
     echo ":: Skipping Wallpapers clone."
 fi
 
+# ─── Firefox colours (pywalfox) ───────────────────────────────────────────
+# pywalfox registers its native host under ~/.mozilla; a Firefox using XDG dirs reads ~/.config/mozilla
+if command -v pywalfox &>/dev/null; then
+    pywalfox install >/dev/null
+    mkdir -p "$HOME/.config/mozilla/native-messaging-hosts"
+    ln -sfn "$HOME/.mozilla/native-messaging-hosts/pywalfox.json" "$HOME/.config/mozilla/native-messaging-hosts/pywalfox.json"
+    echo ":: pywalfox registered: install the Pywalfox add-on in Firefox, then restart Firefox once."
+fi
+
 # ─── Install Custom Fonts (Maple Mono NF Unhinted) ───────────────────────
-read -p "===> Install Maple Mono NF (Unhinted) manually from GitHub? (y/n): " confirm
-if [[ $confirm == [yY] ]]; then
+# the shell draws every bar, panel and launcher icon with this Nerd Font
+echo "===> Maple Mono NF draws loom-shell's icons; without it (or another Nerd Font set in Settings) they show as boxes."
+read -p "===> Install Maple Mono NF (Unhinted) from GitHub? (Y/n): " confirm
+if [[ $confirm != [nN] ]]; then
     echo "==> Downloading and installing Maple Mono NF Unhinted..."
 
     sudo pacman -S --needed --noconfirm unzip jq
@@ -143,7 +154,7 @@ if [[ $confirm == [yY] ]]; then
         echo "XXX [ERROR] Failed to find the download link. Please check GitHub API." >&2
     fi
 else
-    echo ":: Skipping Maple Mono installation."
+    echo ":: Skipping Maple Mono: pick another Nerd Font in Settings > Appearance > Font and in ~/.config/kitty/kitty.conf."
 fi
 
 # ─── Build suckless tools ────────────────────────────────────────────────

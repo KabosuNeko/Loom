@@ -1,25 +1,53 @@
 #!/bin/sh
+# screenshot [full]: a region picked with the mouse (Esc cancels), or every screen.
+# Settings > Capture decides the folder, name, format, delay, cursor, clipboard copy and notification.
 set -eu
 export DISPLAY="${DISPLAY:-:0}"
+mode=${1:-region}
 
-for cmd in xclip import notify-send; do
-    command -v "$cmd" >/dev/null 2>&1 || { echo "Missing: $cmd" >&2; exit 1; }
+for cmd in maim xclip notify-send; do
+    command -v "$cmd" >/dev/null 2>&1 || { notify-send -u critical "Screenshot" "Missing: $cmd" 2>/dev/null; echo "Missing: $cmd" >&2; exit 1; }
 done
 
-OUTDIR="${2:-$HOME/Pictures/Screenshots}"
-mkdir -p "$OUTDIR"
-FILE="$OUTDIR/$(date +%Y%m%d_%H%M%S).png"
+dir="" name="%Y%m%d_%H%M%S" format=png delay=0 cursor=false clip=true note=true
+# key=value lines written by the shell; matched by name, never run
+while IFS= read -r line; do
+    case ${line%%=*} in
+        shot_dir) dir=${line#*=} ;;
+        shot_name) name=${line#*=} ;;
+        shot_format) format=${line#*=} ;;
+        shot_delay) delay=${line#*=} ;;
+        shot_cursor) cursor=${line#*=} ;;
+        shot_clipboard) clip=${line#*=} ;;
+        shot_notify) note=${line#*=} ;;
+    esac
+done < "$HOME/.local/state/loom-shell/capture" 2>/dev/null || true
 
-post(){
-    xclip -selection clipboard -t image/png -i "$FILE" && \
-    notify-send -i "$FILE" "Screenshot Saved" "$(basename "$FILE")"
-}
+# shellcheck disable=SC2088 # a literal "~/" typed in Settings
+case $dir in "") dir="$HOME/Pictures/Screenshots" ;; "~/"*) dir="$HOME/${dir#\~/}" ;; esac
+case $format in png | jpg) ;; *) format=png ;; esac
+case $delay in '' | *[!0-9]*) delay=0 ;; esac
+mkdir -p "$dir"
+file="$dir/$(date +"${name:-%Y%m%d_%H%M%S}").$format"
 
-case "${1:-}" in
-    full)
-        import -window root "$FILE" && post
-        ;;
-    *)
-        import "$FILE" && post
-        ;;
-esac
+set -- -f "$format"
+[ "$cursor" = true ] || set -- "$@" -u
+
+if [ "$mode" = full ]; then
+    maim "$@" -d "$delay" "$file"
+else
+    # the selection in the scheme's accent (slock.input in xrdb), as slop's r,g,b,a
+    hex=$(xrdb -query | sed -n 's/^slock.input:[[:space:]]*#//p')
+    hex=${hex:-d0d0d0}
+    gb=${hex#??}
+    rgb=$(awk -v r="$(printf %d "0x${hex%????}")" -v g="$(printf %d "0x${gb%??}")" -v b="$(printf %d "0x${hex#????}")" \
+        'BEGIN { printf "%.3f,%.3f,%.3f", r / 255, g / 255, b / 255 }')
+    # pick first, then wait: the delay is for opening a menu after choosing the area. Esc cancels quietly.
+    geometry=$(slop -l -b 2 -c "$rgb,0.25" -f "%g") || exit 0
+    [ "$delay" -gt 0 ] && sleep "$delay"
+    maim "$@" -g "$geometry" "$file"
+fi
+
+[ "$clip" = true ] && xclip -selection clipboard -t "image/$([ "$format" = jpg ] && echo jpeg || echo png)" -i "$file"
+[ "$note" = true ] && notify-send -i "$file" "Screenshot saved" "${file##*/}"
+exit 0

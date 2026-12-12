@@ -15,7 +15,7 @@ The bar, control center, notifications, launcher and Settings come from `loom-sh
 What the shell does without extra daemons:
 
 - **Settings** (`Super+Shift+S`): appearance (wallpaper, fit, colour theme from the wallpaper or a preset, panel opacity, font, GTK/icon/cursor theme), bar widgets, size and scale, notifications, displays (xrandr, kept or reverted after 15 s, replayed at login), keyboard and pointer, dwm layout (master size, gaps, border), compositor (picom opacity, shadows, blur, fading, corners), screen locking and DPMS, default apps (`mimeapps.list`), startup apps (XDG autostart), audio devices and app volumes, network, Bluetooth, night light, updates, time zone, hostname and health checks. Saved in `~/.local/state/loom-shell/settings.json`.
-- **Palette** from the wallpaper's dominant colours (Quickshell's `ColorQuantizer`, no pywal) or a preset theme: the shell, dwm's borders (`*color0..15` through xrdb), slock (`slock.init`, `slock.input`), kitty (`~/.config/kitty/loom-colors.conf`), fish (`~/.cache/loom/colors.fish`) and Firefox through pywalfox (pywal's `~/.cache/wal/colors.json`).
+- **Palette** from the wallpaper's dominant colours (Quickshell's `ColorQuantizer`, no pywal) or a preset theme: the shell, dwm's borders (`*color0..15` through xrdb), slock (`slock.init`, `slock.input`), kitty (`~/.config/kitty/loom-colors.conf`), fish (`~/.cache/loom/colors.fish`), and through pywal16 (its templates, rendered from the shell's palette) GTK, Qt (qt6ct), nvim, vesktop, btop and Firefox (pywalfox).
 - **Launcher** (`Super+D`): apps, windows, clipboard, repos, tmux and keybinds; `Tab` / `Shift+Tab` switch between them. Fuzzy matching (`ff` finds Firefox), the apps you open most listed first.
 - **Wallpaper picker** (`Super+Ctrl+W`): a strip along the bottom; the arrows preview each picture on the desktop and recolour the shell, `Enter` keeps it (and only then rewrites the palette for other programs), `Esc` puts the old one back.
 - **Updates**: `checkupdates`, `yay -Qua` and Loom's own git remote, every 3 hours; updating opens a terminal (`yay -Syu`, or `loom-update`: pull, restow, rebuild).
@@ -152,8 +152,8 @@ Two changes of Loom's own: a clock (time and date, in your locale) in the middle
 | `Super + Shift + Q` | Quit dwm |
 | `Super + Escape` | Rebuild dwm from `config.h`, install to `~/.local/bin` and restart it in place (windows keep their tags) |
 | `Super + S`     | Take Screenshot |
-| `Print` / `Ctrl + Print` | Screenshot region / fullscreen |
-| `Super + Shift + R` / `Super + F11` | Screen recorder |
+| `Print` / `Ctrl + Print` | Screenshot region / every screen (maim; saved and copied) |
+| `Super + Shift + R` / `Super + F11` | Start / stop recording (gpu-screen-recorder; folder, audio and fps in Settings > Capture) |
 | `Super + F`     | Fullscreen |
 
 ---

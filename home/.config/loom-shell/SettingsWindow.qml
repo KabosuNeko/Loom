@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 
-// Settings: a rail of sections, one page loaded at a time, scrolling when long
+// Settings: a sidebar of named sections, one page loaded at a time, scrolling when long
 PanelWindow {
   id: win
 
@@ -21,6 +21,7 @@ PanelWindow {
     { id: "network", icon: "󰖩", name: "Network" },
     { id: "bluetooth", icon: "󰂯", name: "Bluetooth" },
     { id: "nightlight", icon: "󰖔", name: "Night light" },
+    { id: "capture", icon: "󰄀", name: "Capture" },
     { id: "updates", icon: "󰚰", name: "Updates" },
     { id: "system", icon: "󰌢", name: "System" },
     { id: "monitor", icon: "󰓅", name: "Monitor" }
@@ -41,8 +42,8 @@ PanelWindow {
     transform: Appear { target: panel; shown: Panels.settingsOpen }
     x: Math.round((parent.width - width) / 2)
     y: Math.round((parent.height - height) / 2)
-    width: 780
-    height: 620
+    width: 920
+    height: 650
     color: Theme.panel
     radius: Theme.radius
     border.color: Theme.edge
@@ -63,6 +64,8 @@ PanelWindow {
         Layout.fillHeight: true
         pages: win.pages
         current: win.page.id
+        // names, not only icons: Settings has too many pages to tell apart by icon
+        labels: true
         onPicked: id => Panels.settingsPage = id
       }
 
@@ -75,13 +78,7 @@ PanelWindow {
 
         RowLayout {
           Layout.fillWidth: true
-          T {
-            text: (win.pages.find(p => p.id === rail.hovered) ?? win.page).name
-            color: rail.hovered !== "" && rail.hovered !== win.page.id ? Theme.dim : Theme.fg
-            size: 2
-            font.bold: true
-            Layout.fillWidth: true
-          }
+          T { text: win.page.name; size: 2; font.bold: true; Layout.fillWidth: true }
           IconButton { icon: "󰅖"; size: 24; onClicked: Panels.settingsOpen = false }
         }
 
@@ -96,6 +93,9 @@ PanelWindow {
 
           Loader {
             id: loader
+            // each page settles in, shorter than the panel's own entrance: stepping through pages stays quick
+            transform: Appear { id: pageIn; target: loader; from: 6; duration: 100 }
+            onLoaded: pageIn.replay()
             width: flick.width - 8
             height: flick.contentHeight
             source: win.sources[win.page.id] ?? "Set" + win.page.name.replace(/ /g, "") + ".qml"

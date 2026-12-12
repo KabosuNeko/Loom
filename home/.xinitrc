@@ -18,6 +18,8 @@ if [ -f "$p" ]; then picom --config "$p" & else picom & fi
 # Loom's Quickshell shell (~/.config/loom-shell): bar, panels, wallpaper and palette, and it
 # applies Settings (keyboard, pointer, screen blanking, displays, dwm layout) on start
 qs -n -d -p "$HOME/.config/loom-shell" &
+# Qt apps started from here on (dwm's children, autostart) take the palette from qt6ct, which pywal16 renders from the shell's scheme
+command -v qt6ct >/dev/null && export QT_QPA_PLATFORMTHEME=qt6ct
 # GUI password prompts for apps asking polkit for root
 "$HOME/.local/bin/loom-polkit" &
 # XDG autostart entries (fcitx5, ...), switchable in Settings

@@ -1,0 +1,36 @@
+/**
+ * @name pywal
+ * @description Loom's colour scheme (rendered by pywal16 from the shell's palette)
+ */
+/* pywal template: {{ }} are literal braces */
+:root, .theme-dark, .visual-refresh {{
+  --background-primary: {color0};
+  --background-secondary: color-mix(in srgb, {color0}, {color8} 12%);
+  --background-secondary-alt: color-mix(in srgb, {color0}, {color8} 18%);
+  --background-tertiary: color-mix(in srgb, {color0}, #000 20%);
+  --background-floating: color-mix(in srgb, {color0}, #000 20%);
+  --background-modifier-hover: color-mix(in srgb, {color8} 30%, transparent);
+  --background-modifier-selected: color-mix(in srgb, {color8} 45%, transparent);
+  --channeltextarea-background: color-mix(in srgb, {color0}, {color8} 18%);
+  --background-base-lowest: color-mix(in srgb, {color0}, #000 20%);
+  --background-base-lower: color-mix(in srgb, {color0}, #000 10%);
+  --background-base-low: {color0};
+  --background-surface-high: color-mix(in srgb, {color0}, {color8} 12%);
+  --background-surface-higher: color-mix(in srgb, {color0}, {color8} 18%);
+  --background-surface-highest: color-mix(in srgb, {color0}, {color8} 24%);
+  --chat-background-default: {color0};
+  --text-normal: {foreground};
+  --text-default: {foreground};
+  --header-primary: {foreground};
+  --text-strong: {foreground};
+  --text-muted: {color8};
+  --header-secondary: {color8};
+  --channels-default: {color8};
+  --interactive-normal: color-mix(in srgb, {foreground} 80%, transparent);
+  --interactive-hover: {foreground};
+  --interactive-active: {foreground};
+  --text-link: {color4};
+  --brand-experiment: {color1};
+  --brand-500: {color1};
+  --border-subtle: color-mix(in srgb, {color8} 30%, transparent);
+}}

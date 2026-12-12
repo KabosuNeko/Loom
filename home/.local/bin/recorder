@@ -1,40 +1,70 @@
 #!/bin/sh
+# recorder: starts a recording, or stops (and saves) the one running. gpu-screen-recorder encodes on the GPU.
+# Settings > Capture decides the folder, name, what to record, audio, frame rate, quality, codecs and cursor.
+# The shell's Recorder.qml shows a recording while /tmp/recpid exists.
+set -u
+pidfile=/tmp/recpid
+log=${XDG_RUNTIME_DIR:-/tmp}/loom-recorder.log
 
-mkdir -p "$HOME/Videos"
-
-record() {
-  OUTPUT_FILE="$HOME/Videos/screencast_$(date +%F_%H-%M-%S).mp4"
-
-  if command -v nvidia-smi > /dev/null 2>&1; then
-    ENCODER="-c:v h264_nvenc -preset p6 -cq 20"
-  else
-    ENCODER="-c:v libx264 -preset ultrafast -crf 20"
-  fi
-
-  AUDIO_SOURCE="$(pactl get-default-sink).monitor"
-
-  ffmpeg -video_size 1920x1080 -framerate 60 -f x11grab -i :0.0 \
-         -f pulse -i "$AUDIO_SOURCE" \
-         $ENCODER -c:a aac -b:a 192k \
-         "$OUTPUT_FILE" > /dev/null 2>&1 &
-
-  echo $! > /tmp/recpid
-
-
-  notify-send -t 1500 -h string:bgcolor:#a3be8c "Recording Started" "Capturing screen and system audio."
-}
-
-end() {
-  if [ -f /tmp/recpid ]; then
-    kill -15 "$(cat /tmp/recpid)" 2>/dev/null
-    rm -f /tmp/recpid
-  fi
-
-  notify-send -t 1500 -h string:bgcolor:#bf616a "Recording Ended" "Video saved successfully."
-}
-
-if [ -f /tmp/recpid ]; then
-  end
-else
-  record
+if [ -f "$pidfile" ]; then
+    # SIGINT makes gpu-screen-recorder finish the file
+    kill -INT "$(cat "$pidfile")" 2>/dev/null
+    rm -f "$pidfile"
+    notify-send -t 2000 "Recording saved" "$(cat "$log.file" 2>/dev/null)"
+    exit 0
 fi
+
+command -v gpu-screen-recorder >/dev/null || { notify-send -u critical "Recorder" "gpu-screen-recorder is not installed"; exit 1; }
+
+dir="" name="screencast_%F_%H-%M-%S" what=screen audio=system fps=60 quality=very_high codec=h264 container=mp4 acodec=aac cursor=true
+# key=value lines written by the shell; matched by name, never run
+while IFS= read -r line; do
+    case ${line%%=*} in
+        rec_dir) dir=${line#*=} ;;
+        rec_name) name=${line#*=} ;;
+        rec_what) what=${line#*=} ;;
+        rec_audio) audio=${line#*=} ;;
+        rec_fps) fps=${line#*=} ;;
+        rec_quality) quality=${line#*=} ;;
+        rec_codec) codec=${line#*=} ;;
+        rec_container) container=${line#*=} ;;
+        rec_audio_codec) acodec=${line#*=} ;;
+        rec_cursor) cursor=${line#*=} ;;
+    esac
+done < "$HOME/.local/state/loom-shell/capture" 2>/dev/null || true
+
+# shellcheck disable=SC2088 # a literal "~/" typed in Settings
+case $dir in "") dir="$HOME/Videos" ;; "~/"*) dir="$HOME/${dir#\~/}" ;; esac
+case $container in mp4 | mkv | webm) ;; *) container=mp4 ;; esac
+mkdir -p "$dir"
+file="$dir/$(date +"${name:-screencast_%F_%H-%M-%S}").$container"
+
+case $what in
+    region)
+        # Esc while picking cancels before anything starts
+        geometry=$(slop -f "%wx%h+%x+%y") || exit 0
+        set -- -w region -region "$geometry" ;;
+    "") set -- -w screen ;;
+    *) set -- -w "$what" ;;
+esac
+case $audio in
+    none) ;;
+    system) set -- "$@" -a default_output ;;
+    mic) set -- "$@" -a default_input ;;
+    both) set -- "$@" -a "default_output|default_input" ;;
+    *) set -- "$@" -a "$audio" ;;
+esac
+[ "$cursor" = true ] && c=yes || c=no
+
+gpu-screen-recorder "$@" -f "$fps" -q "$quality" -k "$codec" -ac "$acodec" -cursor "$c" -o "$file" >"$log" 2>&1 &
+echo $! > "$pidfile"
+echo "${file##*/}" > "$log.file"
+
+# a recorder that fails (codec, audio device) exits at once: say why instead of showing a recording
+sleep 1
+if ! kill -0 "$(cat "$pidfile")" 2>/dev/null; then
+    rm -f "$pidfile"
+    notify-send -u critical "Recording failed" "$(tail -n 3 "$log")"
+    exit 1
+fi
+notify-send -t 1500 "Recording started" "$what, $audio audio, $fps fps"
