@@ -124,6 +124,34 @@ if command -v pywalfox &>/dev/null; then
     echo ":: pywalfox registered: install the Pywalfox add-on in Firefox, then restart Firefox once."
 fi
 
+# ─── Firefox theme (userChrome.css) ──────────────────────────────────────
+# linked into every profile Firefox has made (start it once first); a profile's own files are kept as .bak,
+# and a user.js of its own is left alone
+linked=0
+for base in "$HOME/.config/mozilla/firefox" "$HOME/.mozilla/firefox"; do
+    [ -f "$base/profiles.ini" ] || continue
+    while IFS= read -r p; do
+        case $p in /*) prof=$p ;; *) prof=$base/$p ;; esac
+        [ -d "$prof" ] || continue
+        mkdir -p "$prof/chrome"
+        for f in userChrome.css userContent.css; do
+            [ ! -e "$prof/chrome/$f" ] || [ -L "$prof/chrome/$f" ] || mv "$prof/chrome/$f" "$prof/chrome/$f.bak"
+            ln -sfn "$DOTDIR/firefox/chrome/$f" "$prof/chrome/$f"
+        done
+        if [ -e "$prof/user.js" ] && [ ! -L "$prof/user.js" ]; then
+            echo ":: $prof has its own user.js: add the prefs from $DOTDIR/firefox/user.js to it."
+        else
+            ln -sfn "$DOTDIR/firefox/user.js" "$prof/user.js"
+        fi
+        linked=$((linked + 1))
+    done < <(sed -n 's/^Path=//p' "$base/profiles.ini")
+done
+if [ "$linked" -gt 0 ]; then
+    echo ":: Firefox theme linked into $linked profile(s): restart Firefox."
+else
+    echo ":: No Firefox profile yet: start Firefox once, then run this script again for its theme."
+fi
+
 # ─── Install Custom Fonts (Maple Mono NF Unhinted) ───────────────────────
 # the shell draws every bar, panel and launcher icon with this Nerd Font
 echo "===> Maple Mono NF draws loom-shell's icons; without it (or another Nerd Font set in Settings) they show as boxes."

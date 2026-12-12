@@ -1,0 +1,536 @@
+/* Firefox rice: the original minimalist layout (debloat, 24px navbar, autohide)
+   merged with the transparency layer of "userChrome.css firefox rice.css".
+
+   - Surfaces are translucent so the compositor (picom) shows through.
+     Needs browser.tabs.allow_transparent_browser (../user.js sets it).
+   - The palette is still pywal: alpha is added with color-mix(), so the theme
+     keeps following the wallpaper instead of a hardcoded tint.
+   - The template's @namespace declaration pointed every unprefixed selector at
+     the XUL namespace; browser.xhtml is XHTML-namespaced, so those rules never
+     matched. No @namespace here.
+   - Linked into each Firefox profile by Loom's install.sh. */
+
+/* Colours come from the theme pywalfox pushes (live, on every wallpaper change), not from pywal's
+   colors.css, which Firefox reads only at start. Firefox sets the theme's colours on :root:
+   frame -> --lwt-accent-color, toolbar -> --toolbar-background-color, icons -> --toolbarbutton-icon-fill;
+   pywalfox fills them with pywal's background, its lighter shade and the accent. */
+
+/* ---- SETTINGS (fully quit Firefox to apply changes) ---- */
+:root {
+	/* transparency */
+	--a: .35;          /* toolbar, tabs, address bar opacity */
+	--content: .45;    /* page area tint */
+	--solid: .6;       /* focused address bar + findbar */
+	--hover: .45;      /* tab hover */
+
+	/* the theme's colours, read here on :root before body clears them for the transparency */
+	--color0: var(--lwt-accent-color, #1c1b22);
+	--color8: var(--toolbar-background-color, #41404c);
+	--color4: var(--toolbarbutton-icon-fill, #057);
+
+	/* theme with alpha */
+	--uc-toolbar-bg: color-mix(in srgb, var(--color0, #1c1b22) calc(var(--a) * 100%), transparent);
+	--uc-hover-bg: color-mix(in srgb, var(--color0, #1c1b22) calc(var(--hover) * 100%), transparent);
+	--uc-solid-bg: color-mix(in srgb, var(--color8, #41404c) calc(var(--solid) * 100%), transparent);
+	--uc-content-bg: color-mix(in srgb, var(--color0, #1c1b22) calc(var(--content) * 100%), transparent);
+	--uc-tab-active-bg: color-mix(in srgb, var(--color4, #057) calc((var(--a) + .22) * 100%), transparent);
+
+	--tab-active-fg-fallback-color: var(--color0, #eee);		/* color of text in an active tab without a container */
+	--tab-inactive-fg-fallback-color: var(--color8, #888);		/* color of text in an inactive tab without a container */
+	--tab-font: 'DejaVu Sans Mono';
+	--urlbar-font: 'DejaVu Sans Mono';
+
+	/* try increasing if you encounter problems */
+	--navbar-height-setting: 24px;
+	--tab-min-height: 16px !important;
+
+	/* I don't recommend you touch this unless you know what you're doing */
+	--arrowpanel-menuitem-padding: 2px !important;
+	--arrowpanel-border-radius: 0 !important;
+	--arrowpanel-menuitem-border-radius: 0 !important;
+	--toolbarbutton-border-radius: 0 !important;
+	--chrome-block-radius: 0 !important;
+	--urlbar-border-radius: 0 !important;
+	--panel-box-shadow-margin: 0 !important;
+	--toolbarbutton-padding-inner: 0.3em !important;
+
+	--toolbar-field-focus-background-color: var(--uc-solid-bg) !important;
+	--toolbar-field-background-color: var(--uc-toolbar-bg) !important;
+	--toolbar-field-focus-border-color: transparent !important;
+	--tab-background-color-selected: var(--uc-tab-active-bg) !important;
+	--tab-background-color-hover: var(--uc-hover-bg) !important;
+}
+
+/* clear the theme's opaque frame so the transparency can show; on body, not :root,
+   so :root above still reads the theme's own colours */
+body {
+	--lwt-accent-color: transparent !important;
+	--lwt-accent-color-inactive: transparent !important;
+	--toolbox-background-color-inactive: transparent !important;
+	--chrome-content-separator-color: transparent !important;
+	--toolbar-bgcolor: transparent !important;
+}
+
+/* ---- WINDOW AND PAGE CONTAINERS ---------------------- */
+:root,
+body,
+#browser,
+#appcontent,
+#tabbrowser-tabbox,
+#tabbrowser-tabpanels,
+browser {
+	background: transparent !important;
+}
+
+/* ---- TOOLBAR BAND ------------------------------------ */
+#navigator-toolbox {
+	background-color: var(--uc-toolbar-bg) !important;
+	background-image: none !important;
+	border: none !important;
+	box-shadow: none !important;
+}
+
+#titlebar,
+#toolbar-menubar,
+#TabsToolbar,
+#tabbrowser-tabs,
+#nav-bar,
+#PersonalToolbar {
+	appearance: none !important;
+	background: transparent !important;
+	box-shadow: none !important;
+	border-color: transparent !important;
+}
+
+/* ---- TEXT READABILITY OVER THE BLUR ------------------- */
+#TabsToolbar,
+#nav-bar,
+#PersonalToolbar,
+#sidebar-container {
+	text-shadow: 0 1px 2px rgb(0 0 0 / .85) !important;
+}
+
+#urlbar,
+#searchbar {
+	text-shadow: none !important;
+}
+
+/* --- GENERAL DEBLOAT ---------------------------------- */
+
+/* Bottom left page loading status or url preview */
+#statuspanel { display: none !important; }
+
+/* remove radius from right-click popup */
+menupopup, panel { --panel-border-radius: 0 !important; }
+menu, menuitem, menucaption { border-radius: 0 !important; }
+
+/* no stupid large buttons in right-click menu */
+menupopup > #context-navigation { display: none !important; }
+menupopup > #context-sep-navigation { display: none !important; }
+
+/* --- DEBLOAT NAVBAR ----------------------------------- */
+
+#back-button { display: none; }
+#forward-button { display: none; }
+#reload-button { display: none; }
+#stop-button { display: none; }
+#home-button { display: none; }
+#library-button { display: none; }
+/* empty space before and after the url bar */
+#customizableui-special-spring1, #customizableui-special-spring2 { display: none; }
+.private-browsing-indicator-with-label { display: none; }
+
+/* --- STYLE NAVBAR ------------------------------------ */
+
+/* remove padding between toolbar buttons */
+toolbar .toolbarbutton-1 { padding: 0 0 !important; }
+
+/* add it back to the downloads button, otherwise it's too close to the urlbar */
+#downloads-button {
+	margin-left: 2px !important;
+}
+
+/* add padding to the right of the last button so that it doesn't touch the edge of the window */
+#PanelUI-menu-button {
+	padding: 0 4px 0 0 !important;
+}
+
+#urlbar-container {
+	--urlbar-container-height: var(--navbar-height-setting) !important;
+	margin-left: 0 !important;
+	margin-right: 0 !important;
+	padding-top: 0 !important;
+	padding-bottom: 0 !important;
+	font-family: var(--urlbar-font, 'monospace');
+	font-size: 11px;
+}
+
+#urlbar {
+	padding-left: 0.5em !important;
+	--urlbar-height: var(--navbar-height-setting) !important;
+	--urlbar-toolbar-height: var(--navbar-height-setting) !important;
+	min-height: var(--navbar-height-setting) !important;
+}
+
+.urlbar {
+	overflow: hidden !important;
+	background-color: transparent !important;
+}
+
+#urlbar-input {
+	margin-left: 0.4em !important;
+	margin-right: 0.4em !important;
+}
+#urlbar > .urlbar-input-container {
+	padding: 0 0.4em 0 0 !important;
+}
+
+toolbarbutton, toolbaritem {
+	padding: 0 !important;
+	margin: 0 !important;
+}
+
+#nav-bar {
+	height: var(--navbar-height-setting) !important;
+}
+
+/* --- ADDRESS BAR, FINDBAR, TABS ----------------------- */
+
+#urlbar-background {
+	background-color: var(--uc-toolbar-bg) !important;
+	border-color: rgb(255 255 255 / .1) !important;
+}
+
+#urlbar[focused="true"] > #urlbar-background,
+#urlbar[open] > #urlbar-background,
+.browserContainer > findbar {
+	background-color: var(--uc-solid-bg) !important;
+	background-image: none !important;
+}
+
+#tabbrowser-tabs .tabbrowser-tab[selected] .tab-background {
+	background-color: var(--uc-tab-active-bg) !important;
+	background-image: none !important;
+}
+
+/* --- UNIFIED EXTENSIONS BUTTON ------------------------ */
+
+/* make extension icons smaller */
+#unified-extensions-view {
+	--uei-icon-size: 16px;
+}
+
+/* hide bloat */
+.unified-extensions-item-message-deck,
+#unified-extensions-view > .panel-header,
+#unified-extensions-view > toolbarseparator,
+#unified-extensions-manage-extensions {
+	display: none !important;
+}
+
+/* add 3px padding on the top and the bottom of the box */
+.panel-subview-body {
+	padding: 3px 0 !important;
+}
+
+#unified-extensions-view .toolbarbutton-icon {
+	padding: 0 !important;
+}
+
+.unified-extensions-item-contents {
+	line-height: 1 !important;
+	white-space: nowrap !important;
+}
+
+#unified-extensions-panel .unified-extensions-item {
+	margin-block: 0 !important;
+}
+
+.toolbar-menupopup :is(menu, menuitem), .subview-subheader, panelview
+.toolbarbutton-1, .subviewbutton, .widget-overflow-list .toolbarbutton-1 {
+	padding: 4px !important;
+}
+
+/* --- QUICK BOOKMARK POPUP ----------------------------- */
+
+menupopup, panel { &::part(content) { height: auto !important; } }
+
+#editBMPanel_folderTree, #editBMPanel_tagsSelector {
+	height: 40vh !important;
+}
+
+#editBMPanel_folderMenuList {
+	display: none !important;
+}
+
+/* --- DEBLOAT URLBAR ----------------------------------- */
+
+#pageActionButton { display: none; }
+#pocket-button { display: none; }
+#urlbar-zoom-button { display: none; }
+#tracking-protection-icon-container { display: none !important; }
+/* #reader-mode-button{ display: none !important; } */
+/* #star-button { display: none; } */
+/* #star-button-box:hover { background: inherit !important; } */
+#urlbar-searchmode-switcher { display: none; }
+#searchmode-switcher-chicklet { display: none !important; }
+
+/* hide container indicators; we indicate container by changing tab title text color */
+#identity-icon-box {
+	margin-inline-end: 0 !important;
+	padding: 0 4px !important;
+}
+.tabbrowser-tab[usercontextid] > .tab-stack > .tab-background > .tab-context-line {
+	display: none !important;
+}
+
+/* Go to arrow button at the end of the urlbar when searching */
+.urlbar-go-button, #urlbar-revert-button-container { display: none !important; }
+
+/* remove container indicator from urlbar */
+#userContext-label, #userContext-indicator { display: none !important;}
+
+/* --- STYLE TAB TOOLBAR -------------------------------- */
+
+#titlebar {
+	--proton-tab-block-margin: 0 !important;
+	--tab-block-margin: 0 !important;
+}
+
+#TabsToolbar, .tabbrowser-tab {
+	max-height: var(--tab-min-height) !important;
+	font-size: 11px !important;
+}
+
+/* Change color of normal tabs */
+tab:not([selected="true"]) {
+	background-color: transparent !important;
+	color: var(--identity-icon-color, var(--tab-inactive-fg-fallback-color)) !important;
+}
+
+tab {
+	font-family: var(--tab-font, monospace);
+	font-weight: bold;
+	border: none !important;
+	padding-top: 0 !important;
+}
+
+.tab-content {
+	padding: 0 0 0 var(--tab-inline-padding);
+}
+
+.tab-background {
+	margin-block: 0 !important;
+	min-height: var(--tab-min-height);
+	outline-offset: 0 !important;
+}
+
+/* safari style tab width */
+.tabbrowser-tab[fadein] {
+	max-width: 100vw !important;
+	border: none
+}
+
+/* Hide close button on tabs */
+#tabbrowser-tabs .tabbrowser-tab .tab-close-button { display: none !important; }
+
+/* disable favicons in tab */
+/* .tab-icon-stack:not([pinned]):not([busy]) { display: none !important; } */
+
+.tabbrowser-tab {
+	/* remove border between tabs */
+	padding-inline: 0 !important;
+	/* reduce fade effect of tab text */
+	--tab-label-mask-size: 1em !important;
+	/* fix pinned tab behaviour on overflow */
+	overflow-clip-margin: 0 !important;
+}
+
+/* Tab: selected colors */
+#tabbrowser-tabs .tabbrowser-tab[selected] .tab-content {
+	background: transparent !important;
+	color: var(--identity-icon-color, var(--tab-active-fg-fallback-color)) !important;
+}
+
+/* Tab: hovered colors */
+#tabbrowser-tabs .tabbrowser-tab:hover:not([selected]) .tab-background {
+	background-color: var(--uc-hover-bg) !important;
+}
+
+/* hide window controls */
+.titlebar-buttonbox-container { display: none; }
+
+#trust-icon-container {margin: auto 0 !important;}
+
+/* remove titlebar spacers */
+.titlebar-spacer { display: none !important; }
+
+/* disable tab shadow */
+#tabbrowser-tabs:not([noshadowfortests]) .tab-background:is([selected], [multiselected]) {
+	box-shadow: none !important;
+}
+
+/* remove dark space between pinned tab and first non-pinned tab */
+#pinned-tabs-container {
+	margin-inline-end: 0 !important;
+}
+
+/* remove dropdown menu button which displays all tabs on overflow */
+#alltabs-button { display: none !important }
+
+/* fix displaying of pinned tabs on overflow */
+#tabbrowser-tabs:not([secondarytext-unsupported]) .tab-label-container {
+	height: var(--tab-min-height) !important;
+}
+
+#tabbrowser-tabs {
+	min-height: var(--tab-min-height) !important;
+}
+
+/* remove overflow scroll buttons */
+#scrollbutton-up, #scrollbutton-down { display: none !important; }
+
+/* remove new tab button */
+#tabs-newtab-button {
+	display: none !important;
+}
+
+/* hide private browsing indicator */
+#private-browsing-indicator-with-label {
+	display: none;
+}
+
+/* numbering tabs */
+/* #tabbrowser-tabs { counter-reset: tab-counter; } */
+/* .tabbrowser-tab { counter-increment: tab-counter; } */
+/* .tabbrowser-tab .tab-content { */
+/* 	padding-left: 0 !important; */
+/* } */
+/* .tabbrowser-tab .tab-content::before { */
+/* 	content: counter(tab-counter); */
+/* 	margin-right: 0.5em; */
+/* 	padding: var(--tab-min-height) 0.4em; */
+/* 	color: #222; */
+/* 	background-color: #fff481; */
+/* } */
+
+:root[inFullscreen] > body > #browser {
+	margin-top: 0 !important;
+}
+
+/* ---- PAGE AREA TINT ---------------------------------- */
+.browserContainer {
+	background-color: var(--uc-content-bg) !important;
+}
+
+/* ---- SIDEBAR ----------------------------------------- */
+#sidebar-container,
+#sidebar-box,
+#sidebar-main {
+	appearance: none !important;
+	background: transparent !important;
+	--sidebar-background-color: transparent !important;
+}
+
+#sidebar-main:hover {
+	background: var(--uc-solid-bg) !important;
+}
+
+/* --- AUTOHIDE NAVBAR ---------------------------------- */
+
+:root {
+	--uc-navbar-transform: calc(0px - var(--navbar-height-setting));
+}
+
+#navigator-toolbox > div {
+	display: contents;
+}
+
+:root[sessionrestored] :where(
+	#nav-bar,
+	#PersonalToolbar,
+	#tab-notification-deck,
+	.global-notificationbox
+) {
+	transform: translateY(var(--uc-navbar-transform));
+}
+
+:root:is([customizing], [chromehidden*="toolbar"]) :where(
+	#nav-bar,
+	#PersonalToolbar,
+	#tab-notification-deck,
+	.global-notificationbox
+) {
+	transform: none !important;
+	opacity: 1 !important;
+}
+
+#nav-bar:not([customizing]) {
+	opacity: 0;
+	position: relative;
+	z-index: 2;
+}
+
+#titlebar {
+	position: relative;
+	z-index: 3;
+}
+
+#navigator-toolbox,
+#sidebar-box,
+#sidebar-main,
+#sidebar-splitter,
+#tabbrowser-tabbox {
+	z-index: auto !important;
+}
+
+/* Show when toolbox is focused, like when urlbar has received focus */
+#navigator-toolbox:focus-within > .browser-toolbar {
+	transform: translateY(0);
+	opacity: 1;
+}
+
+/* Show when toolbox is hovered */
+#titlebar:hover ~ .browser-toolbar,
+.browser-titlebar:hover ~ :is(#nav-bar, #PersonalToolbar),
+#nav-bar:hover,
+#nav-bar:hover + #PersonalToolbar {
+	transform: translateY(0);
+	opacity: 1;
+}
+
+:root[sessionrestored] #urlbar[popover] {
+	opacity: 0;
+	pointer-events: none;
+	transform: translateY(var(--uc-navbar-transform));
+}
+
+#mainPopupSet:has(> [panelopen]:not(
+	#ask-chat-shortcuts,
+	#selection-shortcut-action-panel,
+	#chat-shortcuts-options-panel,
+	#tab-preview-panel
+)) ~ toolbox #urlbar[popover],
+.browser-titlebar:is(:hover, :focus-within) ~ #nav-bar #urlbar[popover],
+#nav-bar:is(:hover, :focus-within) #urlbar[popover],
+#urlbar-container > #urlbar[popover]:is([focused], [open]) {
+	opacity: 1;
+	pointer-events: auto;
+	transform: translateY(0);
+}
+
+/* This ruleset is separate, because not having :has support breaks other selectors as well */
+#mainPopupSet:has(> [panelopen]:not(
+	#ask-chat-shortcuts,
+	#selection-shortcut-action-panel,
+	#chat-shortcuts-options-panel,
+	#tab-preview-panel
+)) ~ #navigator-toolbox > .browser-toolbar {
+	transform: translateY(0);
+	opacity: 1;
+}
+
+/* Move up the content view */
+:root[sessionrestored]:not([chromehidden~="toolbar"]) > body > #browser {
+	margin-top: var(--uc-navbar-transform);
+}
