@@ -1,0 +1,124 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+
+// Puts the X session in the state Settings describes: at startup and after every change
+// (debounced, so a slider drag runs each tool once). Each part is one idempotent command.
+Singleton {
+  id: root
+
+  readonly property var s: Settings.s
+  readonly property string picomState: Quickshell.env("HOME") + "/.local/state/loom-shell/picom.conf"
+
+  function sh(script, ...args) { Quickshell.execDetached(["sh", "-c", script, "sh"].concat(args.map(String))) }
+
+  function applyInput() {
+    sh('xset r rate "$1" "$2"; setxkbmap -layout "$3" -option "" ${4:+-option "$4"}', s.repeatDelay, s.repeatRate, s.kbLayout, s.kbOptions)
+    // libinput properties on every pointer; a device without one just refuses it.
+    // Natural scrolling only on touchpads (they alone have Tapping): a mouse wheel keeps its usual direction
+    sh('command -v xinput >/dev/null || exit 0; xinput list --id-only | while read -r id; do '
+       + 'xinput set-prop "$id" "libinput Accel Speed" "$1"; '
+       + 'if xinput list-props "$id" | grep -q "libinput Tapping Enabled ("; then n=$2; else n=0; fi; '
+       + 'xinput set-prop "$id" "libinput Natural Scrolling Enabled" "$n"; '
+       + 'xinput set-prop "$id" "libinput Tapping Enabled" "$3"; xinput set-prop "$id" "libinput Left Handed Enabled" "$4"; done 2>/dev/null',
+       s.pointerSpeed.toFixed(2), s.naturalScroll ? 1 : 0, s.tapToClick ? 1 : 0, s.leftHanded ? 1 : 0)
+  }
+
+  function applyLayout() {
+    sh('printf "%s\\n" "$@" | xrdb -merge', "dwm.mfact: " + s.mfact.toFixed(2), "dwm.nmaster: " + s.nmaster,
+       "dwm.gapinner: " + s.gapInner, "dwm.gapouter: " + s.gapOuter, "dwm.borderpx: " + s.borderPx)
+  }
+
+  function applyPower() {
+    const blank = s.blankMinutes * 60, off = s.screenOffMinutes * 60
+    // blanking is what xss-lock locks on
+    sh(blank > 0 ? 'xset s "$1" "$1"' : "xset s off", blank)
+    sh(off > 0 ? 'xset +dpms dpms "$1" "$1" "$1"' : "xset -dpms", off)
+  }
+
+  function applyCursor() {
+    if (s.cursorTheme === "") return
+    sh('printf "%s\\n" "Xcursor.theme: $1" "Xcursor.size: $2" | xrdb -merge', s.cursorTheme, s.cursorSize)
+  }
+
+  // GTK reads settings.ini at start: new apps get the theme, icons and cursor. Only on a change in
+  // Settings, never at startup: the file may be stowed from another repo (it is shared by every session)
+  function applyGtk() {
+    const keys = { "gtk-theme-name": s.gtkTheme, "gtk-icon-theme-name": s.iconTheme, "gtk-cursor-theme-name": s.cursorTheme,
+                   "gtk-font-name": s.font === "" ? "" : s.font + " " + s.fontSize }
+    const pairs = []
+    for (const k in keys)
+      if (keys[k] !== "") pairs.push(k, keys[k])
+    // one process editing both files in turn: parallel sed -i on one file loses writes
+    sh('edit() { f="$HOME/.config/$1/settings.ini"; shift; mkdir -p "${f%/*}"; [ -f "$f" ] || printf "[Settings]\\n" > "$f"; '
+       + 'while [ $# -ge 2 ]; do if grep -q "^$1=" "$f"; then sed -i --follow-symlinks "s|^$1=.*|$1=$2|" "$f"; '
+       + 'else printf "%s=%s\\n" "$1" "$2" >> "$f"; fi; shift 2; done; }; edit gtk-3.0 "$@"; edit gtk-4.0 "$@"', ...pairs)
+  }
+
+  // the stowed picom.conf with the Settings values swapped in, written to the state dir;
+  // .xinitrc starts picom from that copy when it exists
+  // atStart: only when disabled, or when the stowed picom.conf is newer than the copy
+  function applyPicom(atStart) {
+    const b = v => v ? "true" : "false"
+    sh('if [ "$9" = start ] && [ "$1" = true ] && [ "$8" -nt "$HOME/.config/picom/picom.conf" ]; then exit 0; fi; '
+       + 'pkill -x picom; [ "$1" = true ] || exit 0; mkdir -p "${8%/*}"; sed '
+       + '-e "s/^shadow = .*/shadow = $2;/" -e "s/^blur-background = .*/blur-background = $3;/" -e "s/^fading = .*/fading = $4;/" '
+       + '-e "s/^corner-radius = .*/corner-radius = $5;/" '
+       + '-e "s/match = \\"focused\\"; opacity = [0-9.]*/match = \\"focused\\"; opacity = $6/" '
+       + '-e "s/match = \\"!focused\\"; opacity = [0-9.]*/match = \\"!focused\\"; opacity = $7/" '
+       + '"$HOME/.config/picom/picom.conf" > "$8" && sleep 0.3 && exec picom --config "$8"',
+       b(s.picomEnabled), b(s.shadows), b(s.blur), b(s.fading), s.cornerRadius, s.activeOpacity.toFixed(2), s.inactiveOpacity.toFixed(2), picomState,
+       atStart ? "start" : "")
+  }
+
+  function applyDisplay() { if (s.displayArgs.length > 0) Quickshell.execDetached(["xrandr"].concat(s.displayArgs)) }
+
+  function applyAll() {
+    applyDisplay(); applyInput(); applyLayout(); applyPower(); applyCursor(); applyPicom(true)
+  }
+
+  Connections {
+    target: Settings
+    function onLoadedChanged() { if (Settings.loaded) root.applyAll() }
+  }
+  Component.onCompleted: if (Settings.loaded) applyAll()
+
+  // per-part debounce: a Timer per group of keys
+  Timer { id: input; interval: 400; onTriggered: root.applyInput() }
+  Timer { id: layout; interval: 400; onTriggered: root.applyLayout() }
+  Timer { id: power; interval: 400; onTriggered: root.applyPower() }
+  Timer { id: look; interval: 400; onTriggered: { root.applyCursor(); root.applyGtk() } }
+  Timer { id: picom; interval: 600; onTriggered: root.applyPicom(false) }
+
+  Connections {
+    target: Settings.s
+    function onRepeatDelayChanged() { input.restart() }
+    function onRepeatRateChanged() { input.restart() }
+    function onKbLayoutChanged() { input.restart() }
+    function onKbOptionsChanged() { input.restart() }
+    function onPointerSpeedChanged() { input.restart() }
+    function onNaturalScrollChanged() { input.restart() }
+    function onTapToClickChanged() { input.restart() }
+    function onLeftHandedChanged() { input.restart() }
+    function onMfactChanged() { layout.restart() }
+    function onNmasterChanged() { layout.restart() }
+    function onGapInnerChanged() { layout.restart() }
+    function onGapOuterChanged() { layout.restart() }
+    function onBorderPxChanged() { layout.restart() }
+    function onBlankMinutesChanged() { power.restart() }
+    function onScreenOffMinutesChanged() { power.restart() }
+    function onGtkThemeChanged() { look.restart() }
+    function onIconThemeChanged() { look.restart() }
+    function onCursorThemeChanged() { look.restart() }
+    function onCursorSizeChanged() { look.restart() }
+    function onFontChanged() { look.restart() }
+    function onFontSizeChanged() { look.restart() }
+    function onPicomEnabledChanged() { picom.restart() }
+    function onActiveOpacityChanged() { picom.restart() }
+    function onInactiveOpacityChanged() { picom.restart() }
+    function onShadowsChanged() { picom.restart() }
+    function onBlurChanged() { picom.restart() }
+    function onFadingChanged() { picom.restart() }
+    function onCornerRadiusChanged() { picom.restart() }
+  }
+}

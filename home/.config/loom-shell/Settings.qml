@@ -1,0 +1,107 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+// Every user setting, saved as JSON in ~/.local/state (not in the stowed repo).
+// Pages write `Settings.s.<key> = v`; the adapter saves on change and Session applies it.
+Singleton {
+  id: root
+
+  readonly property alias s: adapter
+  property bool loaded: false
+
+  Timer { id: save; interval: 300; onTriggered: file.writeAdapter() }
+  // a change still waiting when the shell quits is written now
+  Component.onDestruction: if (save.running) file.writeAdapter()
+
+  FileView {
+    id: file
+    path: Quickshell.env("HOME") + "/.local/state/loom-shell/settings.json"
+    watchChanges: true
+    onFileChanged: reload()
+    // a slider drag changes the adapter many times a second: write once it settles
+    onAdapterUpdated: save.restart()
+    onLoaded: root.loaded = true
+    // first run: no file yet, write the defaults
+    onLoadFailed: err => { if (err === FileViewError.FileNotFound) writeAdapter(); root.loaded = true }
+
+    JsonAdapter {
+      id: adapter
+
+      // appearance
+      property string wallpaper: ""
+      property string wallpaperDir: "~/Pictures/Wallpapers"
+      property string wallpaperFit: "fill"
+      property string font: "Maple Mono NF"
+      property int fontSize: 12
+      property string gtkTheme: ""
+      property string iconTheme: ""
+      property string cursorTheme: ""
+      property int cursorSize: 24
+      property bool reduceMotion: false
+      // "" for the wallpaper's colours, else a name from palette.js themes
+      property string theme: ""
+      // bar widgets, by name: battery visualizer media tray notifications clipboard
+      // network bluetooth volume brightness awake recorder updates
+      property var barHidden: []
+      // launcher: times each app (desktop entry id) was opened, most used list first
+      property var appUses: ({})
+      // clipboard history for the picker; 0 keeps entries until the shell restarts
+      property bool clipboardHistory: true
+      property int clipboardForgetMinutes: 0
+      property int barHeight: 34
+      property real barScale: 1
+      // how much of the desktop the bar, panels and popups hide (1: solid)
+      property real panelOpacity: 0.9
+
+      // notifications
+      property bool dnd: false
+      property int popupSeconds: 5
+
+      // night light and weather
+      property bool nightLight: true
+      property int nightTemperature: 4500
+      property string weatherLocation: "Ho Chi Minh City"
+
+      // display: the xrandr arguments last kept, replayed at login
+      property var displayArgs: []
+
+      // input
+      property int repeatDelay: 200
+      property int repeatRate: 35
+      property string kbLayout: "us"
+      property string kbOptions: ""
+      property real pointerSpeed: 0
+      property bool naturalScroll: false
+      property bool tapToClick: true
+      property bool leftHanded: false
+
+      // dwm layout (through xrdb)
+      property real mfact: 0.55
+      property int nmaster: 1
+      property int gapInner: 10
+      property int gapOuter: 10
+      property int borderPx: 1
+
+      // compositor
+      property bool picomEnabled: true
+      property real activeOpacity: 1.0
+      property real inactiveOpacity: 0.85
+      property bool shadows: true
+      property bool blur: true
+      property bool fading: true
+      property int cornerRadius: 0
+
+      // power: minutes, 0 = never
+      property int blankMinutes: 10
+      property int screenOffMinutes: 15
+    }
+  }
+
+  function shown(widget) { return !adapter.barHidden.includes(widget) }
+  function setShown(widget, on) {
+    adapter.barHidden = on ? adapter.barHidden.filter(w => w !== widget) : adapter.barHidden.concat([widget])
+  }
+  function home(path) { return path.replace(/^~(?=\/|$)/, Quickshell.env("HOME")) }
+}

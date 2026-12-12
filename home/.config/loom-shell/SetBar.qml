@@ -1,0 +1,44 @@
+import QtQuick
+import QtQuick.Layouts
+
+ColumnLayout {
+  spacing: 10
+
+  T { text: "Size"; font.bold: true }
+  Setting {
+    label: "Bar height"
+    Range { value: Settings.s.barHeight; from: 26; to: 56; suffix: " px"; onMoved: v => Settings.s.barHeight = v }
+  }
+  Setting {
+    label: "Element scale"
+    hint: "Text and icons on the bar"
+    Range { value: Settings.s.barScale; from: 0.8; to: 1.6; step: 0.1; decimals: 1; suffix: "x"; onMoved: v => Settings.s.barScale = v }
+  }
+
+  T { text: "Shown on the bar"; font.bold: true }
+  Repeater {
+    model: [
+      { id: "battery", name: "Battery", hint: "Level, time left and percentage" },
+      { id: "visualizer", name: "Visualizer", hint: "cava levels while something plays" },
+      { id: "media", name: "Track", hint: "The playing title, scrolling when long" },
+      { id: "updates", name: "Updates", hint: "A count when packages or Loom can be updated" },
+      { id: "tray", name: "Tray button", hint: "Opens the system tray" },
+      { id: "notifications", name: "Notifications" },
+      { id: "clipboard", name: "Clipboard" },
+      { id: "network", name: "Network" },
+      { id: "bluetooth", name: "Bluetooth" },
+      { id: "volume", name: "Volume" },
+      { id: "brightness", name: "Brightness" },
+      { id: "awake", name: "Keep awake" },
+      { id: "recorder", name: "Screen recorder" }
+    ]
+    Setting {
+      id: row
+      required property var modelData
+      label: modelData.name
+      hint: modelData.hint ?? ""
+      Toggle { checked: Settings.shown(row.modelData.id); onToggled: c => Settings.setShown(row.modelData.id, c) }
+    }
+  }
+  Item { Layout.fillHeight: true }
+}

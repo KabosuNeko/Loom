@@ -1,0 +1,25 @@
+#!/bin/sh
+# Rebuild Loom's dwm from config.h, install it to ~/.local/bin and restart it in place:
+# windows stay open and keep their tags. Super+Escape runs it; a failed build only notifies.
+set -u
+
+dir=$(readlink -f "$HOME/.config/loom-shell")/../../../Suckless/dwm
+log=${XDG_RUNTIME_DIR:-/tmp}/loom-dwm-apply.log
+
+if ! { cd "$dir" && make && make PREFIX="$HOME/.local" install; } >"$log" 2>&1; then
+	notify-send -a dwm -u critical "dwm build failed" "$(tail -n 5 "$log")"
+	exit 1
+fi
+
+# only a dwm started from ~/.local/bin restarts on SIGHUP; an older one would just quit and end the session
+pid=$(pgrep -x -u "$(id -u)" dwm | head -n 1)
+case $(readlink "/proc/$pid/exe" 2>/dev/null) in
+"$HOME/.local/bin/dwm"*)
+	kill -HUP "$pid"
+	# dwm leaves its event loop at the next X event: send one
+	xprop -root -f _DWM_WAKE 32c -set _DWM_WAKE 1
+	;;
+*)
+	notify-send -a dwm "dwm installed" "Log out and run startx once; Super+Escape restarts it in place from then on"
+	;;
+esac

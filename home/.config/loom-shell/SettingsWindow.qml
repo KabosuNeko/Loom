@@ -1,0 +1,108 @@
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+
+// Settings: a rail of sections, one page loaded at a time, scrolling when long
+PanelWindow {
+  id: win
+
+  readonly property var pages: [
+    { id: "appearance", icon: "󰏘", name: "Appearance" },
+    { id: "bar", icon: "󰍜", name: "Bar" },
+    { id: "notifications", icon: "󰂚", name: "Notifications" },
+    { id: "display", icon: "󰍹", name: "Display" },
+    { id: "input", icon: "󰌌", name: "Input" },
+    { id: "layout", icon: "󰕰", name: "Layout" },
+    { id: "compositor", icon: "󰗘", name: "Compositor" },
+    { id: "power", icon: "󰂄", name: "Power" },
+    { id: "defaults", icon: "󰀻", name: "Default apps" },
+    { id: "startup", icon: "󰐊", name: "Startup" },
+    { id: "audio", icon: "󰕾", name: "Audio" },
+    { id: "network", icon: "󰖩", name: "Network" },
+    { id: "bluetooth", icon: "󰂯", name: "Bluetooth" },
+    { id: "nightlight", icon: "󰖔", name: "Night light" },
+    { id: "updates", icon: "󰚰", name: "Updates" },
+    { id: "system", icon: "󰌢", name: "System" },
+    { id: "monitor", icon: "󰓅", name: "Monitor" }
+  ]
+  readonly property var page: pages.find(p => p.id === Panels.settingsPage) ?? pages[0]
+  function step(d) { Panels.settingsPage = pages[(pages.indexOf(page) + d + pages.length) % pages.length].id }
+  readonly property var sources: ({ network: "CcNetwork.qml", bluetooth: "CcBluetooth.qml", monitor: "CcMonitor.qml" })
+
+  anchors { top: true; bottom: true; left: true; right: true }
+  exclusionMode: ExclusionMode.Ignore
+  color: "transparent"
+  focusable: true
+
+  MouseArea { anchors.fill: parent; onClicked: Panels.settingsOpen = false }
+
+  Rectangle {
+    id: panel
+    transform: Appear { target: panel }
+    x: Math.round((parent.width - width) / 2)
+    y: Math.round((parent.height - height) / 2)
+    width: 780
+    height: 620
+    color: Theme.panel
+    radius: Theme.radius
+    border.color: Theme.edge
+    focus: true
+    Keys.onEscapePressed: Panels.settingsOpen = false
+    Keys.onUpPressed: win.step(-1)
+    Keys.onDownPressed: win.step(1)
+
+    MouseArea { anchors.fill: parent }
+
+    RowLayout {
+      anchors.fill: parent
+      anchors.margins: 12
+      spacing: 14
+
+      Rail {
+        id: rail
+        Layout.fillHeight: true
+        pages: win.pages
+        current: win.page.id
+        onPicked: id => Panels.settingsPage = id
+      }
+
+      Rectangle { Layout.fillHeight: true; implicitWidth: 1; color: Theme.surface }
+
+      ColumnLayout {
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        spacing: 10
+
+        RowLayout {
+          Layout.fillWidth: true
+          T {
+            text: (win.pages.find(p => p.id === rail.hovered) ?? win.page).name
+            color: rail.hovered !== "" && rail.hovered !== win.page.id ? Theme.dim : Theme.fg
+            size: 2
+            font.bold: true
+            Layout.fillWidth: true
+          }
+          IconButton { icon: "󰅖"; size: 24; onClicked: Panels.settingsOpen = false }
+        }
+
+        Flickable {
+          id: flick
+          Layout.fillWidth: true
+          Layout.fillHeight: true
+          clip: true
+          contentWidth: width
+          contentHeight: Math.max(height, loader.item ? loader.item.implicitHeight : 0)
+          boundsBehavior: Flickable.StopAtBounds
+
+          Loader {
+            id: loader
+            width: flick.width - 8
+            height: flick.contentHeight
+            source: win.sources[win.page.id] ?? "Set" + win.page.name.replace(/ /g, "") + ".qml"
+            onSourceChanged: flick.contentY = 0
+          }
+        }
+      }
+    }
+  }
+}

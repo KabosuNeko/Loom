@@ -19,6 +19,7 @@
 #include <X11/keysym.h>
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
+#include <X11/Xresource.h>
 
 #include "arg.h"
 #include "util.h"
@@ -223,6 +224,27 @@ readpw(Display *dpy, struct xrandr *rr, struct lock **locks, int nscreens,
 	}
 }
 
+/* slock.init, slock.input and slock.failed from xrdb (loom-shell's colour scheme) override config.h */
+static void
+loadcolors(Display *dpy)
+{
+	static const char *res[NUMCOLS] = {
+		[INIT] = "slock.init", [INPUT] = "slock.input", [FAILED] = "slock.failed",
+	};
+	char *rms, *type;
+	XrmDatabase db;
+	XrmValue v;
+	int i;
+
+	XrmInitialize();
+	if (!(rms = XResourceManagerString(dpy)) || !(db = XrmGetStringDatabase(rms)))
+		return;
+	/* the database stays alive: colorname points into it */
+	for (i = 0; i < NUMCOLS; i++)
+		if (XrmGetResource(db, res[i], res[i], &type, &v) && v.addr)
+			colorname[i] = v.addr;
+}
+
 static struct lock *
 lockscreen(Display *dpy, struct xrandr *rr, int screen)
 {
@@ -350,6 +372,7 @@ main(int argc, char **argv) {
 
 	if (!(dpy = XOpenDisplay(NULL)))
 		die("slock: cannot open display\n");
+	loadcolors(dpy);
 
 	/* drop privileges */
 	if (setgroups(0, NULL) < 0)

@@ -1,0 +1,81 @@
+// node tests/shell.test.js: the shell's pure JS (palette, xrandr, mimeapps, rank)
+const fs = require("fs"), assert = require("assert")
+const src = f => fs.readFileSync(__dirname + "/../home/.config/loom-shell/" + f, "utf8")
+eval(src("palette.js") + src("xrandr.js") + src("mimeapps.js") + src("rank.js"))
+
+const p = palette([{ r: 0.9, g: 0.4, b: 0.4 }, { r: 0.1, g: 0.1, b: 0.15 }, { r: 0.95, g: 0.9, b: 0.85 }])
+assert.strictEqual(p.length, 16)
+assert(p.every(c => /^#[0-9a-f]{6}$/.test(c)))
+const rgb = h => ({ r: parseInt(h.slice(1, 3), 16) / 255, g: parseInt(h.slice(3, 5), 16) / 255, b: parseInt(h.slice(5, 7), 16) / 255 })
+assert(lum(rgb(p[0])) < 0.1, "dark background")
+assert(lum(rgb(p[7])) > 0.7, "light foreground")
+for (let i = 1; i <= 6; i++) assert(lum(rgb(p[i])) > lum(rgb(p[0])) + 0.15, "accent readable on bg")
+assert.deepStrictEqual(palette([]), [])
+assert.strictEqual(palette([{ r: 0.5, g: 0.5, b: 0.5 }]).length, 16)
+for (const [name, t] of Object.entries(themes)) {
+  assert.strictEqual(t.colors.length, 16, name)
+  assert.ok(t.colors.concat([t.accent]).every(c => /^#[0-9a-f]{6}$/.test(c)), name)
+}
+console.log("palette.js: ok")
+
+const x = parseXrandr([
+  "Screen 0: minimum 320 x 200, current 3840 x 1080, maximum 16384 x 16384",
+  "eDP-1 connected primary 1920x1080+0+0 (normal left inverted right x axis y axis) 344mm x 193mm",
+  "   1920x1080    144.00*+ 144.00    60.00  ",
+  "   1680x1050    144.00  ",
+  "HDMI-1 disconnected (normal left inverted right x axis y axis)",
+  "DP-1 connected 1080x1920+1920+0 left (normal left inverted right x axis y axis) 600mm x 340mm",
+  "   1920x1080     60.00*+  50.00  ",
+  "DP-2 connected (normal left inverted right x axis y axis)",
+  "   2560x1440     59.95 +",
+].join("\n"))
+assert.strictEqual(x.length, 4)
+assert.deepStrictEqual([x[0].name, x[0].primary, x[0].enabled, x[0].mode, x[0].rate], ["eDP-1", true, true, "1920x1080", "144.00"])
+assert.deepStrictEqual(x[0].modes[0].rates, ["144.00", "144.00", "60.00"])
+assert.strictEqual(x[1].connected, false)
+assert.deepStrictEqual([x[2].x, x[2].rotation, x[2].primary], [1920, "left", false])
+assert.deepStrictEqual([x[3].enabled, x[3].mode, x[3].modes[0].rates], [false, "", ["59.95"]])
+assert.deepStrictEqual(outputArgs({ name: "DP-1", enabled: false }), ["--output", "DP-1", "--off"])
+assert.deepStrictEqual(outputArgs({ name: "DP-1", enabled: true, mode: "1920x1080", rate: "60.00", rotation: "normal", primary: true, place: "right-of", of: "eDP-1" }),
+  ["--output", "DP-1", "--mode", "1920x1080", "--rate", "60.00", "--rotate", "normal", "--primary", "--right-of", "eDP-1"])
+assert.deepStrictEqual(outputArgs({ name: "eDP-1", enabled: true, mode: "1920x1080", rate: "144.00", rotation: "left", primary: false, place: "", x: 0, y: 1080 }),
+  ["--output", "eDP-1", "--mode", "1920x1080", "--rate", "144.00", "--rotate", "left", "--pos", "0x1080"])
+console.log("xrandr.js: ok")
+
+const m0 = "[Added Associations]\ntext/plain=nvim.desktop;\n\n[Default Applications]\ntext/html=old.desktop;\ninode/directory=thunar.desktop;\n"
+assert.strictEqual(defaultFor(m0, "text/html"), "old.desktop")
+assert.strictEqual(defaultFor(m0, "text/plain"), "", "Added Associations is not a default")
+const m1 = setDefaults(m0, ["text/html", "x-scheme-handler/http"], "firefox.desktop")
+assert.strictEqual(defaultFor(m1, "text/html"), "firefox.desktop")
+assert.strictEqual(defaultFor(m1, "x-scheme-handler/http"), "firefox.desktop")
+assert.strictEqual(defaultFor(m1, "inode/directory"), "thunar.desktop")
+assert(m1.includes("[Added Associations]\ntext/plain=nvim.desktop;"))
+assert.strictEqual(defaultFor(setDefaults("", ["a/b"], "x.desktop"), "a/b"), "x.desktop")
+const m2 = setDefaults("[Default Applications]\na/b=y.desktop;\n\n[Other]\nk=v\n", ["a/b"], "x.desktop")
+assert.strictEqual(m2, "[Default Applications]\na/b=x.desktop;\n\n[Other]\nk=v\n")
+console.log("mimeapps.js: ok")
+
+// pages and IPC that keys and buttons name must exist: Cc<Name>.qml / Set<Name>.qml are loaded by name
+const dir = __dirname + "/../home/.config/loom-shell/"
+const qml = fs.readdirSync(dir).filter(f => f.endsWith(".qml")).map(f => fs.readFileSync(dir + f, "utf8")).join("\n")
+const dwmConf = fs.readFileSync(__dirname + "/../Suckless/dwm/config.def.h", "utf8")
+const pageIds = file => [...src(file).matchAll(/\{ id: "([a-z]+)", icon:/g)].map(m => m[1])
+const ccPages = pageIds("ControlCenter.qml"), setPages = pageIds("SettingsWindow.qml")
+const used = re => [...(qml + dwmConf).matchAll(re)].map(m => m[1])
+for (const id of used(/(?:Panels\.toggle\("|ccPage = "|LOOM\("cc", "open )([a-z]+)/g)) assert(ccPages.includes(id), "no control center page " + id)
+for (const id of used(/(?:Panels\.openSettings\("|LOOM\("settings", "open )([a-z]+)/g)) assert(setPages.includes(id), "no settings page " + id)
+const ipc = {}
+for (const m of src("shell.qml").matchAll(/target: "(\w+)"([\s\S]*?)\n  \}/g)) ipc[m[1]] = [...m[2].matchAll(/function (\w+)\(/g)].map(f => f[1])
+for (const m of dwmConf.matchAll(/LOOM\("(\w+)", "(\w+)/g)) assert((ipc[m[1]] ?? []).includes(m[2]), "no IPC " + m[1] + " " + m[2])
+console.log("pages and IPC: ok")
+
+const apps = [{ name: "Brave Origin", key: "brave" }, { name: "Firefox", key: "firefox", sub: "Web browser" }, { name: "Files", key: "files" }, { name: "kitty", key: "kitty" }]
+assert.strictEqual(fuzzy("ff", "Firefox") > 0, true)
+assert.strictEqual(fuzzy("xz", "Firefox"), -1)
+assert.ok(fuzzy("fi", "Files") > fuzzy("fi", "Firefox") - 1, "runs score")
+assert.deepStrictEqual(rank(apps, "ff", {}).map(a => a.name), ["Firefox"])
+assert.deepStrictEqual(rank(apps, "", {}).map(a => a.name), ["Brave Origin", "Firefox", "Files", "kitty"], "empty query keeps order")
+assert.deepStrictEqual(rank(apps, "", { kitty: 5 })[0].name, "kitty", "most used first")
+assert.deepStrictEqual(rank(apps, "browser", {}).map(a => a.name), ["Firefox"], "description matches")
+assert.deepStrictEqual(rank(apps, "fi", { files: 3 })[0].name, "Files")
+console.log("rank.js: ok")

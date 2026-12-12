@@ -1,33 +1,57 @@
+# Loom packages. install.sh installs every line that is not a comment.
+
+# --- build and deploy
 git
 base-devel
 stow
+
+# --- the desktop: dwm and slock build against these; kitty is the terminal
 libx11
 libxft
 libxinerama
 xorg-xinit
+kitty
+
+# --- the shell (Quickshell) and the X tools it drives
+quickshell
+xorg-xprop
+xorg-xrdb
 xorg-xset
-xautolock
-xdotool
-fish
+xorg-xrandr
+xorg-setxkbmap
+xorg-xinput
 picom
-dunst
-fastfetch
-chafa
-imagemagick
 feh
-xclip
-lxqt-policykit
-gnome-keyring
-libsecret
+xss-lock
+redshift
 brightnessctl
+libnotify
+polkit-gnome
+pacman-contrib
+cava
+
+# --- audio
 pipewire
 wireplumber
 pipewire-pulse
-redshift
+
+# --- screenshots, recording, clipboard
+imagemagick
+xclip
+ffmpeg
+
+# --- secrets for apps
+gnome-keyring
+libsecret
+
+# --- input method
 fcitx5
+
+# --- apps (optional: Loom only binds keys to them)
+fish
 tmux
-libnotify
-pcmanfm
+firefox
+thunar
 udisks2
 gvfs
 gvfs-mtp
@@ -38,10 +62,11 @@ unrar
 unzip
 zip
 mpv
-python-pywal16
-clipmenu
+fastfetch
+chafa
+
+# --- look (optional)
 gtk-engine-murrine
 gruvbox-gtk-theme-git
 gruvbox-plus-icon-theme
 bibata-cursor-theme
-firefox

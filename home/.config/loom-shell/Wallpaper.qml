@@ -1,0 +1,72 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+// The wallpaper lives in Settings; feh paints the root with the chosen fit, Scheme recolours
+Singleton {
+  id: root
+
+  readonly property string dir: Settings.home(Settings.s.wallpaperDir)
+  readonly property string current: Settings.s.wallpaper
+  readonly property var fits: ["fill", "max", "scale", "center", "tile"]
+  property bool busy: paint.running
+  property string error: ""
+
+  function apply(path) { Settings.s.wallpaper = path }
+
+  // grid thumbnails: 480x300 JPEGs named by the md5 of the wallpaper's path; thumbsMade bumps when a pass ends
+  readonly property string thumbDir: Quickshell.env("HOME") + "/.cache/loom/thumbs"
+  property int thumbsMade: 0
+  function thumb(path) { return "file://" + thumbDir + "/" + Qt.md5(path) + ".jpg?" + thumbsMade }
+  function makeThumbs() { if (!thumbs.running) thumbs.running = true }
+  readonly property bool thumbsBusy: thumbs.running
+
+  // another picture from the folder, never the current one
+  function random() { if (!pick.running) pick.running = true }
+  Process {
+    id: pick
+    command: ["sh", "-c", 'find "$1" -maxdepth 1 -type f \\( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" \\) ! -path "$2" | shuf -n 1',
+              "sh", root.dir, root.current]
+    stdout: StdioCollector { onStreamFinished: if (text.trim() !== "") root.apply(text.trim()) }
+  }
+  Process {
+    id: thumbs
+    command: ["sh", "-c", 'mkdir -p "$1"; for f in "$2"/*; do case $(printf %s "${f##*.}" | tr A-Z a-z) in jpg|jpeg|png|webp) ;; *) continue ;; esac; '
+      + 't="$1/$(printf %s "$f" | md5sum | cut -d" " -f1).jpg"; [ -f "$t" ] || magick "$f[0]" -thumbnail 480x300^ -gravity center -extent 480x300 -quality 85 "$t"; done',
+      "sh", root.thumbDir, root.dir]
+    onExited: root.thumbsMade++
+  }
+
+  // paints the saved wallpaper, or `path` as a preview that Settings (and the palette) never see
+  function repaint(path) {
+    const p = path || current
+    if (p === "") return
+    error = ""
+    paint.command = ["feh", "--no-fehbg", "--bg-" + (fits.includes(Settings.s.wallpaperFit) ? Settings.s.wallpaperFit : "fill"), p]
+    paint.running = true
+  }
+
+  Connections {
+    target: Settings.s
+    function onWallpaperChanged() { root.repaint() }
+    function onWallpaperFitChanged() { root.repaint() }
+  }
+  Connections {
+    target: Settings
+    function onLoadedChanged() { root.repaint() }
+  }
+  Component.onCompleted: if (Settings.loaded) repaint()
+
+  // one-time move from pywal: start from the wallpaper it last applied
+  FileView {
+    path: Settings.loaded && Settings.s.wallpaper === "" ? Quickshell.env("HOME") + "/.cache/wal/wal" : ""
+    onLoaded: if (text().trim() !== "") Settings.s.wallpaper = text().trim()
+  }
+
+  Process {
+    id: paint
+    stderr: StdioCollector { id: err }
+    onExited: code => { if (code !== 0) root.error = err.text.trim().split("\n").pop() || "feh exited with " + code }
+  }
+}
