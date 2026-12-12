@@ -1,6 +1,6 @@
 // node tests/dwm.test.js
 const fs = require("fs"), assert = require("assert")
-eval(fs.readFileSync(__dirname + "/../home/.config/loom-shell/dwm.js", "utf8"))
+eval(fs.readFileSync(__dirname + "/../home/.config/loom-shell/lib/dwm.js", "utf8"))
 const m = parseMonitors("_DWM_MONITORS(CARDINAL) = 0, 0, 1920, 1080, 4, 5, 0, 1, 3, 1920, 0, 1280, 1024, 1, 1, 2, 0, 0")
 assert.strictEqual(m.length, 2)
 assert.deepStrictEqual(m[0], { x: 0, y: 0, w: 1920, h: 1080, tags: 4, occupied: 5, urgent: 0, focused: true, layout: 3 })
@@ -35,7 +35,7 @@ assert.deepStrictEqual(k, [
 ])
 console.log("parseKeys: ok")
 
-eval(fs.readFileSync(__dirname + "/../home/.config/loom-shell/battery.js", "utf8"))
+eval(fs.readFileSync(__dirname + "/../home/.config/loom-shell/lib/battery.js", "utf8"))
 assert.strictEqual(warningMark(50, 101), 0)
 assert.strictEqual(warningMark(15, 101), 15)
 assert.strictEqual(warningMark(14, 15), 0)
@@ -64,7 +64,7 @@ console.log("parseWindows: ok")
 // Dwm.qml's layouts mirror dwm's layouts[] by index
 const lt = fs.readFileSync(__dirname + "/../Suckless/dwm/config.def.h", "utf8").match(/layouts\[\] = \{([\s\S]*?)\};/)[1]
 const fns = [...lt.matchAll(/^\s*\{\s*"[^"]*",\s*(\w+)\s*\}/gm)].map(m => m[1])
-const qml = fs.readFileSync(__dirname + "/../home/.config/loom-shell/Dwm.qml", "utf8")
+const qml = fs.readFileSync(__dirname + "/../home/.config/loom-shell/services/Dwm.qml", "utf8")
 assert.strictEqual([...qml.matchAll(/\{ name: "[^"]+", glyph:/g)].length, fns.length)
 assert.strictEqual(fns.indexOf("NULL"), qml.match(/layouts: \[([\s\S]*?)\]\n/)[1].split("name:").slice(1).findIndex(e => e.includes('"Floating"')))
 console.log("layouts: ok")

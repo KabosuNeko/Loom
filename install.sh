@@ -90,26 +90,26 @@ if ask "Set up laptop extras (touchpad gestures, battery charge limit)?" "$is_la
     fi
     bat=$(ls -d /sys/class/power_supply/BAT* 2>/dev/null | head -n 1)
     if [ -n "$bat" ] && [ -f "$bat/charge_control_end_threshold" ] && ask "Stop charging at 80% (longer battery life)?" y; then
-        if [ "$is_asus" = y ]; then
-            echo ":: ASUS: asusctl below keeps the limit (asusd restores its own on boot)."
-            asus_limit=80
-        else
-            # the kernel forgets the limit on each boot: udev sets it again when the battery appears
-            echo 'ACTION=="add", SUBSYSTEM=="power_supply", KERNEL=="BAT[0-9]*", ATTR{charge_control_end_threshold}="80"' \
-                | sudo tee /etc/udev/rules.d/99-loom-charge-limit.rules >/dev/null
-            echo 80 | sudo tee "$bat/charge_control_end_threshold" >/dev/null
-            echo ":: Charging stops at 80% (/etc/udev/rules.d/99-loom-charge-limit.rules)."
-        fi
+        charge_limit=80
     fi
 fi
 
 if [ "$is_asus" = y ] && ask "ASUS laptop: install asusctl (keyboard backlight, fan curves, charge limit; from the AUR, builds for a while)?" y; then
     if yay -S --needed --noconfirm asusctl && sudo systemctl enable --now asusd.service; then
-        [ -z "${asus_limit:-}" ] || asusctl -c "$asus_limit"
+        # asusd restores its own limit on boot, over a udev rule: it keeps this one
+        [ -z "${charge_limit:-}" ] || { asusctl -c "$charge_limit" && charge_limit=; }
         echo ":: asusctl ready: asusctl --help; its daemon is asusd."
     else
         echo "XXX [ERROR] asusctl failed to install; the rest goes on." >&2
     fi
+fi
+
+if [ -n "${charge_limit:-}" ]; then
+    # the kernel forgets the limit on each boot: udev sets it again when the battery appears
+    echo "ACTION==\"add\", SUBSYSTEM==\"power_supply\", KERNEL==\"BAT[0-9]*\", ATTR{charge_control_end_threshold}=\"$charge_limit\"" \
+        | sudo tee /etc/udev/rules.d/99-loom-charge-limit.rules >/dev/null
+    echo "$charge_limit" | sudo tee "$bat/charge_control_end_threshold" >/dev/null
+    echo ":: Charging stops at $charge_limit% (/etc/udev/rules.d/99-loom-charge-limit.rules)."
 fi
 
 # ─── Deploy dotfiles via GNU Stow ──────────────────────────────────────

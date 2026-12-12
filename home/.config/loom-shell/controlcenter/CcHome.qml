@@ -1,0 +1,133 @@
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Widgets
+import Quickshell.Networking
+import Quickshell.Bluetooth
+import Quickshell.Services.UPower
+import qs.components
+import qs.services
+
+ColumnLayout {
+  spacing: 8
+
+  SystemClock { id: clock; precision: SystemClock.Minutes }
+
+  Rectangle {
+    Layout.fillWidth: true
+    implicitHeight: 66
+    radius: Theme.radius
+    color: Theme.card
+
+    Row {
+      anchors { fill: parent; margins: 10 }
+      spacing: 12
+      ClippingRectangle {
+        width: 46; height: 46; radius: 23
+        color: Theme.accent
+        T { anchors.centerIn: parent; text: "󰀄"; color: Theme.bg; size: 10 }
+        // sourceSize: the file is a 4.6 MB photo, decode it at avatar size
+        Image { anchors.fill: parent; source: "file://" + Quickshell.env("HOME") + "/.pfp.png"; sourceSize: Qt.size(92, 92); fillMode: Image.PreserveAspectCrop; asynchronous: true }
+      }
+      Column {
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: 2
+        T { text: SysInfo.user + "@" + (SysInfo.info.host ?? ""); font.bold: true }
+        T { text: "Uptime - " + SysInfo.uptimeText(); color: Theme.dim; size: -1 }
+        T { text: (SysInfo.info.os ?? "") + " · " + (SysInfo.info.kernel ?? ""); color: Theme.dim; size: -1 }
+      }
+    }
+  }
+
+  RowLayout {
+    Layout.fillWidth: true
+    spacing: 8
+
+    ColumnLayout {
+      Layout.fillWidth: true
+      spacing: 8
+
+      Rectangle {
+        Layout.fillWidth: true
+        implicitHeight: 76
+        radius: Theme.radius
+        color: Theme.card
+
+        Row {
+          anchors { fill: parent; margins: 10 }
+          spacing: 10
+          Rectangle {
+            width: 56; height: 56; radius: Theme.radius
+            color: Theme.surface2
+            clip: true
+            T { anchors.centerIn: parent; text: "󰝚"; size: 8; color: Theme.dim }
+            Image { anchors.fill: parent; source: Media.player?.trackArtUrl ?? ""; fillMode: Image.PreserveAspectCrop; asynchronous: true }
+          }
+          Column {
+            width: parent.width - 66
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 2
+            T { width: parent.width; text: Media.player?.trackTitle || "Nothing playing"; font.bold: true }
+            T { width: parent.width; text: Media.player?.trackArtist ?? ""; color: Theme.dim; size: -1 }
+            T {
+              visible: Media.player !== null
+              text: (Media.player?.isPlaying ? "Playing" : "Paused") + ((Media.player?.length ?? 0) > 0 ? " · " + Media.fmt(Media.player.position) + " / " + Media.fmt(Media.player.length) : "")
+              color: Theme.dim
+              size: -1
+            }
+          }
+        }
+        Press { onActivated: Panels.ccPage = "media" }
+      }
+
+      Rectangle {
+        Layout.fillWidth: true
+        implicitHeight: 56
+        radius: Theme.radius
+        color: Theme.card
+
+        Row {
+          anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
+          spacing: 12
+          T { text: Qt.formatDateTime(clock.date, "hh:mm"); size: 12; font.bold: true }
+          Column {
+            anchors.verticalCenter: parent.verticalCenter
+            T { text: Qt.formatDateTime(clock.date, "dddd, dd/MM/yyyy"); size: -1 }
+            T {
+              text: Weather.current ? Weather.icon(Weather.current.weatherCode) + " " + Weather.current.temp_C + "°C · " + Weather.current.weatherDesc[0].value : Weather.error
+              color: Theme.dim
+              size: -1
+            }
+          }
+        }
+        Press { onActivated: Panels.ccPage = "weather" }
+      }
+    }
+
+    GridLayout {
+      columns: 2
+      rowSpacing: 8
+      columnSpacing: 8
+
+      IconButton { size: 48; icon: "󰖩"; active: Networking.wifiEnabled; onClicked: Networking.wifiEnabled = !Networking.wifiEnabled }
+      IconButton {
+        size: 48; icon: "󰂯"
+        active: Bluetooth.defaultAdapter?.enabled ?? false
+        onClicked: if (Bluetooth.defaultAdapter) Bluetooth.defaultAdapter.enabled = !Bluetooth.defaultAdapter.enabled
+      }
+      IconButton {
+        size: 48; icon: "󰄀"
+        onClicked: { Panels.ccOpen = false; Quickshell.execDetached(["sh", "-c", "sleep 0.3; exec ~/.local/bin/screenshot"]) }
+      }
+      IconButton { size: 48; icon: "󰖔"; active: NightLight.on; onClicked: NightLight.toggle() }
+      IconButton { size: 48; icon: Notifs.dnd ? "󰂛" : "󰂚"; active: Notifs.dnd; onClicked: Notifs.toggleDnd() }
+      IconButton {
+        size: 48; icon: "󰓅"
+        active: PowerProfiles.profile === PowerProfile.Performance
+        onClicked: PowerProfiles.profile = active ? PowerProfile.Balanced : PowerProfile.Performance
+      }
+    }
+  }
+
+  Item { Layout.fillHeight: true }
+}

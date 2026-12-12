@@ -2,7 +2,11 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.UPower
-import "battery.js" as Battery
+import "lib/battery.js" as Battery
+import qs.bar
+import qs.components
+import qs.services
+import qs.windows
 
 ShellRoot {
   id: root
@@ -78,8 +82,8 @@ ShellRoot {
     Toasts { screen: root.focusedScreen }
   }
 
-  LazyLoader {
-    active: Osd.shown
+  PanelLoader {
+    open: Osd.shown
     OsdWindow { screen: root.focusedScreen }
   }
 

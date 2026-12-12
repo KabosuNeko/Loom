@@ -1,9 +1,10 @@
 // node tests/shell.test.js: the shell's pure JS (palette, xrandr, mimeapps, rank, nav)
 const fs = require("fs"), assert = require("assert")
 const src = f => fs.readFileSync(__dirname + "/../home/.config/loom-shell/" + f, "utf8")
+const lib = f => src("lib/" + f)
 const Qt = { Key_Up: 1, Key_Down: 2, Key_Left: 3, Key_Right: 4, Key_Tab: 5, Key_Backtab: 6, Key_Return: 7, Key_Enter: 8,
              Key_Escape: 9, Key_Space: 10, ShiftModifier: 0x02000000 }
-eval(src("palette.js") + src("xrandr.js") + src("mimeapps.js") + src("rank.js") + src("nav.js"))
+eval(lib("palette.js") + lib("xrandr.js") + lib("mimeapps.js") + lib("rank.js") + lib("nav.js"))
 
 const p = palette([{ r: 0.9, g: 0.4, b: 0.4 }, { r: 0.1, g: 0.1, b: 0.15 }, { r: 0.95, g: 0.9, b: 0.85 }])
 assert.strictEqual(p.length, 16)
@@ -57,12 +58,12 @@ const m2 = setDefaults("[Default Applications]\na/b=y.desktop;\n\n[Other]\nk=v\n
 assert.strictEqual(m2, "[Default Applications]\na/b=x.desktop;\n\n[Other]\nk=v\n")
 console.log("mimeapps.js: ok")
 
-// pages and IPC that keys and buttons name must exist: Cc<Name>.qml / Set<Name>.qml are loaded by name
+// pages and IPC that keys and buttons name must exist: controlcenter/Cc<Name>.qml / settings/Set<Name>.qml are loaded by name
 const dir = __dirname + "/../home/.config/loom-shell/"
-const qml = fs.readdirSync(dir).filter(f => f.endsWith(".qml")).map(f => fs.readFileSync(dir + f, "utf8")).join("\n")
+const qml = fs.readdirSync(dir, { recursive: true }).filter(f => f.endsWith(".qml")).map(f => fs.readFileSync(dir + f, "utf8")).join("\n")
 const dwmConf = fs.readFileSync(__dirname + "/../Suckless/dwm/config.def.h", "utf8")
 const pageIds = file => [...src(file).matchAll(/\{ id: "([a-z]+)", icon:/g)].map(m => m[1])
-const ccPages = pageIds("ControlCenter.qml"), setPages = pageIds("SettingsWindow.qml")
+const ccPages = pageIds("windows/ControlCenter.qml"), setPages = pageIds("windows/SettingsWindow.qml")
 const used = re => [...(qml + dwmConf).matchAll(re)].map(m => m[1])
 for (const id of used(/(?:Panels\.toggle\("|ccPage = "|LOOM\("cc", "open )([a-z]+)/g)) assert(ccPages.includes(id), "no control center page " + id)
 for (const id of used(/(?:Panels\.openSettings\("|LOOM\("settings", "open )([a-z]+)/g)) assert(setPages.includes(id), "no settings page " + id)

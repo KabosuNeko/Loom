@@ -129,6 +129,19 @@ dwm **6.8**, each patch from dwm.suckless.org in its own commit, plus `dock.c` (
 ### slock
 Loom's own lock screen: the wallpaper (the root pixmap feh sets, never the windows) blurred and darkened towards `slock.init`; the time and date (in your locale); a dot per typed character in `slock.input`, "Wrong password" in `slock.failed`, and a Caps Lock warning. Colours come from xrdb (written by the shell), falling back to `config.h`, which also sets the fonts, blur radius and dimming.
 
+## loom-shell layout
+`~/.config/loom-shell`, one folder per kind of file; QML imports a folder as `import qs.<folder>`:
+```
+shell.qml        entry: the bar on each screen, the panels, the IPC targets (qs ipc ... call <target> <fn>)
+services/        singletons, no UI: Settings, Theme, Scheme, Session, Panels, Dwm, Wallpaper, Media, ...
+components/      shared controls: T, Button, Toggle, Slider, Range, Select, Field, Setting, Rail, Press, ...
+bar/             the bar and its pieces
+windows/         control center, settings, launcher, wallpaper picker, layout popup, OSD, toasts
+controlcenter/   control center pages (Cc<Name>.qml, loaded by name; some reused in Settings)
+settings/        settings pages (Set<Name>.qml, loaded by name)
+lib/             pure JS, tested with node (palette, rank, nav, dwm, battery, ...)
+```
+
 ## Tests
 `sh tests/lint-shell.sh`, `node tests/shell.test.js`, `node tests/dwm.test.js`, `sh tests/patches.test.sh` and `sh tests/autostart.test.sh`; GitHub Actions runs them on an Arch container for every pull request and push to `main`, then builds dwm and slock.
 
