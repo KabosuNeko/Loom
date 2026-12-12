@@ -9,7 +9,7 @@ static const unsigned int gappiv    = 10;       /* vert inner gap between window
 static const unsigned int gappoh    = 10;       /* horiz outer gap between windows and screen edge */
 static const unsigned int gappov    = 10;       /* vert outer gap between windows and screen edge */
 static       int smartgaps          = 0;        /* 1 means no outer gap when there is only one window */
-static const int showbar            = 0;        /* Ringo's island is the bar (dock.c reserves its strut) */
+static const int showbar            = 0;        /* loom-shell draws the bar (dock.c reserves its strut) */
 static const int topbar             = 1;        /* 0 means bottom bar */
 static const char *fonts[]          = { "Maple Mono NF:size=12" };
 static char normbgcolor[]           = "#2e3440";
@@ -78,7 +78,9 @@ static const Layout layouts[] = {
 #define LOOM(target, fn) SHCMD("qs ipc -p ~/.config/loom-shell call " target " " fn)
 
 /* commands */
-static const char *termcmd[]    = { "kitty", NULL };
+/* -1: every terminal is a window of one kitty process (one GPU cache, ~15 MB each instead of ~70);
+ * the scratchpad keeps its own, since -o sizes only apply when a kitty starts */
+static const char *termcmd[]    = { "kitty", "-1", NULL };
 static const char *filescmd[]   = { "thunar", NULL };
 static const char *firefoxcmd[] = { "firefox", NULL };
 static const char scratchpadname[] = "scratchpad";
@@ -86,13 +88,13 @@ static const char *scratchpadcmd[] = { "kitty", "--title", scratchpadname, "-o",
 
 static const Key keys[] = {
 	/* modifier                     key        function        argument */
-	/* Ringo shell */
+	/* loom-shell */
 	{ MODKEY|ShiftMask,             XK_p,      spawn,          LOOM("cc", "open power") },
 	{ MODKEY|ControlMask,           XK_c,      spawn,          LOOM("cc", "toggle") },
 	{ MODKEY,                       XK_d,      spawn,          LOOM("picker", "open apps") },
 	{ MODKEY|ShiftMask,             XK_v,      spawn,          LOOM("picker", "open clipboard") },
 	{ MODKEY,                       XK_w,      spawn,          LOOM("picker", "open windows") },
-	{ MODKEY|ShiftMask,             XK_s,      spawn,          LOOM("settings", "toggle") },
+	{ MODKEY|ControlMask,           XK_s,      spawn,          LOOM("settings", "toggle") },
 	{ MODKEY|ShiftMask,             XK_c,      spawn,          LOOM("clipboard", "wipe") },
 	{ MODKEY,                       XK_slash,  spawn,          LOOM("picker", "open keybinds") },
 	{ MODKEY,                       XK_r,      spawn,          LOOM("picker", "open repos") },

@@ -94,13 +94,13 @@ ColumnLayout {
             anchors.verticalCenter: parent.verticalCenter
             T { text: Qt.formatDateTime(clock.date, "dddd, dd/MM/yyyy"); size: -1 }
             T {
-              text: Weather.current ? Weather.icon(Weather.current.weatherCode) + " " + Weather.current.temp_C + "°C · " + Weather.current.weatherDesc[0].value : Weather.error
+              text: Weather.current ? Weather.icon(Weather.current.weatherCode) + " " + Weather.deg(Weather.current, "temp_") + Settings.s.weatherUnit + " · " + Weather.current.weatherDesc[0].value : Weather.error
               color: Theme.dim
               size: -1
             }
           }
         }
-        Press { onActivated: Panels.ccPage = "weather" }
+        Press { onActivated: Panels.ccPage = "today" }
       }
     }
 

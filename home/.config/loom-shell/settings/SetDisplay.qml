@@ -157,5 +157,17 @@ ColumnLayout {
     wrapMode: Text.Wrap
     elide: Text.ElideNone
   }
+
+  T { text: "Night light"; font.bold: true; Layout.topMargin: 6 }
+  Setting {
+    label: "Night light"
+    hint: "redshift following the sun"
+    Toggle { checked: Settings.s.nightLight; onToggled: c => Settings.s.nightLight = c }
+  }
+  Setting {
+    label: "Night temperature"
+    Range { value: Settings.s.nightTemperature; from: 2500; to: 6000; step: 100; suffix: " K"; onMoved: v => Settings.s.nightTemperature = v }
+  }
+  T { text: "Sunrise and sunset come from the place in Settings > Bar"; color: Theme.dim }
   Item { Layout.fillHeight: true }
 }

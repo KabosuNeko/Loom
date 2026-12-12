@@ -42,9 +42,13 @@ Singleton {
       property bool reduceMotion: false
       // "" for the wallpaper's colours, else a name from palette.js themes
       property string theme: ""
-      // bar widgets, by name: battery visualizer media tray notifications clipboard
+      // bar widgets, by name: layout battery weather visualizer media tray notifications clipboard
       // network bluetooth volume brightness awake recorder updates
       property var barHidden: []
+      // the bar's clock, in Qt's date format (hh:mm 24h, h:mm AP 12h, ss seconds)
+      property string clockFormat: "MMM dd hh:mm"
+      // every dwm tag on the bar, not only the viewed and occupied ones
+      property bool showEmptyTags: false
       // launcher: times each app (desktop entry id) was opened, most used list first
       property var appUses: ({})
       // clipboard history for the picker; 0 keeps entries until the shell restarts
@@ -81,10 +85,12 @@ Singleton {
       property bool dnd: false
       property int popupSeconds: 5
 
-      // night light and weather
+      // night light and weather; an empty location lets wttr.in place you by IP
       property bool nightLight: true
       property int nightTemperature: 4500
       property string weatherLocation: "Ho Chi Minh City"
+      property string weatherUnit: "C"
+      property int weatherMinutes: 60
 
       // display: the xrandr arguments last kept, replayed at login
       property var displayArgs: []

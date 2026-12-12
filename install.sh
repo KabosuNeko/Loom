@@ -11,7 +11,7 @@ AUR_HELPER="yay-bin"
 ask() { # ask "question" default(y/n): returns 0 for yes
     local hint=y/N a
     [ "$2" = y ] && hint=Y/n
-    read -p "===> $1 ($hint): " a
+    read -r -p "===> $1 ($hint): " a
     [[ ${a:-$2} == [yY]* ]]
 }
 
@@ -214,6 +214,17 @@ if ask "Install Maple Mono NF (Unhinted) from GitHub?" y; then
     fi
 else
     echo ":: Skipping Maple Mono: pick another Nerd Font in Settings > Appearance > Font and in ~/.config/kitty/kitty.conf."
+fi
+
+# Cursor: Bibata-Modern-Amber alone (the bibata-cursor-theme package carries every variant, 320 MB)
+if [ ! -d "$HOME/.local/share/icons/Bibata-Modern-Amber" ] && ask "Install the Bibata-Modern-Amber cursor (2 MB, from GitHub)?" y; then
+    mkdir -p "$HOME/.local/share/icons"
+    if curl -fsSL https://github.com/ful1e5/Bibata_Cursor/releases/latest/download/Bibata-Modern-Amber.tar.xz \
+        | tar -xJ -C "$HOME/.local/share/icons" Bibata-Modern-Amber; then
+        echo ":: Bibata-Modern-Amber installed in ~/.local/share/icons."
+    else
+        echo "XXX [ERROR] Bibata download failed: the X cursor falls back to the default." >&2
+    fi
 fi
 
 # Build suckless tools

@@ -16,8 +16,8 @@ PanelWindow {
     { id: "media", icon: "󰝚", name: "Media" },
     { id: "bluetooth", icon: "󰂯", name: "Bluetooth" },
     { id: "notifications", icon: "󰂚", name: "Notifications" },
-    { id: "calendar", icon: "󰃭", name: "Calendar" },
-    { id: "weather", icon: "󰖐", name: "Weather" },
+    { id: "today", icon: "󰃭", name: "Today" },
+    { id: "monitor", icon: "󰓅", name: "Monitor" },
     { id: "power", icon: "󰐥", name: "Power" }
   ]
   readonly property var page: pages.find(p => p.id === Panels.ccPage) ?? pages[0]
@@ -81,7 +81,11 @@ PanelWindow {
             font.bold: true
             Layout.fillWidth: true
           }
-          IconButton { icon: "󰒓"; size: 24; onClicked: Panels.openSettings() }
+          // the Settings page of the same name, where there is one
+          IconButton {
+            icon: "󰒓"; size: 24
+            onClicked: Panels.openSettings(Panels.ccPage === "today" ? "bar" : ["audio", "notifications", "power"].includes(Panels.ccPage) ? Panels.ccPage : undefined)
+          }
           IconButton { icon: "󰅖"; size: 24; onClicked: Panels.ccOpen = false }
         }
 

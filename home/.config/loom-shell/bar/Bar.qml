@@ -29,7 +29,7 @@ PanelWindow {
   color: "transparent"
 
   PwObjectTracker { objects: [bar.sink] }
-  SystemClock { id: clock; precision: SystemClock.Minutes }
+  SystemClock { id: clock; precision: /s/.test(Settings.s.clockFormat) ? SystemClock.Seconds : SystemClock.Minutes }
 
   Row {
     anchors { left: parent.left; leftMargin: 12; top: parent.top; topMargin: 6 }
@@ -45,9 +45,9 @@ PanelWindow {
           readonly property bool viewed: bar.monitor !== null && (bar.monitor.tags & bit) !== 0
           readonly property bool occupied: bar.monitor !== null && (bar.monitor.occupied & bit) !== 0
           readonly property bool urgent: bar.monitor !== null && (bar.monitor.urgent & bit) !== 0
-          visible: viewed || occupied || urgent
+          visible: Settings.s.showEmptyTags || viewed || occupied || urgent
           value: index + 1
-          color: viewed || urgent ? Theme.accent : Theme.fg
+          color: viewed || urgent ? Theme.accent : occupied ? Theme.fg : Theme.dim
           font.underline: urgent
           onClicked: Dwm.view(index)
         }
@@ -82,6 +82,7 @@ PanelWindow {
       // dim until dwm publishes its layout
       Label {
         id: layoutIcon
+        visible: Settings.shown("layout")
         icon: Dwm.layouts[Math.max(0, Dwm.layout)].glyph
         color: Panels.layoutAt >= 0 ? Theme.accent : Dwm.layout < 0 ? Theme.dim : Theme.fg
         onClicked: Panels.layoutAt = Panels.layoutAt >= 0 ? -1 : layoutIcon.mapToItem(null, 0, 0).x
@@ -147,9 +148,16 @@ PanelWindow {
 
     Pill {
       Label {
-        value: Qt.formatDateTime(clock.date, "MMM dd hh:mm").toUpperCase()
+        value: Qt.formatDateTime(clock.date, Settings.s.clockFormat || "MMM dd hh:mm").toUpperCase()
         font.letterSpacing: 1
-        onClicked: Panels.toggle("calendar")
+        onClicked: Panels.toggle("today")
+      }
+      Label {
+        visible: Weather.current !== null && Settings.shown("weather")
+        icon: Weather.icon(Weather.current?.weatherCode)
+        value: Weather.deg(Weather.current, "temp_")
+        color: Theme.accent
+        onClicked: Panels.toggle("today")
       }
     }
 

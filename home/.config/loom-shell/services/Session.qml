@@ -47,7 +47,7 @@ Singleton {
   }
 
   // GTK reads settings.ini at start: new apps get the theme, icons and cursor. Only on a change in
-  // Settings, never at startup: the file may be stowed from another repo (it is shared by every session)
+  // Settings, never at startup: until one is picked, the stowed file's own values stand
   function applyGtk() {
     const keys = { "gtk-theme-name": s.gtkTheme, "gtk-icon-theme-name": s.iconTheme, "gtk-cursor-theme-name": s.cursorTheme,
                    "gtk-font-name": s.font === "" ? "" : s.font + " " + s.fontSize }
@@ -58,20 +58,26 @@ Singleton {
     sh('edit() { f="$HOME/.config/$1/settings.ini"; shift; mkdir -p "${f%/*}"; [ -f "$f" ] || printf "[Settings]\\n" > "$f"; '
        + 'while [ $# -ge 2 ]; do if grep -q "^$1=" "$f"; then sed -i --follow-symlinks "s|^$1=.*|$1=$2|" "$f"; '
        + 'else printf "%s=%s\\n" "$1" "$2" >> "$f"; fi; shift 2; done; }; edit gtk-3.0 "$@"; edit gtk-4.0 "$@"', ...pairs)
+    // Qt apps and the launcher's app icons take the icon theme from qt6ct
+    if (s.iconTheme !== "")
+      sh('sed -i --follow-symlinks "s|^icon_theme=.*|icon_theme=$1|" "$HOME/.config/qt6ct/qt6ct.conf"', s.iconTheme)
   }
 
   // the stowed picom.conf with the Settings values swapped in, written to the state dir;
   // .xinitrc starts picom from that copy when it exists
-  // atStart: only when disabled, or when the stowed picom.conf is newer than the copy
+  // atStart: only when disabled, or when the stowed picom.conf is newer than the copy.
+  // A picom already on the copy rereads it on SIGUSR1: a shorter blank than a restart (~170 ms against ~230)
   function applyPicom(atStart) {
     const b = v => v ? "true" : "false"
     sh('if [ "$9" = start ] && [ "$1" = true ] && [ "$8" -nt "$HOME/.config/picom/picom.conf" ]; then exit 0; fi; '
-       + 'pkill -x picom; [ "$1" = true ] || exit 0; mkdir -p "${8%/*}"; sed '
+       + 'if [ "$1" != true ]; then pkill -x picom; exit 0; fi; mkdir -p "${8%/*}"; sed '
        + '-e "s/^shadow = .*/shadow = $2;/" -e "s/^blur-background = .*/blur-background = $3;/" -e "s/^fading = .*/fading = $4;/" '
        + '-e "s/^corner-radius = .*/corner-radius = $5;/" '
        + '-e "s/match = \\"focused\\"; opacity = [0-9.]*/match = \\"focused\\"; opacity = $6/" '
        + '-e "s/match = \\"!focused\\"; opacity = [0-9.]*/match = \\"!focused\\"; opacity = $7/" '
-       + '"$HOME/.config/picom/picom.conf" > "$8" && sleep 0.3 && exec picom --config "$8"',
+       + '"$HOME/.config/picom/picom.conf" > "$8" || exit 1; '
+       + 'p=$(pgrep -x picom | head -n1); if [ -n "$p" ] && tr "\\0" " " < "/proc/$p/cmdline" | grep -qF -- "--config $8"; then kill -USR1 "$p"; exit 0; fi; '
+       + 'pkill -x picom; sleep 0.3; exec picom --config "$8"',
        b(s.picomEnabled), b(s.shadows), b(s.blur), b(s.fading), s.cornerRadius, s.activeOpacity.toFixed(2), s.inactiveOpacity.toFixed(2), picomState,
        atStart ? "start" : "")
   }

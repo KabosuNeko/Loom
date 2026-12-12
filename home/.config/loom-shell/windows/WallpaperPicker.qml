@@ -22,7 +22,7 @@ PanelWindow {
   function choose() {
     if (strip.currentIndex < 0) return
     const p = folder.get(strip.currentIndex, "filePath")
-    // the quantizer already holds this picture's colours, so nothing would re-run: write them out now
+    // the scan already holds this picture's colours, so nothing would re-run: write them out now
     const shown = Scheme.preview === p
     Wallpaper.apply(p)
     previewing = ""

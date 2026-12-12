@@ -1,9 +1,10 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import "../lib/palette.js" as Lib
 
-// The session palette from the wallpaper's dominant colours (ColorQuantizer), or a fixed theme (Settings.s.theme):
+// The session palette from pywal16's colours for the wallpaper (Lib.palette lifts them), or a fixed theme (Settings.s.theme):
 // the shell reads `colors`, dwm and X clients get *color0..15 (slock its slock.*) through xrdb, fish a colors.fish, kitty loom-colors.conf
 Singleton {
   id: root
@@ -16,18 +17,40 @@ Singleton {
   property string preview: ""
   onThemeChanged: update()
 
-  ColorQuantizer {
-    id: quantizer
-    readonly property string path: root.preview || Settings.s.wallpaper
-    source: path !== "" ? Qt.url("file://" + path.split("/").map(encodeURIComponent).join("/")) : ""
-    depth: 4
-    rescaleSize: 128
-    onColorsChanged: root.update()
+  // pywal16 for the shown picture, in its own cache dir: ~/.cache/wal keeps the colours in use while previewing,
+  // and pywal caches each picture's colours there. One scan at a time (a stopped sh leaves its wal writing the file):
+  // a scan for a picture no longer shown is dropped, and the shown one scanned next.
+  readonly property string path: preview || Settings.s.wallpaper
+  property var scanned: []
+  property string scanning: ""
+  onPathChanged: scan.next()
+  Component.onCompleted: scan.next()
+  Process {
+    id: scan
+    // command set here, not bound: a binding on root.path would still hold the old picture when onPathChanged starts it
+    function next() {
+      if (running || root.path === "" || root.scanning === root.path) return
+      root.scanning = root.path
+      command = ["sh", "-c", 'export PYWAL_CACHE_DIR="$HOME/.cache/loom/wal-scan"; wal -i "$1" -n -s -t -e -q >/dev/null 2>&1 && cat "$PYWAL_CACHE_DIR/colors.json"',
+                 "sh", root.path]
+      running = true
+    }
+    onRunningChanged: next()
+    stdout: StdioCollector {
+      onStreamFinished: {
+        try {
+          const j = JSON.parse(text)
+          if (j.wallpaper !== root.path) return
+          root.scanned = Lib.palette([...Array(16).keys()].map(i => j.colors["color" + i]))
+        } catch (e) { return }
+        root.update()
+      }
+    }
   }
 
   function update() {
     const t = Lib.themes[theme]
-    const p = t ? t.colors : Lib.palette(quantizer.colors.map(c => ({ r: c.r, g: c.g, b: c.b })))
+    const p = t ? t.colors : scanned
     if (p.length !== 16) return
     colors = p
     accent = t ? t.accent : p[1]

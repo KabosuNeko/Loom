@@ -43,7 +43,12 @@ else
     rgb=$(awk -v r="$(printf %d "0x${hex%????}")" -v g="$(printf %d "0x${gb%??}")" -v b="$(printf %d "0x${hex#????}")" \
         'BEGIN { printf "%.3f,%.3f,%.3f", r / 255, g / 255, b / 255 }')
     # pick first, then wait: the delay is for opening a menu after choosing the area. Esc cancels quietly.
-    geometry=$(slop -l -b 2 -c "$rgb,0.25" -f "%g") || exit 0
+    # ~/.config/slop/frost: the rest of the screen frosted while choosing, the area itself sharp
+    shader=""
+    [ -f "$HOME/.config/slop/frost.frag" ] && shader=frost
+    geometry=$(slop -l -b 2 -c "$rgb,0.25" ${shader:+-r "$shader"} -f "%g") || exit 0
+    # picom repaints without slop's box first (a frame is ~7 ms); the delay setting adds to it
+    sleep 0.1
     [ "$delay" -gt 0 ] && sleep "$delay"
     maim "$@" -g "$geometry" "$file"
 fi

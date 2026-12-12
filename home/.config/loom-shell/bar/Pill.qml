@@ -6,6 +6,8 @@ Rectangle {
   default property alias content: row.data
   property alias spacing: row.spacing
 
+  // a pill whose items are all hidden in Settings goes too
+  visible: row.visibleChildren.length > 0
   implicitWidth: row.implicitWidth + 18
   implicitHeight: Theme.pillHeight
   radius: Theme.radius

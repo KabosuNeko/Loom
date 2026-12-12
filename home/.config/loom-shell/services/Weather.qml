@@ -2,7 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// wttr.in for one fixed place, refreshed hourly
+// wttr.in for one place (or where the IP says), refreshed every Settings.s.weatherMinutes
 Singleton {
   id: root
 
@@ -13,6 +13,9 @@ Singleton {
   // "lat:lon" of the place wttr.in resolved, for the night light
   property string latlon: ""
   property string error: ""
+
+  // a wttr.in temperature (key "temp_", "FeelsLike", "mintemp", "maxtemp") in the chosen unit
+  function deg(o, key) { return o ? o[key + (Settings.s.weatherUnit === "F" ? "F" : "C")] + "°" : "" }
 
   function icon(code) {
     const c = Number(code)
@@ -43,5 +46,5 @@ Singleton {
     req.send()
   }
 
-  Timer { running: true; repeat: true; triggeredOnStart: true; interval: 3600000; onTriggered: root.refresh() }
+  Timer { running: true; repeat: true; triggeredOnStart: true; interval: Math.max(10, Settings.s.weatherMinutes) * 60000; onTriggered: root.refresh() }
 }

@@ -6,15 +6,19 @@ const Qt = { Key_Up: 1, Key_Down: 2, Key_Left: 3, Key_Right: 4, Key_Tab: 5, Key_
              Key_Escape: 9, Key_Space: 10, ShiftModifier: 0x02000000 }
 eval(lib("palette.js") + lib("xrandr.js") + lib("mimeapps.js") + lib("rank.js") + lib("nav.js"))
 
-const p = palette([{ r: 0.9, g: 0.4, b: 0.4 }, { r: 0.1, g: 0.1, b: 0.15 }, { r: 0.95, g: 0.9, b: 0.85 }])
+// pywal16's output for a dark, muted wallpaper
+const wal = ["#161009", "#4F5532", "#3D4944", "#495651", "#55676A", "#616960", "#6A7B86", "#c4c3c1",
+             "#6c6359", "#4F5532", "#3D4944", "#495651", "#55676A", "#616960", "#6A7B86", "#c4c3c1"]
+const p = palette(wal)
 assert.strictEqual(p.length, 16)
 assert(p.every(c => /^#[0-9a-f]{6}$/.test(c)))
-const rgb = h => ({ r: parseInt(h.slice(1, 3), 16) / 255, g: parseInt(h.slice(3, 5), 16) / 255, b: parseInt(h.slice(5, 7), 16) / 255 })
-assert(lum(rgb(p[0])) < 0.1, "dark background")
-assert(lum(rgb(p[7])) > 0.7, "light foreground")
-for (let i = 1; i <= 6; i++) assert(lum(rgb(p[i])) > lum(rgb(p[0])) + 0.15, "accent readable on bg")
+const lum = h => { const c = rgb(h); return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b }
+for (const i of [0, 7, 8, 15]) assert.strictEqual(p[i], wal[i].toLowerCase(), "background, foreground and dim kept")
+for (let i = 1; i <= 14; i++) if (i !== 7 && i !== 8) assert(lum(p[i]) > lum(p[0]) + 0.3, "accent " + i + " readable on bg")
+for (let i = 1; i <= 6; i++) assert(Math.abs(toHsl(rgb(p[i])).h - toHsl(rgb(wal[i])).h) < 0.02, "hue kept")
 assert.deepStrictEqual(palette([]), [])
-assert.strictEqual(palette([{ r: 0.5, g: 0.5, b: 0.5 }]).length, 16)
+assert.deepStrictEqual(palette(wal.slice(1)), [])
+assert.deepStrictEqual(palette(wal.map(() => "red")), [])
 for (const [name, t] of Object.entries(themes)) {
   assert.strictEqual(t.colors.length, 16, name)
   assert.ok(t.colors.concat([t.accent]).every(c => /^#[0-9a-f]{6}$/.test(c)), name)

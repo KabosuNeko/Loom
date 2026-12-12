@@ -125,7 +125,10 @@ ShellRoot {
 
   IpcHandler {
     target: "clipboard"
-    function wipe(): void { Clipboard.wipe() }
+    function wipe(): void {
+      Clipboard.wipe()
+      Quickshell.execDetached(["notify-send", "-i", "edit-clear", "Clipboard", "History cleared"])
+    }
   }
 
   IpcHandler {

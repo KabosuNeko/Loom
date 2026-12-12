@@ -14,6 +14,7 @@ PanelWindow {
   id: win
 
   readonly property string mode: Panels.picker
+  onModeChanged: { search.text = ""; lines = []; list.currentIndex = 0 }
   // lines from the mode's command (keybinds, repos, tmux)
   property var lines: []
 
@@ -28,7 +29,7 @@ PanelWindow {
       return Parse.parseKeys(lines.join("\n")).map(k => ({ name: k.keys, detail: k.action, glyph: "󰌌", run: () => {} }))
     if (mode === "repos")
       return lines.map(n => ({ name: n, glyph: "󰉋", run: () => Quickshell.execDetached(
-        ["kitty", "tmux", "new-session", "-As", n, "-c", Quickshell.env("HOME") + "/Projects/" + n]) }))
+        ["kitty", "-1", "tmux", "new-session", "-As", n, "-c", Quickshell.env("HOME") + "/Projects/" + n]) }))
     if (mode === "windows")
       return Parse.parseWindows(lines.join("\n")).map(w => ({ name: w.title || w.cls, detail: (w.tag >= 0 ? (w.tag + 1) + "  " : "") + w.cls,
         icon: DesktopEntries.heuristicLookup(w.cls)?.icon ?? "", run: () => Dwm.activate(w.id) }))
@@ -36,7 +37,7 @@ PanelWindow {
       // reuse a tmux client already open in kitty, else open one
       return lines.map(n => ({ name: n, glyph: "", run: () => Quickshell.execDetached(["sh", "-c",
         'c=$(tmux list-clients -F "#{client_tty} #{client_termname}" 2>/dev/null | awk \'$2 ~ /kitty/ { print $1; exit }\'); '
-        + 'if [ -n "$c" ]; then tmux switch-client -c "$c" -t "$1"; else exec kitty tmux attach -t "$1"; fi', "sh", n]) }))
+        + 'if [ -n "$c" ]; then tmux switch-client -c "$c" -t "$1"; else exec kitty -1 tmux attach -t "$1"; fi', "sh", n]) }))
     return []
   }
   readonly property var modes: [
@@ -50,7 +51,8 @@ PanelWindow {
 
   function step(d) {
     const i = modes.findIndex(m => m.id === mode)
-    Panels.openPicker(modes[(i + d + modes.length) % modes.length].id)
+    // switch in place: reopening the window would replay its entrance on every Tab
+    Panels.picker = modes[(i + d + modes.length) % modes.length].id
   }
   function pick(item) {
     Panels.picker = ""

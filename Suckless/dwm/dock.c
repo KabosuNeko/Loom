@@ -1,6 +1,6 @@
 /* See LICENSE file for copyright and license details.
  *
- * External bar support (Ringo's Quickshell island, or any EWMH dock).
+ * External bar support (loom-shell's bar, or any EWMH dock).
  *
  * - Windows typed _NET_WM_WINDOW_TYPE_DOCK are mapped but not managed: they
  *   never tile, never take a tag, and stay above tiled windows. Their

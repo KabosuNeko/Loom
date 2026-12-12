@@ -15,23 +15,16 @@ PanelWindow {
     { id: "notifications", icon: "󰂚", name: "Notifications" },
     { id: "display", icon: "󰍹", name: "Display" },
     { id: "input", icon: "󰌌", name: "Input" },
-    { id: "layout", icon: "󰕰", name: "Layout" },
-    { id: "compositor", icon: "󰗘", name: "Compositor" },
+    { id: "windows", icon: "󰕰", name: "Windows" },
     { id: "power", icon: "󰂄", name: "Power" },
-    { id: "defaults", icon: "󰀻", name: "Default apps" },
-    { id: "startup", icon: "󰐊", name: "Startup" },
+    { id: "apps", icon: "󰀻", name: "Apps" },
     { id: "audio", icon: "󰕾", name: "Audio" },
-    { id: "network", icon: "󰖩", name: "Network" },
-    { id: "bluetooth", icon: "󰂯", name: "Bluetooth" },
-    { id: "nightlight", icon: "󰖔", name: "Night light" },
     { id: "capture", icon: "󰄀", name: "Capture" },
     { id: "updates", icon: "󰚰", name: "Updates" },
-    { id: "system", icon: "󰌢", name: "System" },
-    { id: "monitor", icon: "󰓅", name: "Monitor" }
+    { id: "system", icon: "󰌢", name: "System" }
   ]
   readonly property var page: pages.find(p => p.id === Panels.settingsPage) ?? pages[0]
   function step(d) { Panels.settingsPage = pages[(pages.indexOf(page) + d + pages.length) % pages.length].id }
-  readonly property var sources: ({ network: "../controlcenter/CcNetwork.qml", bluetooth: "../controlcenter/CcBluetooth.qml", monitor: "../controlcenter/CcMonitor.qml" })
 
   anchors { top: true; bottom: true; left: true; right: true }
   exclusionMode: ExclusionMode.Ignore
@@ -111,7 +104,7 @@ PanelWindow {
             onLoaded: pageIn.replay()
             width: flick.width - 8
             height: flick.contentHeight
-            source: win.sources[win.page.id] ?? "../settings/Set" + win.page.name.replace(/ /g, "") + ".qml"
+            source: "../settings/Set" + win.page.name + ".qml"
             onSourceChanged: flick.contentY = 0
           }
         }

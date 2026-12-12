@@ -1,9 +1,7 @@
-// A 16-colour terminal palette from an image's dominant colours (ColorQuantizer),
-// in pywal's layout: 0 background, 1-6 accents, 7 foreground, 8 dim, 9-14 bright accents, 15 foreground.
-// colors: [{ r, g, b }] with channels in 0..1. Returns 16 "#rrggbb" strings, or [] for no colours.
-
-function lum(c) { return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b }
-
+// The session palette from pywal16's colours for the wallpaper (16 "#rrggbb", pywal's layout: 0 background,
+// 1-6 accents, 7 foreground, 8 dim, 9-14 bright accents, 15 foreground). pywal keeps the picture's own tones
+// but leaves accents too dark for text on the background: lift their lightness, keep hue and saturation.
+// Returns 16 "#rrggbb" strings, or [] when pywal gave anything else.
 function toHsl(c) {
   const max = Math.max(c.r, c.g, c.b), min = Math.min(c.r, c.g, c.b), l = (max + min) / 2
   if (max === min) return { h: 0, s: 0, l: l }
@@ -26,21 +24,12 @@ function hex(c) {
   return "#" + [c.r, c.g, c.b].map(v => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, "0")).join("")
 }
 
-function palette(colors) {
-  if (!colors || colors.length === 0) return []
-  const byLum = colors.slice().sort((a, b) => lum(a) - lum(b))
-  const dark = toHsl(byLum[0]), light = toHsl(byLum[byLum.length - 1])
-  const bg = fromHsl(dark.h, Math.min(dark.s, 0.3), 0.07)
-  const fg = fromHsl(light.h, Math.min(light.s, 0.25), 0.88)
-  const vivid = colors.slice().sort((a, b) => toHsl(b).s - toHsl(a).s)
-  const accents = []
-  for (let i = 0; i < 6; i++) {
-    const h = toHsl(vivid[i % vivid.length])
-    // readable on the dark background whatever the image gave
-    accents.push(fromHsl(h.h, Math.max(h.s, 0.3), Math.min(0.72, Math.max(0.5, h.l))))
-  }
-  const bright = accents.map(c => { const h = toHsl(c); return fromHsl(h.h, h.s, Math.min(0.85, h.l + 0.12)) })
-  return [bg].concat(accents, [fg, fromHsl(dark.h, Math.min(dark.s, 0.3), 0.3)], bright, [fg]).map(hex)
+function rgb(h) { return { r: parseInt(h.slice(1, 3), 16) / 255, g: parseInt(h.slice(3, 5), 16) / 255, b: parseInt(h.slice(5, 7), 16) / 255 } }
+
+function palette(wal) {
+  if (!Array.isArray(wal) || wal.length !== 16 || !wal.every(c => /^#[0-9a-fA-F]{6}$/.test(c))) return []
+  const lift = (c, lo, hi) => { const h = toHsl(rgb(c)); return hex(fromHsl(h.h, h.s, Math.min(hi, Math.max(lo, h.l)))) }
+  return wal.map((c, i) => i >= 1 && i <= 6 ? lift(c, 0.6, 0.75) : i >= 9 && i <= 14 ? lift(c, 0.7, 0.85) : c.toLowerCase())
 }
 
 // Fixed palettes in the same layout, with the shell's accent picked per theme (color1 is red in all of them)
