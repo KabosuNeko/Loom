@@ -46,6 +46,7 @@ ColumnLayout {
   }
   Setting {
     label: "Natural scrolling"
+    hint: "Touchpad only; a mouse wheel keeps its usual direction"
     Toggle { checked: page.s.naturalScroll; onToggled: c => page.s.naturalScroll = c }
   }
   Setting {

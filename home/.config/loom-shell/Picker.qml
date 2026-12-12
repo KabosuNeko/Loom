@@ -44,6 +44,10 @@ PanelWindow {
   readonly property string empty: ({ clipboard: Settings.s.clipboardHistory ? "Clipboard history is empty" : "Clipboard history is off (Settings > System)", repos: "No folders in ~/Projects",
                                      tmux: "No tmux sessions" })[mode] ?? "Nothing found"
 
+  function step(d) {
+    const i = modes.findIndex(m => m.id === mode)
+    Panels.openPicker(modes[(i + d + modes.length) % modes.length].id)
+  }
   function pick(item) {
     Panels.picker = ""
     item.run()
@@ -73,153 +77,169 @@ PanelWindow {
 
   MouseArea { anchors.fill: parent; onClicked: Panels.picker = "" }
 
+  // wallpaper on the left, a prompt-style header and list on the right
   Rectangle {
     x: Math.round((parent.width - width) / 2)
-    y: Theme.barHeight + 6
-    width: win.mode === "keybinds" ? 620 : 480
-    height: 460
-    color: Theme.bg
+    y: Math.round((parent.height - height) / 2)
+    width: win.mode === "keybinds" ? 1000 : 860
+    height: 400
+    color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, 0.9)
     radius: Theme.radius
     border.color: Theme.surface2
 
     MouseArea { anchors.fill: parent }
 
-    Row {
-      id: tabs
-      anchors { top: parent.top; left: parent.left; right: parent.right; margins: 10 }
-      spacing: 2
-      Repeater {
-        model: win.modes
-        Rectangle {
-          id: tab
-          required property var modelData
-          readonly property bool current: modelData.id === win.mode
-          width: label.implicitWidth + 16
-          height: 26
-          radius: Theme.radius
-          color: current ? Theme.accent : tabHover.hovered ? Theme.surface : "transparent"
-          T { id: label; anchors.centerIn: parent; text: tab.modelData.glyph + " " + tab.modelData.name; color: tab.current ? Theme.bg : Theme.fg }
-          HoverHandler { id: tabHover; cursorShape: Qt.PointingHandCursor }
-          TapHandler { onTapped: if (!tab.current) Panels.openPicker(tab.modelData.id) }
-        }
-      }
-    }
-
-    Rectangle {
-      id: field
-      anchors { top: tabs.bottom; left: parent.left; right: parent.right; margins: 10 }
-      height: 34
+    ClippingRectangle {
+      id: art
+      anchors { top: parent.top; bottom: parent.bottom; left: parent.left; margins: 10 }
+      width: 280
       radius: Theme.radius
       color: Theme.surface
+      Image {
+        anchors.fill: parent
+        source: Wallpaper.current === "" ? "" : "file://" + Wallpaper.current
+        sourceSize: Qt.size(560, 760)
+        fillMode: Image.PreserveAspectCrop
+        asynchronous: true
+      }
+    }
 
-      T { id: glass; anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter } text: "󰍉"; color: Theme.accent }
+    Item {
+      anchors { top: parent.top; bottom: parent.bottom; left: art.right; right: parent.right; margins: 14 }
 
-      TextInput {
-        id: search
-        anchors { fill: parent; leftMargin: 30; rightMargin: 10 }
-        verticalAlignment: TextInput.AlignVCenter
-        color: Theme.fg
-        font.family: Theme.font
-        font.pixelSize: Theme.fontSize + 1
-        focus: true
-        onTextChanged: list.currentIndex = 0
-        Keys.onEscapePressed: Panels.picker = ""
-        Keys.onUpPressed: list.decrementCurrentIndex()
-        Keys.onDownPressed: list.incrementCurrentIndex()
-        Keys.onReturnPressed: if (win.items.length > 0) win.pick(win.items[list.currentIndex])
-        Keys.onEnterPressed: if (win.items.length > 0) win.pick(win.items[list.currentIndex])
+      Row {
+        id: header
+        width: parent.width
+        spacing: 6
+
+        Rectangle {
+          width: who.implicitWidth + 14
+          height: 22
+          radius: 3
+          color: Theme.accent
+          T { id: who; anchors.centerIn: parent; text: "󰣇 " + Quickshell.env("USER"); color: Theme.bg; font.bold: true }
+        }
+        Repeater {
+          model: win.modes
+          T {
+            id: tab
+            required property var modelData
+            readonly property bool current: modelData.id === win.mode
+            anchors.verticalCenter: parent.verticalCenter
+            text: "[" + modelData.glyph + " " + modelData.id + "]"
+            color: current ? Theme.accent : tabHover.hovered ? Theme.fg : Theme.dim
+            font.bold: current
+            HoverHandler { id: tabHover; cursorShape: Qt.PointingHandCursor }
+            TapHandler { onTapped: if (!tab.current) Panels.openPicker(tab.modelData.id) }
+          }
+        }
+        Rectangle {
+          anchors.verticalCenter: parent.verticalCenter
+          width: Math.max(8, header.width - x - count.width - 6)
+          height: 1
+          color: Theme.surface2
+        }
+        T { id: count; anchors.verticalCenter: parent.verticalCenter; text: "󰘚 " + win.items.length + "/" + win.all.length; color: Theme.dim }
+      }
+
+      Item {
+        id: field
+        anchors { top: header.bottom; topMargin: 6; left: parent.left; right: parent.right }
+        height: 26
+
+        T { id: prompt; anchors.verticalCenter: parent.verticalCenter; text: "└─❯"; color: Theme.accent; font.bold: true }
+
+        TextInput {
+          id: search
+          anchors { left: prompt.right; leftMargin: 8; right: parent.right; top: parent.top; bottom: parent.bottom }
+          verticalAlignment: TextInput.AlignVCenter
+          color: Theme.fg
+          font.family: Theme.font
+          font.pixelSize: Theme.fontSize + 1
+          focus: true
+          onTextChanged: list.currentIndex = 0
+          Keys.onEscapePressed: Panels.picker = ""
+          Keys.onUpPressed: list.decrementCurrentIndex()
+          Keys.onDownPressed: list.incrementCurrentIndex()
+          Keys.onReturnPressed: if (win.items.length > 0) win.pick(win.items[list.currentIndex])
+          Keys.onEnterPressed: if (win.items.length > 0) win.pick(win.items[list.currentIndex])
+          // Tab / Shift+Tab step through the modes
+          Keys.onTabPressed: win.step(1)
+          Keys.onBacktabPressed: win.step(-1)
+
+          T {
+            anchors.verticalCenter: parent.verticalCenter
+            visible: search.text === ""
+            text: ({ apps: "launch application…", windows: "switch window…", clipboard: "paste from history…",
+                     repos: "open project…", tmux: "attach session…", keybinds: "find a key…" })[win.mode] ?? ""
+            color: Theme.dim
+          }
+        }
+      }
+
+      Rectangle {
+        anchors { top: field.bottom; topMargin: 8; bottom: parent.bottom; left: parent.left; right: parent.right }
+        color: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.5)
+        radius: Theme.radius
+        border.color: Theme.surface2
 
         T {
-          anchors.verticalCenter: parent.verticalCenter
-          visible: search.text === ""
-          text: "Search " + win.mode
+          anchors.centerIn: parent
+          visible: win.items.length === 0
+          text: win.empty
           color: Theme.dim
         }
-      }
-    }
 
-    T {
-      anchors.centerIn: list
-      visible: win.items.length === 0
-      text: win.empty
-      color: Theme.dim
-    }
+        ListView {
+          id: list
+          anchors { fill: parent; margins: 6 }
+          clip: true
+          model: win.items
+          highlightMoveDuration: 0
 
-    ListView {
-      id: list
-      anchors { top: field.bottom; bottom: footer.top; left: parent.left; right: parent.right; margins: 10 }
-      clip: true
-      spacing: 2
-      model: win.items
-      highlightMoveDuration: 0
+          delegate: Rectangle {
+            id: row
+            required property var modelData
+            readonly property bool current: ListView.isCurrentItem
+            width: ListView.view.width
+            height: 28
+            radius: 3
+            color: current ? Theme.surface : hover.hovered ? Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.5) : "transparent"
 
-      delegate: Rectangle {
-        id: row
-        required property var modelData
-        width: ListView.view.width
-        height: modelData.sub ? 48 : 34
-        radius: Theme.radius
-        readonly property bool current: ListView.isCurrentItem
-        color: current ? Theme.accent : hover.hovered ? Theme.surface : "transparent"
+            Rectangle { visible: row.current; width: 2; height: parent.height; color: Theme.accent }
 
-        Item {
-          id: lead
-          anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
-          width: row.modelData.sub ? 30 : 20
-          height: width
-
-          // an icon the theme lacks falls back to a glyph, not a missing-image checkerboard
-          readonly property string iconSource: row.modelData.icon ? Quickshell.iconPath(row.modelData.icon, true) : ""
-          IconImage {
-            anchors.fill: parent
-            visible: lead.iconSource !== ""
-            source: lead.iconSource
+            Item {
+              id: lead
+              anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
+              width: 18
+              height: 18
+              // an icon the theme lacks falls back to a glyph, not a missing-image checkerboard
+              readonly property string iconSource: row.modelData.icon ? Quickshell.iconPath(row.modelData.icon, true) : ""
+              IconImage { anchors.fill: parent; visible: lead.iconSource !== ""; source: lead.iconSource }
+              T {
+                anchors.centerIn: parent
+                visible: lead.iconSource === ""
+                text: row.modelData.glyph ?? "󰣆"
+                color: row.current ? Theme.accent : Theme.dim
+              }
+            }
+            T {
+              id: name
+              anchors { left: lead.right; leftMargin: 10; verticalCenter: parent.verticalCenter }
+              width: row.modelData.detail === undefined ? Math.min(implicitWidth, parent.width - 60) : 220
+              text: row.modelData.name
+              font.bold: row.current
+            }
+            T {
+              anchors { left: name.right; leftMargin: 12; right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+              text: row.modelData.detail ?? row.modelData.sub ?? ""
+              color: Theme.dim
+              size: -1
+            }
+            HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
+            TapHandler { onTapped: win.pick(row.modelData) }
           }
-          T {
-            anchors.centerIn: parent
-            visible: lead.iconSource === ""
-            text: row.modelData.glyph ?? "󰣆"
-            size: 2
-            color: row.current ? Theme.bg : Theme.fg
-          }
         }
-        Column {
-          id: name
-          anchors { left: lead.right; leftMargin: 12; verticalCenter: parent.verticalCenter }
-          width: row.modelData.detail === undefined ? parent.width - lead.width - 32 : 170
-          spacing: 1
-          T { width: parent.width; text: row.modelData.name; font.bold: row.modelData.sub !== undefined; color: row.current ? Theme.bg : Theme.fg }
-          T { width: parent.width; visible: !!row.modelData.sub; text: row.modelData.sub ?? ""; size: -1; color: row.current ? Theme.bg : Theme.dim }
-        }
-        T {
-          anchors { left: name.right; leftMargin: 10; right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
-          visible: row.modelData.detail !== undefined
-          text: row.modelData.detail ?? ""
-          color: row.current ? Theme.bg : Theme.dim
-        }
-        HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
-        TapHandler { onTapped: win.pick(row.modelData) }
-      }
-    }
-
-    Rectangle {
-      id: footer
-      anchors { bottom: parent.bottom; left: parent.left; right: parent.right; margins: 1 }
-      height: 30
-      color: Theme.surface
-      bottomLeftRadius: Theme.radius
-      bottomRightRadius: Theme.radius
-      T {
-        anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
-        text: "󰌑 open    󰁅󰁝 move    Esc close"
-        color: Theme.dim
-        size: -1
-      }
-      T {
-        anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
-        text: win.items.length + " / " + win.all.length
-        color: Theme.dim
-        size: -1
       }
     }
   }

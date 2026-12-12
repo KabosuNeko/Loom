@@ -14,9 +14,12 @@ Singleton {
 
   function applyInput() {
     sh('xset r rate "$1" "$2"; setxkbmap -layout "$3" -option "" ${4:+-option "$4"}', s.repeatDelay, s.repeatRate, s.kbLayout, s.kbOptions)
-    // libinput properties on every pointer; a device without one just refuses it
+    // libinput properties on every pointer; a device without one just refuses it.
+    // Natural scrolling only on touchpads (they alone have Tapping): a mouse wheel keeps its usual direction
     sh('command -v xinput >/dev/null || exit 0; xinput list --id-only | while read -r id; do '
-       + 'xinput set-prop "$id" "libinput Accel Speed" "$1"; xinput set-prop "$id" "libinput Natural Scrolling Enabled" "$2"; '
+       + 'xinput set-prop "$id" "libinput Accel Speed" "$1"; '
+       + 'if xinput list-props "$id" | grep -q "libinput Tapping Enabled ("; then n=$2; else n=0; fi; '
+       + 'xinput set-prop "$id" "libinput Natural Scrolling Enabled" "$n"; '
        + 'xinput set-prop "$id" "libinput Tapping Enabled" "$3"; xinput set-prop "$id" "libinput Left Handed Enabled" "$4"; done 2>/dev/null',
        s.pointerSpeed.toFixed(2), s.naturalScroll ? 1 : 0, s.tapToClick ? 1 : 0, s.leftHanded ? 1 : 0)
   }

@@ -2,22 +2,24 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 
-// Drop-down control center: a sidebar of pages, one page loaded at a time
+// Drop-down control center: a rail of page icons, one page loaded at a time, as tall as it needs
 PanelWindow {
   id: win
 
   readonly property var pages: [
     { id: "home", icon: "󰋜", name: "Home" },
-    { id: "media", icon: "󰝚", name: "Media" },
     { id: "audio", icon: "󰕾", name: "Audio" },
-    { id: "power", icon: "󰐥", name: "Power" },
     { id: "network", icon: "󰖩", name: "Network" },
+    { id: "media", icon: "󰝚", name: "Media" },
     { id: "bluetooth", icon: "󰂯", name: "Bluetooth" },
-    { id: "weather", icon: "󰖐", name: "Weather" },
+    { id: "notifications", icon: "󰂚", name: "Notifications" },
     { id: "calendar", icon: "󰃭", name: "Calendar" },
-    { id: "notifications", icon: "󰂚", name: "Notifications" }
+    { id: "weather", icon: "󰖐", name: "Weather" },
+    { id: "power", icon: "󰐥", name: "Power" }
   ]
   readonly property var page: pages.find(p => p.id === Panels.ccPage) ?? pages[0]
+  // the rail icon under the pointer names itself in the header
+  property string hovered: ""
   function step(d) { Panels.ccPage = pages[(pages.indexOf(page) + d + pages.length) % pages.length].id }
 
   anchors { top: true; bottom: true; left: true; right: true }
@@ -34,8 +36,8 @@ PanelWindow {
     id: panel
     x: Math.round((parent.width - width) / 2)
     y: Theme.barHeight + 6
-    width: 580
-    height: 420
+    width: 500
+    height: Math.min(560, Math.max(rail.implicitHeight, header.implicitHeight + 10 + (body.item?.implicitHeight ?? 0)) + 20)
     color: Theme.bg
     radius: Theme.radius
     border.color: Theme.surface2
@@ -49,36 +51,40 @@ PanelWindow {
     RowLayout {
       anchors.fill: parent
       anchors.margins: 10
-      spacing: 12
+      spacing: 10
 
       ColumnLayout {
-        Layout.preferredWidth: 130
-        Layout.minimumWidth: 130
-        Layout.maximumWidth: 130
+        id: rail
         Layout.fillHeight: true
         spacing: 2
 
-        Repeater {
-          model: win.pages
+        Repeater { model: win.pages.slice(0, -1); delegate: railButton }
+        // power sits apart at the bottom
+        Item { Layout.fillHeight: true }
+        Repeater { model: win.pages.slice(-1); delegate: railButton }
+
+        Component {
+          id: railButton
           Rectangle {
             required property var modelData
             readonly property bool current: modelData.id === win.page.id
-            Layout.fillWidth: true
-            implicitHeight: 26
+            implicitWidth: 32
+            implicitHeight: 32
             radius: Theme.radius
             color: current ? Theme.accent : hover.hovered ? Theme.surface : "transparent"
 
-            T {
-              anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
-              text: parent.modelData.icon + "  " + parent.modelData.name
-              color: parent.current ? Theme.bg : Theme.fg
+            T { anchors.centerIn: parent; text: parent.modelData.icon; size: 2; color: parent.current ? Theme.bg : Theme.fg }
+            HoverHandler {
+              id: hover
+              cursorShape: Qt.PointingHandCursor
+              onHoveredChanged: win.hovered = hovered ? parent.modelData.id : win.hovered === parent.modelData.id ? "" : win.hovered
             }
-            HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
             TapHandler { onTapped: Panels.ccPage = parent.modelData.id }
           }
         }
-        Item { Layout.fillHeight: true }
       }
+
+      Rectangle { Layout.fillHeight: true; implicitWidth: 1; color: Theme.surface }
 
       ColumnLayout {
         Layout.fillWidth: true
@@ -86,14 +92,21 @@ PanelWindow {
         spacing: 10
 
         RowLayout {
+          id: header
           Layout.fillWidth: true
-          T { text: win.page.name; size: 2; font.bold: true; Layout.fillWidth: true }
+          T {
+            text: (win.pages.find(p => p.id === win.hovered) ?? win.page).name
+            color: win.hovered !== "" && win.hovered !== win.page.id ? Theme.dim : Theme.fg
+            size: 2
+            font.bold: true
+            Layout.fillWidth: true
+          }
           IconButton { icon: "󰒓"; size: 24; onClicked: Panels.openSettings() }
-          IconButton { icon: "󰐥"; size: 24; onClicked: Panels.ccPage = "power" }
           IconButton { icon: "󰅖"; size: 24; onClicked: Panels.ccOpen = false }
         }
 
         Loader {
+          id: body
           Layout.fillWidth: true
           Layout.fillHeight: true
           source: "Cc" + win.page.name + ".qml"
