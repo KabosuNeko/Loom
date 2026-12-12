@@ -11,10 +11,10 @@ if [ -d /etc/X11/xinit/xinitrc.d ]; then
 fi
 
 [ -f "$HOME/.Xresources" ] && xrdb -merge "$HOME/.Xresources"
-# Ringo's island is transparent outside the pill: it needs a compositor
+# the shell's panels are translucent: they need a compositor
 picom &
-# Ringo: bar, launcher, notifications, wallpaper, night light, clipboard history, polkit
-ringo-shell &
+# Loom's Quickshell bar (~/.config/loom-shell)
+qs -n -d -p "$HOME/.config/loom-shell" &
 fcitx5 -d &
 xset r rate 200 35
 xset s 600 600

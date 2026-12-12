@@ -1,0 +1,10 @@
+// node tests/dwm.test.js
+const fs = require("fs"), assert = require("assert")
+eval(fs.readFileSync(__dirname + "/../home/.config/loom-shell/dwm.js", "utf8"))
+const m = parseMonitors("_DWM_MONITORS(CARDINAL) = 0, 0, 1920, 1080, 4, 5, 0, 1, 1920, 0, 1280, 1024, 1, 1, 2, 0")
+assert.strictEqual(m.length, 2)
+assert.deepStrictEqual(m[0], { x: 0, y: 0, w: 1920, h: 1080, tags: 4, occupied: 5, urgent: 0, focused: true })
+assert.strictEqual(m[1].x, 1920); assert.strictEqual(m[1].urgent, 2); assert.strictEqual(m[1].focused, false)
+assert.deepStrictEqual(parseMonitors("_DWM_MONITORS:  not found."), [])
+assert.deepStrictEqual(parseMonitors("_DWM_MONITORS(CARDINAL) = 0, 0, x"), [])
+console.log("dwm.js: ok")

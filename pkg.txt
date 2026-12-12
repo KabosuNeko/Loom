@@ -6,6 +6,7 @@ libxft
 libxinerama
 xorg-xinit
 xorg-xset
+quickshell
 xdotool
 xss-lock
 xorg-xprop
