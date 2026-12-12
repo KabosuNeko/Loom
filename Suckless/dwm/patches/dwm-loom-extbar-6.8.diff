@@ -372,7 +372,7 @@ index 0000000..0311b1d
 +	return 1;
 +}
 diff --git a/dwm.c b/dwm.c
-index 7fd3cab..7b4b2f0 100644
+index 7fd3cab..079adb9 100644
 --- a/dwm.c
 +++ b/dwm.c
 @@ -23,6 +23,8 @@
@@ -514,6 +514,15 @@ index 7fd3cab..7b4b2f0 100644
  	c = wintoclient(ev->window);
  	m = c ? c->mon : wintomon(ev->window);
  	if (m != selmon) {
+@@ -853,7 +883,7 @@ focus(Client *c)
+ 		grabbuttons(c, 1);
+ 		XSetWindowBorder(dpy, c->win, scheme[SchemeSel][ColBorder].pixel);
+ 		setfocus(c);
+-	} else {
++	} else if (!dockkeyboard) {
+ 		XSetInputFocus(dpy, root, RevertToPointerRoot, CurrentTime);
+ 		XDeleteProperty(dpy, root, netatom[NetActiveWindow]);
+ 	}
 @@ -867,7 +897,7 @@ focusin(XEvent *e)
  {
  	XFocusChangeEvent *ev = &e->xfocus;
@@ -655,7 +664,18 @@ index 7fd3cab..7b4b2f0 100644
  }
  
  void
-@@ -1701,6 +1773,9 @@ setup(void)
+@@ -1604,6 +1676,10 @@ sendevent(Client *c, Atom proto)
+ void
+ setfocus(Client *c)
+ {
++	/* a dock holding the keyboard (an open panel) keeps it: xrdb reloads, new windows
++	 * and the like only pick the client, and the dock's unmap focuses it */
++	if (dockkeyboard)
++		return;
+ 	if (!c->neverfocus) {
+ 		XSetInputFocus(dpy, c->win, RevertToPointerRoot, CurrentTime);
+ 		XChangeProperty(dpy, root, netatom[NetActiveWindow],
+@@ -1701,6 +1777,9 @@ setup(void)
  	sa.sa_flags = SA_NOCLDSTOP | SA_NOCLDWAIT | SA_RESTART;
  	sa.sa_handler = SIG_IGN;
  	sigaction(SIGCHLD, &sa, NULL);
@@ -665,7 +685,7 @@ index 7fd3cab..7b4b2f0 100644
  
  	/* clean up any zombies (inherited from .xinitrc etc) immediately */
  	while (waitpid(-1, NULL, WNOHANG) > 0);
-@@ -1731,6 +1806,10 @@ setup(void)
+@@ -1731,6 +1810,10 @@ setup(void)
  	netatom[NetWMWindowType] = XInternAtom(dpy, "_NET_WM_WINDOW_TYPE", False);
  	netatom[NetWMWindowTypeDialog] = XInternAtom(dpy, "_NET_WM_WINDOW_TYPE_DIALOG", False);
  	netatom[NetClientList] = XInternAtom(dpy, "_NET_CLIENT_LIST", False);
@@ -676,7 +696,7 @@ index 7fd3cab..7b4b2f0 100644
  	/* init cursors */
  	cursor[CurNormal] = drw_cur_create(drw, XC_left_ptr);
  	cursor[CurResize] = drw_cur_create(drw, XC_sizing);
-@@ -1801,8 +1880,7 @@ spawn(const Arg *arg)
+@@ -1801,8 +1884,7 @@ spawn(const Arg *arg)
  {
  	struct sigaction sa;
  
@@ -686,7 +706,7 @@ index 7fd3cab..7b4b2f0 100644
  	if (fork() == 0) {
  		if (dpy)
  			close(ConnectionNumber(dpy));
-@@ -1818,6 +1896,28 @@ spawn(const Arg *arg)
+@@ -1818,6 +1900,28 @@ spawn(const Arg *arg)
  	}
  }
  
@@ -715,7 +735,16 @@ index 7fd3cab..7b4b2f0 100644
  void
  tag(const Arg *arg)
  {
-@@ -1943,7 +2043,8 @@ unmapnotify(XEvent *e)
+@@ -1900,7 +2004,7 @@ unfocus(Client *c, int setfocus)
+ 		return;
+ 	grabbuttons(c, 0);
+ 	XSetWindowBorder(dpy, c->win, scheme[SchemeNorm][ColBorder].pixel);
+-	if (setfocus) {
++	if (setfocus && !dockkeyboard) {
+ 		XSetInputFocus(dpy, root, RevertToPointerRoot, CurrentTime);
+ 		XDeleteProperty(dpy, root, netatom[NetActiveWindow]);
+ 	}
+@@ -1943,7 +2047,8 @@ unmapnotify(XEvent *e)
  			setclientstate(c, WithdrawnState);
  		else
  			unmanage(c, 0);
@@ -725,7 +754,7 @@ index 7fd3cab..7b4b2f0 100644
  }
  
  void
-@@ -1979,6 +2080,7 @@ updatebarpos(Monitor *m)
+@@ -1979,6 +2084,7 @@ updatebarpos(Monitor *m)
  		m->wy = m->topbar ? m->wy + bh : m->wy;
  	} else
  		m->by = -bh;
@@ -733,7 +762,7 @@ index 7fd3cab..7b4b2f0 100644
  }
  
  void
-@@ -2262,10 +2364,26 @@ xerrorstart(Display *dpy, XErrorEvent *ee)
+@@ -2262,10 +2368,26 @@ xerrorstart(Display *dpy, XErrorEvent *ee)
  void
  xrdb(const Arg *arg)
  {
@@ -761,7 +790,7 @@ index 7fd3cab..7b4b2f0 100644
    focus(NULL);
    arrange(NULL);
  }
-@@ -2296,6 +2414,7 @@ main(int argc, char *argv[])
+@@ -2296,6 +2418,7 @@ main(int argc, char *argv[])
  	checkotherwm();
          XrmInitialize();
          loadxrdb();
@@ -769,7 +798,7 @@ index 7fd3cab..7b4b2f0 100644
  	setup();
  #ifdef __OpenBSD__
  	if (pledge("stdio rpath proc exec", NULL) == -1)
-@@ -2305,5 +2424,7 @@ main(int argc, char *argv[])
+@@ -2305,5 +2428,7 @@ main(int argc, char *argv[])
  	run();
  	cleanup();
  	XCloseDisplay(dpy);

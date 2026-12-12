@@ -13,6 +13,9 @@
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h>
+#include <locale.h>
+#include <poll.h>
+#include <time.h>
 #include <spawn.h>
 #include <sys/types.h>
 #include <X11/extensions/Xrandr.h>
@@ -20,6 +23,7 @@
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
 #include <X11/Xresource.h>
+#include <X11/Xft/Xft.h>
 
 #include "arg.h"
 #include "util.h"
@@ -38,7 +42,12 @@ struct lock {
 	Window root, win;
 	Pixmap pmap;
 	unsigned long colors[NUMCOLS];
+	XftDraw *draw;
 };
+
+/* the clock; no font means no clock, never a failed lock */
+static XftFont *timefont, *datefont;
+static XftColor textcolor;
 
 struct xrandr {
 	int active;
@@ -126,6 +135,43 @@ gethash(void)
 	return hash;
 }
 
+/* 1 when X has something to read, 0 at the turn of the minute */
+static int
+waitx(Display *dpy)
+{
+	struct pollfd p = { .fd = ConnectionNumber(dpy), .events = POLLIN };
+
+	return poll(&p, 1, 1000 * (60 - time(NULL) % 60)) > 0;
+}
+
+/* time and date centred on the window, over its current colour.
+ * shortcut: centred on the whole X screen, so it straddles two side-by-side monitors; use XRRGetMonitors to centre on each. */
+static void
+drawclock(Display *dpy, struct lock *lock)
+{
+	char t[32], d[64];
+	time_t now = time(NULL);
+	struct tm *tm = localtime(&now);
+	XGlyphInfo e;
+	Window r;
+	int x, y;
+	unsigned int w, h, b, depth;
+
+	XClearWindow(dpy, lock->win);
+	if (!lock->draw || !timefont || !datefont)
+		return;
+	XGetGeometry(dpy, lock->win, &r, &x, &y, &w, &h, &b, &depth);
+	strftime(t, sizeof(t), timeformat, tm);
+	strftime(d, sizeof(d), dateformat, tm);
+	XftTextExtentsUtf8(dpy, timefont, (FcChar8 *)t, strlen(t), &e);
+	XftDrawStringUtf8(lock->draw, &textcolor, timefont, ((int)w - e.xOff) / 2, (int)h / 2,
+	                  (FcChar8 *)t, strlen(t));
+	XftTextExtentsUtf8(dpy, datefont, (FcChar8 *)d, strlen(d), &e);
+	XftDrawStringUtf8(lock->draw, &textcolor, datefont, ((int)w - e.xOff) / 2,
+	                  (int)h / 2 + datefont->ascent + datefont->descent + 12, (FcChar8 *)d, strlen(d));
+	XFlush(dpy);
+}
+
 static void
 readpw(Display *dpy, struct xrandr *rr, struct lock **locks, int nscreens,
        const char *hash)
@@ -142,7 +188,14 @@ readpw(Display *dpy, struct xrandr *rr, struct lock **locks, int nscreens,
 	failure = 0;
 	oldc = INIT;
 
-	while (running && !XNextEvent(dpy, &ev)) {
+	while (running) {
+		/* nothing to read before the next minute: redraw the clock */
+		if (!XPending(dpy) && !waitx(dpy)) {
+			for (screen = 0; screen < nscreens; screen++)
+				drawclock(dpy, locks[screen]);
+			continue;
+		}
+		XNextEvent(dpy, &ev);
 		if (ev.type == KeyPress) {
 			explicit_bzero(&buf, sizeof(buf));
 			num = XLookupString(&ev.xkey, buf, sizeof(buf), &ksym, 0);
@@ -198,7 +251,7 @@ readpw(Display *dpy, struct xrandr *rr, struct lock **locks, int nscreens,
 					XSetWindowBackground(dpy,
 					                     locks[screen]->win,
 					                     locks[screen]->colors[color]);
-					XClearWindow(dpy, locks[screen]->win);
+					drawclock(dpy, locks[screen]);
 				}
 				oldc = color;
 			}
@@ -213,10 +266,14 @@ readpw(Display *dpy, struct xrandr *rr, struct lock **locks, int nscreens,
 					else
 						XResizeWindow(dpy, locks[screen]->win,
 						              rre->width, rre->height);
-					XClearWindow(dpy, locks[screen]->win);
+					drawclock(dpy, locks[screen]);
 					break;
 				}
 			}
+		} else if (ev.type == Expose) {
+			for (screen = 0; screen < nscreens; screen++)
+				if (locks[screen]->win == ev.xexpose.window && !ev.xexpose.count)
+					drawclock(dpy, locks[screen]);
 		} else {
 			for (screen = 0; screen < nscreens; screen++)
 				XRaiseWindow(dpy, locks[screen]->win);
@@ -243,6 +300,20 @@ loadcolors(Display *dpy)
 	for (i = 0; i < NUMCOLS; i++)
 		if (XrmGetResource(db, res[i], res[i], &type, &v) && v.addr)
 			colorname[i] = v.addr;
+	if (XrmGetResource(db, "slock.text", "slock.text", &type, &v) && v.addr)
+		textname = v.addr;
+}
+
+static void
+loadclock(Display *dpy)
+{
+	int s = DefaultScreen(dpy);
+
+	setlocale(LC_TIME, "");
+	timefont = XftFontOpenName(dpy, s, timefontname);
+	datefont = XftFontOpenName(dpy, s, datefontname);
+	if (!XftColorAllocName(dpy, DefaultVisual(dpy, s), DefaultColormap(dpy, s), textname, &textcolor))
+		timefont = datefont = NULL;
 }
 
 static struct lock *
@@ -297,6 +368,9 @@ lockscreen(Display *dpy, struct xrandr *rr, int screen)
 
 		/* input is grabbed: we can lock the screen */
 		if (ptgrab == GrabSuccess && kbgrab == GrabSuccess) {
+			XSelectInput(dpy, lock->win, ExposureMask);
+			lock->draw = XftDrawCreate(dpy, lock->win, DefaultVisual(dpy, screen),
+			                           DefaultColormap(dpy, screen));
 			XMapRaised(dpy, lock->win);
 			if (rr->active)
 				XRRSelectInput(dpy, lock->win, RRScreenChangeNotifyMask);
@@ -373,6 +447,7 @@ main(int argc, char **argv) {
 	if (!(dpy = XOpenDisplay(NULL)))
 		die("slock: cannot open display\n");
 	loadcolors(dpy);
+	loadclock(dpy);
 
 	/* drop privileges */
 	if (setgroups(0, NULL) < 0)

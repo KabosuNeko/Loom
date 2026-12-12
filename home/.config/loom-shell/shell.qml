@@ -42,28 +42,29 @@ ShellRoot {
     Bar {}
   }
 
-  LazyLoader {
-    active: Panels.ccOpen
+  PanelLoader {
+    open: Panels.ccOpen
     ControlCenter { screen: root.focusedScreen }
   }
 
-  LazyLoader {
-    active: Panels.wallpaperOpen
+  PanelLoader {
+    open: Panels.wallpaperOpen
     WallpaperPicker { screen: root.focusedScreen }
   }
 
-  LazyLoader {
-    active: Panels.layoutAt >= 0
+  PanelLoader {
+    open: Panels.layoutAt >= 0
     LayoutPopup { screen: root.focusedScreen }
   }
 
+  // the launcher closes at once: it usually closes by starting an app, and a new mode wants a fresh window
   LazyLoader {
     active: Panels.picker !== ""
     Picker { screen: root.focusedScreen }
   }
 
-  LazyLoader {
-    active: Panels.settingsOpen
+  PanelLoader {
+    open: Panels.settingsOpen
     SettingsWindow { screen: root.focusedScreen }
   }
 

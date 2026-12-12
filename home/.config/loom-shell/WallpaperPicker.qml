@@ -62,7 +62,7 @@ PanelWindow {
 
   Rectangle {
     id: panel
-    transform: Appear { target: panel; from: 8 }
+    transform: Appear { target: panel; from: 8; shown: Panels.wallpaperOpen }
     anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 24 }
     height: 300
     radius: Theme.radius

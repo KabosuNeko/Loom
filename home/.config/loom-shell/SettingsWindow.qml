@@ -38,7 +38,7 @@ PanelWindow {
 
   Rectangle {
     id: panel
-    transform: Appear { target: panel }
+    transform: Appear { target: panel; shown: Panels.settingsOpen }
     x: Math.round((parent.width - width) / 2)
     y: Math.round((parent.height - height) / 2)
     width: 780
