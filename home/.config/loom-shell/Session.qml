@@ -43,12 +43,13 @@ Singleton {
   function applyGtk() {
     const keys = { "gtk-theme-name": s.gtkTheme, "gtk-icon-theme-name": s.iconTheme, "gtk-cursor-theme-name": s.cursorTheme,
                    "gtk-font-name": s.font === "" ? "" : s.font + " " + s.fontSize }
-    for (const dir of ["gtk-3.0", "gtk-4.0"])
-      for (const k in keys)
-        if (keys[k] !== "")
-          sh('f="$HOME/.config/$1/settings.ini"; mkdir -p "${f%/*}"; [ -f "$f" ] || printf "[Settings]\\n" > "$f"; '
-             + 'if grep -q "^$2=" "$f"; then sed -i --follow-symlinks "s|^$2=.*|$2=$3|" "$f"; else printf "%s=%s\\n" "$2" "$3" >> "$f"; fi',
-             dir, k, keys[k])
+    const pairs = []
+    for (const k in keys)
+      if (keys[k] !== "") pairs.push(k, keys[k])
+    // one process editing both files in turn: parallel sed -i on one file loses writes
+    sh('edit() { f="$HOME/.config/$1/settings.ini"; shift; mkdir -p "${f%/*}"; [ -f "$f" ] || printf "[Settings]\\n" > "$f"; '
+       + 'while [ $# -ge 2 ]; do if grep -q "^$1=" "$f"; then sed -i --follow-symlinks "s|^$1=.*|$1=$2|" "$f"; '
+       + 'else printf "%s=%s\\n" "$1" "$2" >> "$f"; fi; shift 2; done; }; edit gtk-3.0 "$@"; edit gtk-4.0 "$@"', ...pairs)
   }
 
   // the stowed picom.conf with the Settings values swapped in, written to the state dir;
