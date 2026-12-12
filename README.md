@@ -23,13 +23,7 @@ An Arch Linux desktop: patched **dwm** on X11, **slock**, and **loom-shell**, a 
 control center, launcher, notifications and Settings.<br/>
 **Every colour follows the wallpaper.**
 
-[Features](#features) - [Install](#install) - [Keys](#keys) - [dwm and slock](#dwm-and-slock) - [Hacking](#hacking)
-
-<br/>
-
-<img src="https://github.com/user-attachments/assets/ecdf5f0f-1968-47dd-850a-63a4addbf194" alt="Loom desktop" width="100%" />
-
-<img src="https://github.com/user-attachments/assets/916082d0-b995-4eca-a284-8b28faeb2e38" alt="The bar" width="100%" />
+[Features](#features) - [Install](#install) - [Good to know](#good-to-know) - [Keys](#keys) - [dwm and slock](#dwm-and-slock) - [Hacking](#hacking)
 
 </div>
 
@@ -43,7 +37,7 @@ control center, launcher, notifications and Settings.<br/>
 <kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>C</kbd><br/>
 Quick toggles, audio, network, Bluetooth, media, notifications, calendar and weather, system monitor, power.
 
-<img src="https://github.com/user-attachments/assets/45443e9c-7794-4300-8487-fd2c01accf3d" alt="Control center" width="100%" />
+<img src="https://github.com/user-attachments/assets/2903dacd-fc03-493c-b63d-42b128754b46" alt="Control center" width="100%" />
 
 </td>
 <td width="50%" valign="top">
@@ -53,7 +47,7 @@ Quick toggles, audio, network, Bluetooth, media, notifications, calendar and wea
 Wallpaper and theme, bar, notifications, displays, input, layout and compositor, power, apps, audio, capture,
 updates, system.
 
-<img src="https://github.com/user-attachments/assets/4f37e42c-2f5f-4d4a-a9fe-fda8170db9cf" alt="Settings" width="100%" />
+<img src="https://github.com/user-attachments/assets/86a28017-4de5-4c47-a830-38ee292bbb9d" alt="Settings" width="100%" />
 
 </td>
 </tr>
@@ -65,7 +59,7 @@ updates, system.
 Apps, windows, clipboard, repos, tmux sessions and keybinds. <kbd>Tab</kbd> switches mode; fuzzy matching, most used
 apps first.
 
-<img src="https://github.com/user-attachments/assets/7e8101ef-a602-435e-b2e8-bd2847e997a3" alt="Launcher" width="100%" />
+<img src="https://github.com/user-attachments/assets/32d21e55-f4e0-43a3-8676-3df9f471e9b9" alt="Launcher" width="100%" />
 
 </td>
 <td valign="top">
@@ -74,7 +68,7 @@ apps first.
 <kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>W</kbd><br/>
 Arrows preview each picture live and recolour the shell, <kbd>Enter</kbd> keeps it, <kbd>Esc</kbd> puts the old one back.
 
-<img src="https://github.com/user-attachments/assets/485f88d0-dd35-4c37-ab86-20a45fd9c8bd" alt="Wallpaper picker" width="100%" />
+<img src="https://github.com/user-attachments/assets/ab3d3cf0-05fc-4d96-924e-acc58247ec79" alt="Wallpaper picker" width="100%" />
 
 </td>
 </tr>
@@ -84,7 +78,7 @@ Arrows preview each picture live and recolour the shell, <kbd>Enter</kbd> keeps 
 #### Layouts
 13 dwm layouts with gaps; click the layout icon on the bar for the picker, master size and gaps.
 
-<img src="https://github.com/user-attachments/assets/6b4d903d-f86f-4684-94ed-789a7b2aa474" alt="Layout popup" width="70%" />
+<img src="https://github.com/user-attachments/assets/ab78ada8-a7fe-4233-b791-99c8ec3f5e16" alt="Layout popup" width="100%" />
 
 </td>
 <td valign="top">
@@ -92,17 +86,32 @@ Arrows preview each picture live and recolour the shell, <kbd>Enter</kbd> keeps 
 #### Notifications and OSD
 Notifications with actions and history; volume and brightness under the clock.
 
-<img src="https://github.com/user-attachments/assets/f4eddc76-228e-4851-8385-c786b3b021da" alt="Notification" width="100%" />
-<img src="https://github.com/user-attachments/assets/cf6b0566-c3d4-4b60-953d-ce258f191c36" alt="Brightness OSD" width="100%" />
+<img src="https://github.com/user-attachments/assets/535bd71f-867c-45ce-b6bc-814ecbf91205" alt="Notification and brightness OSD" width="100%" />
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+#### Firefox
+A compact, translucent theme in `firefox/`; pywalfox recolours it with every wallpaper.
+
+<img src="https://github.com/user-attachments/assets/9fcda2d0-42c7-4996-a78d-ff665dcf818d" alt="Firefox following the wallpaper" width="100%" />
+
+</td>
+<td valign="top">
+
+#### Lock screen
+slock, drawn by Loom: the wallpaper blurred and dimmed, time and date, a dot per key, Caps Lock warning.
+
+<img src="https://github.com/user-attachments/assets/f0d37b13-0d67-49b0-9839-98ef142c7954" alt="Lock screen" width="100%" />
 
 </td>
 </tr>
 </table>
 
 - **Palette**: pywal16 reads the wallpaper, the shell lifts the accents to stay readable, then colours the shell, dwm, slock, kitty, fish, GTK, Qt, nvim, btop, vesktop and Firefox. Preset themes too.
-- **Lock screen**: slock with the wallpaper blurred, time and date, a dot per key, Caps Lock warning.
 - **Capture**: <kbd>Print</kbd> frosts the screen while you pick a region, saved and copied; <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>R</kbd> records with gpu-screen-recorder.
-- **Firefox**: a compact, translucent theme in `firefox/` that follows the palette through pywalfox.
 - **Gestures**: three fingers for tags, launcher and control center, four for layouts (touchegg).
 - **Keyboard first**: every panel and Settings page works without a mouse.
 
@@ -138,46 +147,50 @@ make -C Suckless/slock clean all && sudo make -C Suckless/slock install
 
 </details>
 
+## Good to know
+
+1. **Settings live outside the repo**, in `~/.local/state/loom-shell/settings.json`: pull updates without conflicts.
+2. **<kbd>Super</kbd> <kbd>Escape</kbd> applies dwm changes**: it rebuilds from `config.h`, installs to `~/.local/bin` and
+   restarts dwm in place. Windows keep their tags.
+3. **<kbd>Super</kbd> <kbd>/</kbd> lists every key**, read from dwm's `config.h`, so it is never out of date.
+4. **Updates**: the bar checks pacman, the AUR and this repo every 3 hours; `loom-update` pulls, restows and rebuilds.
+5. **Colours**: pick a wallpaper and everything recolours, or choose a preset theme in Settings > Appearance.
+
+## What's in the box
+
+| Part | Job |
+|---|---|
+| **dwm** | Tiling window manager: 6.8 with 5 suckless.org patches and Loom's own `dock.c`, 13 layouts |
+| **loom-shell** | Bar, control center, launcher, notifications, OSD, wallpaper picker, Settings (Quickshell, QML) |
+| **slock** | Lock screen, Loom's own drawing |
+| **picom** | Compositor: blur, shadows, rounded corners, fading |
+| **pywal16** | Palette from the wallpaper, and templates for GTK, Qt, nvim, btop, vesktop |
+| **kitty** | Terminal, one process for every window |
+| **fcitx5, touchegg** | Input methods, touchpad gestures |
+
+Memory, measured on a session up for hours: dwm 11 MiB, loom-shell about 290 MiB, picom about 80 MiB.
+
+## Why Quickshell
+
+dwm's own bar is tag numbers and a line of text; everything else would be another patch to carry across dwm
+releases. Here dwm stays small: one patch, `dock.c`, publishes its state and takes commands through X properties,
+and loom-shell draws the bar and every panel from that. The trade is a Qt stack, which is most of the memory above.
+
 ## Keys
 
-<table>
-<tr><th>Apps and panels</th><th>Windows and capture</th></tr>
-<tr>
-<td valign="top">
-
-| Key | Action |
-|---|---|
-| <kbd>Super</kbd> <kbd>Enter</kbd> | kitty |
-| <kbd>Super</kbd> <kbd>B</kbd> / <kbd>E</kbd> | Firefox / Thunar |
-| <kbd>Super</kbd> <kbd>D</kbd> | Launcher |
-| <kbd>Super</kbd> <kbd>W</kbd> | Open windows |
-| <kbd>Super</kbd> <kbd>/</kbd> | Keybinds |
-| <kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>C</kbd> | Control center |
-| <kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>S</kbd> | Settings |
-| <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>P</kbd> | Power menu |
-| <kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>W</kbd> | Wallpaper picker |
-| <kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>W</kbd> | Random wallpaper |
-| <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>V</kbd> / <kbd>C</kbd> | Clipboard / wipe it |
-| <kbd>Super</kbd> <kbd>R</kbd> / <kbd>O</kbd> | Projects in tmux / sessions |
-| <kbd>Super</kbd> <kbd>P</kbd> | Colour picker |
-
-</td>
-<td valign="top">
-
-| Key | Action |
-|---|---|
-| <kbd>Super</kbd> <kbd>`</kbd> | Scratchpad terminal |
-| <kbd>Super</kbd> <kbd>F</kbd> | Fullscreen |
-| <kbd>Super</kbd> <kbd>Q</kbd> | Close (twice: kill) |
-| <kbd>Print</kbd> / <kbd>Super</kbd> <kbd>S</kbd> | Screenshot a region |
-| <kbd>Ctrl</kbd> <kbd>Print</kbd> | Screenshot all screens |
-| <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>R</kbd> | Start / stop recording |
-| <kbd>Super</kbd> <kbd>Escape</kbd> | Rebuild and restart dwm in place |
-| <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>Q</kbd> | Quit dwm |
-
-</td>
-</tr>
-</table>
+| Key | Action | Key | Action |
+|---|---|---|---|
+| <kbd>Super</kbd> <kbd>Enter</kbd> | kitty | <kbd>Super</kbd> <kbd>R</kbd> / <kbd>O</kbd> | Projects in tmux / sessions |
+| <kbd>Super</kbd> <kbd>B</kbd> / <kbd>E</kbd> | Firefox / Thunar | <kbd>Super</kbd> <kbd>P</kbd> | Colour picker |
+| <kbd>Super</kbd> <kbd>D</kbd> | Launcher | <kbd>Super</kbd> <kbd>`</kbd> | Scratchpad terminal |
+| <kbd>Super</kbd> <kbd>W</kbd> | Open windows | <kbd>Super</kbd> <kbd>F</kbd> | Fullscreen |
+| <kbd>Super</kbd> <kbd>/</kbd> | Keybinds | <kbd>Super</kbd> <kbd>Q</kbd> | Close (twice: kill) |
+| <kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>C</kbd> | Control center | <kbd>Print</kbd> / <kbd>Super</kbd> <kbd>S</kbd> | Screenshot a region |
+| <kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>S</kbd> | Settings | <kbd>Ctrl</kbd> <kbd>Print</kbd> | Screenshot all screens |
+| <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>P</kbd> | Power menu | <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>R</kbd> | Start / stop recording |
+| <kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>W</kbd> | Wallpaper picker | <kbd>Super</kbd> <kbd>Escape</kbd> | Rebuild and restart dwm |
+| <kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>W</kbd> | Random wallpaper | <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>Q</kbd> | Quit dwm |
+| <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>V</kbd> / <kbd>C</kbd> | Clipboard / wipe it |  |  |
 
 ## dwm and slock
 
