@@ -83,9 +83,9 @@ PanelWindow {
     y: Math.round((parent.height - height) / 2)
     width: win.mode === "keybinds" ? 1000 : 860
     height: 400
-    color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, 0.9)
+    color: Theme.panel
     radius: Theme.radius
-    border.color: Theme.surface2
+    border.color: Theme.edge
 
     MouseArea { anchors.fill: parent }
 

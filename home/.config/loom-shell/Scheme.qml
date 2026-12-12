@@ -12,11 +12,14 @@ Singleton {
   property string accent: ""
   readonly property var themes: Lib.themes
   readonly property string theme: Settings.s.theme
+  // a wallpaper being browsed: recolours the shell only, nothing is written for other programs
+  property string preview: ""
   onThemeChanged: update()
 
   ColorQuantizer {
     id: quantizer
-    source: Settings.s.wallpaper !== "" ? Qt.url("file://" + Settings.s.wallpaper.split("/").map(encodeURIComponent).join("/")) : ""
+    readonly property string path: root.preview || Settings.s.wallpaper
+    source: path !== "" ? Qt.url("file://" + path.split("/").map(encodeURIComponent).join("/")) : ""
     depth: 4
     rescaleSize: 128
     onColorsChanged: root.update()
@@ -28,6 +31,7 @@ Singleton {
     if (p.length !== 16) return
     colors = p
     accent = t ? t.accent : p[1]
+    if (preview !== "") return
     const res = p.map((c, i) => "*color" + i + ": " + c).concat(["*background: " + p[0], "*foreground: " + p[7]])
     const fish = p.map((c, i) => "set color" + i + " '" + c + "'").concat(["set background '" + p[0] + "'", "set foreground '" + p[7] + "'"])
     const kitty = p.map((c, i) => "color" + i + " " + c).concat(["background " + p[0], "foreground " + p[7], "cursor " + p[7],

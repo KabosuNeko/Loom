@@ -18,4 +18,7 @@ Singleton {
   readonly property color surface: Qt.lighter(bg, 1.6)
   readonly property color surface2: Qt.lighter(bg, 2.2)
   readonly property color dim: Qt.darker(fg, 1.8)
+  // every floating surface (bar islands, panels, popups, toasts) shares one translucency and edge
+  readonly property color panel: Qt.rgba(bg.r, bg.g, bg.b, 0.9)
+  readonly property color edge: Qt.rgba(accent.r, accent.g, accent.b, 0.5)
 }

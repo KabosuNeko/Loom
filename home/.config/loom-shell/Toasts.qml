@@ -25,8 +25,8 @@ PanelWindow {
         width: column.width
         implicitHeight: body.implicitHeight + 20
         radius: Theme.radius
-        color: Theme.bg
-        border.color: modelData.urgency === NotificationUrgency.Critical ? Theme.accent : Theme.surface2
+        color: Theme.panel
+        border.color: modelData.urgency === NotificationUrgency.Critical ? Theme.accent : Theme.edge
 
         Column {
           id: body

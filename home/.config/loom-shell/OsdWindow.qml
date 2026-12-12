@@ -14,8 +14,8 @@ PanelWindow {
   Rectangle {
     anchors.fill: parent
     radius: height / 2
-    color: Theme.bg
-    border.color: Theme.surface2
+    color: Theme.panel
+    border.color: Theme.edge
 
     RowLayout {
       anchors { fill: parent; leftMargin: 16; rightMargin: 16 }

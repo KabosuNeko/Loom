@@ -41,9 +41,9 @@ PanelWindow {
     y: Math.round((parent.height - height) / 2)
     width: 860
     height: 600
-    color: Theme.bg
+    color: Theme.panel
     radius: Theme.radius
-    border.color: Theme.surface2
+    border.color: Theme.edge
     focus: true
     Keys.onEscapePressed: Panels.settingsOpen = false
     Keys.onUpPressed: win.step(-1)

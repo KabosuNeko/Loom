@@ -38,9 +38,9 @@ PanelWindow {
     y: Theme.barHeight + 6
     width: 500
     height: Math.min(560, Math.max(rail.implicitHeight, header.implicitHeight + 10 + (body.item?.implicitHeight ?? 0)) + 20)
-    color: Theme.bg
+    color: Theme.panel
     radius: Theme.radius
-    border.color: Theme.surface2
+    border.color: Theme.edge
     focus: true
     Keys.onEscapePressed: Panels.ccOpen = false
     Keys.onUpPressed: win.step(-1)

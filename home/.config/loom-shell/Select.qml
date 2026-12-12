@@ -40,7 +40,7 @@ Rectangle {
     width: Math.max(root.width, 240)
     height: Math.min(320, list.contentHeight + (search.visible ? 44 : 12))
     padding: 6
-    background: Rectangle { color: Theme.bg; radius: Theme.radius; border.color: Theme.surface2 }
+    background: Rectangle { color: Theme.panel; radius: Theme.radius; border.color: Theme.edge }
 
     Column {
       anchors.fill: parent

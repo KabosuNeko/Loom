@@ -14,13 +14,18 @@ PanelWindow {
 
   function close(keep) {
     if (!keep && previewing !== "") Wallpaper.repaint()
+    Scheme.preview = ""
     Panels.wallpaperOpen = false
   }
   function choose() {
     if (strip.currentIndex < 0) return
-    Wallpaper.apply(folder.get(strip.currentIndex, "filePath"))
+    const p = folder.get(strip.currentIndex, "filePath")
+    // the quantizer already holds this picture's colours, so nothing would re-run: write them out now
+    const shown = Scheme.preview === p
+    Wallpaper.apply(p)
     previewing = ""
     close(true)
+    if (shown) Scheme.update()
   }
 
   anchors { top: true; bottom: true; left: true; right: true }
@@ -51,6 +56,7 @@ PanelWindow {
       if (p === "" || p === (win.previewing || Wallpaper.current)) return
       win.previewing = p === Wallpaper.current ? "" : p
       Wallpaper.repaint(p)
+      Scheme.preview = win.previewing
     }
   }
 
@@ -58,8 +64,8 @@ PanelWindow {
     anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 24 }
     height: 300
     radius: Theme.radius
-    color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, 0.88)
-    border.color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.6)
+    color: Theme.panel
+    border.color: Theme.edge
 
     MouseArea { anchors.fill: parent }
 

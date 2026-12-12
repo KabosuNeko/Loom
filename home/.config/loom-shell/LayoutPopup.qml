@@ -15,9 +15,9 @@ PanelWindow {
     y: Theme.barHeight + 6
     width: 420
     height: column.implicitHeight + 24
-    color: Theme.bg
+    color: Theme.panel
     radius: Theme.radius
-    border.color: Theme.surface2
+    border.color: Theme.edge
     focus: true
     Keys.onEscapePressed: Panels.layoutAt = -1
 
