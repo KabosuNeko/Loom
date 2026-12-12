@@ -10,12 +10,9 @@ PanelWindow {
     { id: "home", icon: "󰋜", name: "Home" },
     { id: "media", icon: "󰝚", name: "Media" },
     { id: "audio", icon: "󰕾", name: "Audio" },
-    { id: "monitor", icon: "󰍹", name: "Monitor" },
-    { id: "system", icon: "󰌢", name: "System" },
     { id: "power", icon: "󰐥", name: "Power" },
     { id: "network", icon: "󰖩", name: "Network" },
     { id: "bluetooth", icon: "󰂯", name: "Bluetooth" },
-    { id: "wallpaper", icon: "󰸉", name: "Wallpaper" },
     { id: "weather", icon: "󰖐", name: "Weather" },
     { id: "calendar", icon: "󰃭", name: "Calendar" },
     { id: "notifications", icon: "󰂚", name: "Notifications" }
@@ -88,6 +85,7 @@ PanelWindow {
         RowLayout {
           Layout.fillWidth: true
           T { text: win.page.name; size: 2; font.bold: true; Layout.fillWidth: true }
+          IconButton { icon: "󰒓"; size: 24; onClicked: Panels.openSettings() }
           IconButton { icon: "󰐥"; size: 24; onClicked: Panels.ccPage = "power" }
           IconButton { icon: "󰅖"; size: 24; onClicked: Panels.ccOpen = false }
         }

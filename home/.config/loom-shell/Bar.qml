@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
 import Quickshell.Services.Pipewire
@@ -7,7 +6,10 @@ import Quickshell.Services.SystemTray
 import Quickshell.Services.UPower
 import Quickshell.Networking
 import Quickshell.Bluetooth
+import "battery.js" as Battery
 
+// A transparent strip of floating islands: tags and battery on the left,
+// clock, a small visualizer and the playing track in the centre, status on the right
 PanelWindow {
   id: bar
 
@@ -18,92 +20,198 @@ PanelWindow {
   readonly property var battery: UPower.displayDevice
   readonly property var netDevice: Networking.devices.values.find(d => d.connected) ?? null
   readonly property var adapter: Bluetooth.defaultAdapter
+  property bool trayOpen: false
 
   screen: modelData
   anchors { top: true; left: true; right: true }
   implicitHeight: Theme.barHeight
-  color: Theme.bg
+  color: "transparent"
 
   PwObjectTracker { objects: [bar.sink] }
   SystemClock { id: clock; precision: SystemClock.Minutes }
 
-  // left: dwm tags; 1-5 always, higher ones while viewed or occupied
   Row {
-    anchors { left: parent.left; leftMargin: 6; verticalCenter: parent.verticalCenter }
-    spacing: 4
+    anchors { left: parent.left; leftMargin: 12; top: parent.top; topMargin: 6 }
+    spacing: 6
 
-    Repeater {
-      model: 9
-      Rectangle {
-        required property int index
-        readonly property int bit: 1 << index
-        readonly property bool viewed: bar.monitor !== null && (bar.monitor.tags & bit) !== 0
-        readonly property bool occupied: bar.monitor !== null && (bar.monitor.occupied & bit) !== 0
-        readonly property bool urgent: bar.monitor !== null && (bar.monitor.urgent & bit) !== 0
-
-        visible: index < 5 || viewed || occupied
-        width: 18
-        height: 18
-        radius: 3
-        color: viewed ? Theme.accent : urgent ? Theme.fg : occupied ? Theme.surface : "transparent"
-
-        Text {
-          anchors.centerIn: parent
-          text: index + 1
-          color: parent.viewed || parent.urgent ? Theme.bg : parent.occupied ? Theme.fg : Theme.dim
-          font.family: Theme.font
-          font.pixelSize: Theme.fontSize - 1
-          font.bold: parent.viewed
-        }
-
-        MouseArea {
-          anchors.fill: parent
-          cursorShape: Qt.PointingHandCursor
+    // dwm tags that are viewed or hold windows
+    Pill {
+      Repeater {
+        model: 9
+        Label {
+          required property int index
+          readonly property int bit: 1 << index
+          readonly property bool viewed: bar.monitor !== null && (bar.monitor.tags & bit) !== 0
+          readonly property bool occupied: bar.monitor !== null && (bar.monitor.occupied & bit) !== 0
+          readonly property bool urgent: bar.monitor !== null && (bar.monitor.urgent & bit) !== 0
+          visible: viewed || occupied || urgent
+          value: index + 1
+          color: viewed || urgent ? Theme.accent : Theme.fg
+          font.underline: urgent
           onClicked: Dwm.view(index)
         }
       }
     }
+
+    Pill {
+      id: batt
+      readonly property int level: Math.round((bar.battery?.percentage ?? 0) * 100)
+      readonly property bool charging: bar.battery?.state === UPowerDeviceState.Charging
+      readonly property real remaining: charging ? bar.battery?.timeToFull ?? 0 : bar.battery?.timeToEmpty ?? 0
+      readonly property bool shown: (bar.battery?.isLaptopBattery ?? false) && Settings.shown("battery")
+      readonly property bool low: level <= 15 && !charging
+      readonly property bool motion: !Settings.s.reduceMotion
+      // tenths shown by the glyph: fills up from the level while charging
+      property int fill: Math.round(level / 10)
+      spacing: 8
+
+      Timer {
+        running: batt.shown && batt.charging && batt.motion
+        interval: 500
+        repeat: true
+        onTriggered: batt.fill = batt.fill >= 10 ? Math.round(batt.level / 10) : batt.fill + 1
+        onRunningChanged: if (!running) batt.fill = Qt.binding(() => Math.round(batt.level / 10))
+      }
+
+      // dim until dwm publishes its layout (a dwm build without the layout field)
+      Label {
+        id: layoutIcon
+        icon: Dwm.layouts[Math.max(0, Dwm.layout)].glyph
+        color: Panels.layoutAt >= 0 ? Theme.accent : Dwm.layout < 0 ? Theme.dim : Theme.fg
+        onClicked: Panels.layoutAt = Panels.layoutAt >= 0 ? -1 : layoutIcon.mapToItem(null, 0, 0).x
+        onWheel: delta => Dwm.cycleLayout(delta > 0 ? -1 : 1)
+      }
+      Label {
+        id: battIcon
+        visible: batt.shown
+        icon: Battery.glyph(batt.fill, batt.charging)
+        color: Theme.accent
+        onClicked: Panels.toggle("power")
+
+        SequentialAnimation on opacity {
+          running: batt.shown && batt.low && batt.motion
+          loops: Animation.Infinite
+          NumberAnimation { to: 0.25; duration: 600 }
+          NumberAnimation { to: 1; duration: 600 }
+          onRunningChanged: if (!running) battIcon.opacity = 1
+        }
+      }
+      Rectangle {
+        visible: batt.shown
+        anchors.verticalCenter: parent.verticalCenter
+        width: 30
+        height: 4
+        radius: 2
+        color: Theme.surface2
+        Rectangle {
+          width: parent.width * batt.level / 100
+          height: parent.height
+          radius: 2
+          color: Theme.accent
+          Behavior on width { enabled: batt.motion; NumberAnimation { duration: 300 } }
+        }
+      }
+      Label {
+        visible: batt.shown && batt.remaining > 0
+        value: batt.remaining >= 3600 ? Math.round(batt.remaining / 3600) + "h" : Math.round(batt.remaining / 60) + "m"
+      }
+      Label {
+        visible: batt.shown
+        value: batt.level + "%"
+        color: batt.low ? Theme.accent : Theme.fg
+      }
+    }
   }
 
-  // centre: date, time and what is playing
   Row {
-    anchors.centerIn: parent
-    spacing: 14
+    anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 6 }
+    spacing: 6
 
-    Label {
-      value: Qt.formatDateTime(clock.date, "MMM dd  hh:mm").toUpperCase()
-      font.bold: true
-      font.letterSpacing: 1
-      onClicked: Panels.toggle("home")
+    Pill {
+      Label {
+        value: Qt.formatDateTime(clock.date, "MMM dd hh:mm").toUpperCase()
+        font.letterSpacing: 1
+        onClicked: Panels.toggle("calendar")
+      }
     }
 
-    Label {
-      visible: bar.player !== null && bar.player.trackTitle !== ""
-      icon: bar.player?.isPlaying ? "󰐊" : "󰏤"
-      value: {
+    // mirrored cava levels: a flat line while nothing plays
+    Pill {
+      visible: bar.player !== null && Settings.shown("visualizer") && !Settings.s.reduceMotion
+      implicitWidth: 64
+      Row {
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: 1
+        Repeater {
+          model: 24
+          Rectangle {
+            required property int index
+            readonly property var levels: Cava.levels
+            readonly property real v: levels.length === 12 ? levels[index < 12 ? 11 - index : index - 12] / 100 : 0
+            anchors.verticalCenter: parent.verticalCenter
+            width: 1
+            height: 1 + v * 12
+            color: Theme.fg
+          }
+        }
+      }
+      TapHandler { onTapped: Panels.toggle("media") }
+    }
+
+    // the track, scrolling when it does not fit
+    Pill {
+      id: track
+      readonly property string text: {
         const p = bar.player
         if (!p) return ""
-        const s = p.trackArtist ? p.trackArtist + " - " + p.trackTitle : p.trackTitle
-        return s.length > 48 ? s.slice(0, 47) + "…" : s
+        return (p.trackArtist ? p.trackTitle + " - " + p.trackArtist : p.trackTitle).toUpperCase()
       }
-      color: Theme.dim
-      onClicked: mouse => mouse.button === Qt.RightButton ? Panels.toggle("media") : bar.player.togglePlaying()
+      visible: text !== "" && Settings.shown("media")
+      implicitWidth: 180
+
+      Item {
+        anchors.verticalCenter: parent.verticalCenter
+        width: track.width - 20
+        height: title.height
+        clip: true
+
+        TextMetrics { id: once; font: title.font; text: track.text }
+        TextMetrics { id: lap; font: title.font; text: track.text + "      " }
+
+        Label {
+          id: title
+          readonly property bool overflow: once.advanceWidth > parent.width
+          // the title twice: scrolling one title plus the gap wraps around seamlessly
+          value: overflow ? lap.text + track.text : track.text
+          onClicked: mouse => mouse.button === Qt.RightButton ? Panels.toggle("media") : bar.player.togglePlaying()
+
+          NumberAnimation on x {
+            running: title.overflow && (bar.player?.isPlaying ?? false) && track.visible && !Settings.s.reduceMotion
+            from: 0
+            to: -lap.advanceWidth
+            duration: Math.max(4000, track.text.length * 250)
+            loops: Animation.Infinite
+            onRunningChanged: if (!running) title.x = 0
+          }
+        }
+      }
     }
   }
 
-  // right: tray and system status
-  RowLayout {
-    anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
-    spacing: 12
+  Row {
+    anchors { right: parent.right; rightMargin: 12; top: parent.top; topMargin: 6 }
+    spacing: 6
 
-    Row {
-      spacing: 8
+    Pill {
+      visible: bar.trayOpen && SystemTray.items.values.length > 0
+      spacing: 10
       Repeater {
         model: SystemTray.items
         IconImage {
           id: trayIcon
           required property var modelData
-          implicitSize: 15
+          anchors.verticalCenter: parent.verticalCenter
+          implicitSize: Theme.barFontSize + 3
           source: modelData.icon
 
           QsMenuAnchor {
@@ -127,42 +235,78 @@ PanelWindow {
       }
     }
 
-    Label {
-      icon: !bar.netDevice ? "󰖪" : bar.netDevice.type === DeviceType.Wifi ? "󰖩" : "󰈀"
-      color: bar.netDevice ? Theme.fg : Theme.dim
-      onClicked: Panels.toggle("network")
+    Pill {
+      visible: Settings.shown("tray")
+      Label {
+        value: bar.trayOpen ? "<" : ">"
+        onClicked: bar.trayOpen = !bar.trayOpen
+      }
     }
 
-    Label {
-      visible: bar.adapter !== null
-      icon: !bar.adapter?.enabled ? "󰂲" : bar.adapter.devices.values.some(d => d.connected) ? "󰂱" : "󰂯"
-      color: bar.adapter?.enabled ? Theme.fg : Theme.dim
-      onClicked: Panels.toggle("bluetooth")
-    }
-
-    Label {
-      readonly property var audio: bar.sink?.audio ?? null
-      visible: audio !== null
-      icon: audio?.muted ? "󰝟" : "󰕾"
-      value: audio ? Math.round(audio.volume * 100) + "%" : ""
-      onClicked: mouse => mouse.button === Qt.RightButton ? Panels.toggle("audio") : audio.muted = !audio.muted
-      onWheel: delta => audio.volume = Math.max(0, Math.min(1.5, audio.volume + (delta > 0 ? 0.05 : -0.05)))
-    }
-
-    Label {
-      readonly property int level: Math.round((bar.battery?.percentage ?? 0) * 100)
-      readonly property bool charging: bar.battery?.state === UPowerDeviceState.Charging
-      visible: bar.battery?.isLaptopBattery ?? false
-      icon: charging ? "󰂄" : ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"][Math.min(9, Math.floor(level / 10))]
-      value: level + "%"
-      color: level <= 15 && !charging ? Theme.accent : Theme.fg
-      onClicked: Panels.toggle("power")
-    }
-
-    Label {
-      icon: "󰐥"
-      color: Panels.ccOpen ? Theme.accent : Theme.fg
-      onClicked: Panels.toggle("power")
+    Pill {
+      Label {
+        visible: Updates.count > 0 && Settings.shown("updates")
+        icon: "󰚰"
+        value: Updates.count
+        color: Theme.accent
+        onClicked: Panels.openSettings("updates")
+      }
+      Label {
+        visible: Settings.shown("notifications")
+        icon: Notifs.dnd ? "󰂛" : "󰂚"
+        color: Notifs.dnd ? Theme.accent : Theme.fg
+        onClicked: mouse => mouse.button === Qt.RightButton ? Notifs.toggleDnd() : Panels.toggle("notifications")
+      }
+      Label {
+        visible: Settings.shown("clipboard")
+        icon: "󰅍"
+        onClicked: Panels.picker = "clipboard"
+      }
+      Label {
+        visible: Settings.shown("network")
+        readonly property real signal: bar.netDevice?.networks?.values.find(n => n.connected)?.signalStrength ?? 1
+        icon: !bar.netDevice ? "󰤮" : bar.netDevice.type !== DeviceType.Wifi ? "󰈀" : ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"][Math.min(4, Math.floor(signal * 5))]
+        color: bar.netDevice ? Theme.fg : Theme.dim
+        onClicked: Panels.toggle("network")
+      }
+      Label {
+        visible: bar.adapter !== null && Settings.shown("bluetooth")
+        icon: !bar.adapter?.enabled ? "󰂲" : bar.adapter.devices.values.some(d => d.connected) ? "󰂱" : "󰂯"
+        color: bar.adapter?.enabled ? Theme.fg : Theme.dim
+        onClicked: Panels.toggle("bluetooth")
+      }
+      Label {
+        readonly property var audio: bar.sink?.audio ?? null
+        visible: audio !== null && Settings.shown("volume")
+        icon: audio?.muted ? "󰝟" : audio?.volume < 0.01 ? "󰕿" : audio?.volume < 0.5 ? "󰖀" : "󰕾"
+        value: audio ? Math.round(audio.volume * 100) + "%" : ""
+        onClicked: mouse => mouse.button === Qt.RightButton ? Panels.toggle("audio") : audio.muted = !audio.muted
+        onWheel: delta => audio.volume = Math.max(0, Math.min(1.5, audio.volume + (delta > 0 ? 0.05 : -0.05)))
+      }
+      Label {
+        visible: Osd.brightnessLevel >= 0 && Settings.shown("brightness")
+        icon: "󰃠"
+        value: Math.round(Osd.brightnessLevel * 100) + "%"
+        onWheel: delta => Quickshell.execDetached(["sh", "-c",
+          "brightnessctl -q set 5%" + (delta > 0 ? "+" : "-") + " && qs ipc -p ~/.config/loom-shell call osd brightness"])
+      }
+      Label {
+        visible: Settings.shown("awake")
+        icon: KeepAwake.on ? "󰅶" : "󰛊"
+        color: KeepAwake.on ? Theme.accent : Theme.fg
+        onClicked: KeepAwake.on = !KeepAwake.on
+      }
+      Label {
+        visible: Settings.shown("recorder")
+        icon: "󰕧"
+        color: Recorder.active ? Theme.accent : Theme.fg
+        onClicked: Recorder.toggle()
+      }
+      Label {
+        icon: "󰐥"
+        color: Panels.ccOpen && Panels.ccPage === "power" ? Theme.accent : Theme.fg
+        onClicked: Panels.toggle("power")
+      }
     }
   }
 }

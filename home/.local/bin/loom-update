@@ -1,0 +1,25 @@
+#!/bin/sh
+# Update Loom from its git remote: pull, restow, rebuild the suckless tools.
+# Run from a terminal (the shell's Updates page opens one): slock asks for sudo, dwm restarts in place.
+set -eu
+
+repo=$(readlink -f "$HOME/.config/loom-shell")/../../..
+cd "$repo"
+repo=$(pwd)
+
+if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+	echo "Loom has uncommitted changes in $repo: commit or stash them first." >&2
+	exit 1
+fi
+
+git pull --ff-only
+stow --restow --no-folding -t "$HOME" home
+
+echo "== slock"
+(cd Suckless/slock && make && sudo make install)
+
+echo "== dwm"
+"$HOME/.local/bin/loom-dwm-apply"
+
+echo
+echo "Loom is up to date."

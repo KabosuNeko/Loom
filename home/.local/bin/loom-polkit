@@ -1,0 +1,11 @@
+#!/bin/sh
+# Start the first polkit authentication agent that is installed (old Loom used lxqt's).
+for agent in \
+	/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 \
+	/usr/bin/lxqt-policykit-agent \
+	/usr/lib/polkit-kde-authentication-agent-1 \
+	/usr/lib/mate-polkit/polkit-mate-authentication-agent-1; do
+	[ -x "$agent" ] && exec "$agent"
+done
+echo "loom-polkit: no polkit agent installed (pacman -S polkit-gnome)" >&2
+exit 1

@@ -1,36 +1,21 @@
 pragma Singleton
 import QtQuick
 import Quickshell
-import Quickshell.Io
 
-// Palette from pywal (~/.cache/wal/colors.json), reloaded when wal rewrites it
+// Fonts from Settings, colours from Scheme (the wallpaper)
 Singleton {
-  id: root
-
-  readonly property string font: "Maple Mono NF"
-  readonly property int fontSize: 12
-  readonly property int barHeight: 26
+  readonly property string font: Settings.s.font
+  readonly property int fontSize: Settings.s.fontSize
+  // the bar window: islands of pillHeight, 6px from the top edge
+  readonly property int barHeight: Settings.s.barHeight
+  readonly property int pillHeight: barHeight - 12
+  readonly property int barFontSize: Math.round((fontSize - 1) * Settings.s.barScale)
   readonly property int radius: 4
 
-  property color bg: "#161616"
-  property color fg: "#dadada"
-  property color accent: "#979797"
+  readonly property color bg: (Scheme.colors ?? [])[0] ?? "#161616"
+  readonly property color fg: (Scheme.colors ?? [])[7] ?? "#dadada"
+  readonly property color accent: Scheme.accent || "#979797"
   readonly property color surface: Qt.lighter(bg, 1.6)
   readonly property color surface2: Qt.lighter(bg, 2.2)
   readonly property color dim: Qt.darker(fg, 1.8)
-
-  FileView {
-    path: Quickshell.env("HOME") + "/.cache/wal/colors.json"
-    watchChanges: true
-    onFileChanged: reload()
-    onLoaded: {
-      // wal truncates the file before writing it: keep the last palette on a partial read
-      try {
-        const wal = JSON.parse(text())
-        root.bg = wal.special.background
-        root.fg = wal.special.foreground
-        root.accent = wal.colors.color1
-      } catch (e) {}
-    }
-  }
 }

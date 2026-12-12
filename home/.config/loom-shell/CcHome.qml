@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Widgets
 import Quickshell.Networking
 import Quickshell.Bluetooth
 import Quickshell.Services.UPower
@@ -19,10 +20,12 @@ ColumnLayout {
     Row {
       anchors { fill: parent; margins: 10 }
       spacing: 12
-      Rectangle {
+      ClippingRectangle {
         width: 46; height: 46; radius: 23
         color: Theme.accent
         T { anchors.centerIn: parent; text: "󰀄"; color: Theme.bg; size: 10 }
+        // sourceSize: the file is a 4.6 MB photo, decode it at avatar size
+        Image { anchors.fill: parent; source: "file://" + Quickshell.env("HOME") + "/.pfp.png"; sourceSize: Qt.size(92, 92); fillMode: Image.PreserveAspectCrop; asynchronous: true }
       }
       Column {
         anchors.verticalCenter: parent.verticalCenter
@@ -114,8 +117,8 @@ ColumnLayout {
         size: 48; icon: "󰄀"
         onClicked: { Panels.ccOpen = false; Quickshell.execDetached(["sh", "-c", "sleep 0.3; exec ~/.local/bin/screenshot"]) }
       }
-      IconButton { size: 48; icon: "󰖔"; active: NightLight.on; onClicked: NightLight.on = !NightLight.on }
-      IconButton { size: 48; icon: Notifs.dnd ? "󰂛" : "󰂚"; active: Notifs.dnd; onClicked: Notifs.dnd = !Notifs.dnd }
+      IconButton { size: 48; icon: "󰖔"; active: NightLight.on; onClicked: NightLight.toggle() }
+      IconButton { size: 48; icon: Notifs.dnd ? "󰂛" : "󰂚"; active: Notifs.dnd; onClicked: Notifs.toggleDnd() }
       IconButton {
         size: 48; icon: "󰓅"
         active: PowerProfiles.profile === PowerProfile.Performance

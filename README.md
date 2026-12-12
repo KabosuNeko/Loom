@@ -10,7 +10,14 @@
 
 My personal suckless builds and dwm dots files. This setup is built around **dwm** (dynamic window manager), focusing on minimalism, performance, and a cozy aesthetic.
 
-The bar, control center and notifications come from `loom-shell` (`home/.config/loom-shell`), a pure-QML Quickshell config started by `.xinitrc`; dwm here has no bar of its own. Its IPC: `qs ipc -p ~/.config/loom-shell call cc toggle`.
+The bar, control center, notifications, launcher and Settings come from `loom-shell` (`home/.config/loom-shell`), a pure-QML Quickshell config started by `.xinitrc`; dwm here has no bar of its own. Its IPC: `qs ipc -p ~/.config/loom-shell call cc toggle`.
+
+What the shell does without extra daemons:
+
+- **Settings** (`Super+Shift+S`): appearance (wallpaper, fit, colour theme from the wallpaper or a preset, font, GTK/icon/cursor theme), bar widgets, size and scale, notifications, displays (xrandr, kept or reverted after 15 s, replayed at login), keyboard and pointer, dwm layout (master size, gaps, border), compositor (picom opacity, shadows, blur, fading, corners), screen locking and DPMS, default apps (`mimeapps.list`), startup apps (XDG autostart), audio devices and app volumes, network, Bluetooth, night light, updates, time zone, hostname and health checks. Saved in `~/.local/state/loom-shell/settings.json`.
+- **Palette** from the wallpaper's dominant colours (Quickshell's `ColorQuantizer`, no pywal): the shell, dwm's borders (`*color0..15` through xrdb) and fish (`~/.cache/loom/colors.fish`).
+- **Updates**: `checkupdates`, `yay -Qua` and Loom's own git remote, every 3 hours; updating opens a terminal (`yay -Syu`, or `loom-update`: pull, restow, rebuild).
+- **Session helpers** in `home/.local/bin`: `loom-polkit` (first installed polkit agent), `loom-autostart` (XDG autostart runner), `loom-update`.
 
 ## Preview
 
@@ -33,9 +40,9 @@ chmod +x install.sh
 The script automates everything:
 1. Installs xlibre and all dependencies from `pkg.txt` (official repo + AUR via yay)
 2. Deploys dotfiles via GNU Stow (symlinks into `~/.config`, `~/.local/bin`, etc.)
-3. Builds and installs `dwm`, `st`, `slock` from source
+3. Builds and installs `dwm` and `slock` from source; the terminal is kitty (`~/.config/kitty`, colours from the shell)
 
-Start your session with `startx` to launch dwm.
+Start your session with `startx` to launch dwm. `.xinitrc` runs `~/.local/bin/dwm` when `loom-dwm-apply` (Super+Escape) has installed one, else `/usr/local/bin/dwm`.
 
 ## Manual Setup
 
@@ -78,7 +85,7 @@ All dependencies are listed in [`pkg.txt`](pkg.txt).
 stow --restow --no-folding -t ~ home
 
 # Build suckless tools
-for tool in dwm st slock; do
+for tool in dwm slock; do
     sudo make -C "Suckless/$tool" clean install
 done
 ```
@@ -100,32 +107,19 @@ cd ~/Loom && stow -n -t ~ home
 
 ### dwm
 
-dwm **6.8**, each patch from dwm.suckless.org in its own commit, plus `dock.c` (written for Loom).
+dwm **6.8**, each patch from dwm.suckless.org in its own commit, plus `dock.c` (written for Loom). The same patches are in [`Suckless/dwm/patches`](Suckless/dwm/patches), in the order they apply to upstream 6.8: cfacts-vanitygaps, attachaside, push_no_master, actualfullscreen, xrdb, then `dwm-loom-extbar-6.8.diff` (Loom's own dwm.c, dock.c and Makefile changes; `config.def.h` is configuration, not a patch). `sh tests/patches.test.sh` checks they still rebuild today's sources.
 
 | Patch | Description |
 |---|---|
 | **vanitygaps** | 13 layouts (tile, bstack, bstackhoriz, grid, nrowgrid, horizgrid, gaplessgrid, spiral, dwindle, deck, centeredmaster, centeredfloatingmaster) + gap controls |
 | **cfacts** | Per-client factor adjustment (Shift+H/L/O) |
 | **push_no_master** | Move clients in stack (Shift+J/K) |
-| **xrdb** | Border colors from pywal's `*color0/4/8`; reloads by itself when `xrdb` merges new ones (Super+F5 by hand) |
+| **xrdb** | Border colors from `*color0/4/8` and layout values from `dwm.mfact`, `dwm.nmaster`, `dwm.gapinner`, `dwm.gapouter`, `dwm.borderpx`; reloads by itself when `xrdb` merges new ones (Super+F5 by hand). Layout values apply only when they change, so a palette merge keeps Super+G/L adjustments |
+| **kill twice** | Super+Q asks a window to close; a second Super+Q within 10 s kills one that did not answer |
 | **attachaside** | New clients attach to stack side instead of master |
 | **actualfullscreen** | Real fullscreen |
-| **dock.c** | External bar: EWMH docks are not tiled, their struts are reserved, they stay above windows (not above fullscreen) and may take the keyboard. Publishes `_DWM_MONITORS` (geometry, viewed/occupied/urgent tags, focus) and views a tag on `_NET_CURRENT_DESKTOP` (`xdotool set_desktop N`) |
-
-### st
-| Patch | Description |
-|---|---|
-| **anysize** | Center content when window doesn't match cell size |
-| **alpha** | Transparency (opacity 0.8) |
-| **boxdraw** | Render box-drawing characters without font |
-| **harfbuzz** | Ligature support |
-| **graphics/kitty** | Kitty image protocol (view images in terminal) |
-| **scrollback** | Scroll back (Shift+PageUp/Down) |
-| **wheel scroll** | Mouse wheel scrolls scrollback on the primary screen, sends Ctrl+Y/Ctrl+E to alt-screen apps (universcroll) |
-| **externalpipe** | Pipe terminal content to external command (Ctrl+Shift+F9) |
-| **clipboard** | Copy/paste clipboard (Ctrl+Shift+C/V) |
-| **blink** | Blinking text support |
-| **synchronized updates** | Synchronized terminal updates |
+| **scratchpad** | A floating kitty on a hidden tag, toggled with Super+` |
+| **dock.c** | External bar: EWMH docks are not tiled, their struts are reserved, they stay above windows (not above fullscreen) and may take the keyboard. Publishes `_DWM_MONITORS` (geometry, viewed/occupied/urgent tags, focus, layout) and views a tag on `_NET_CURRENT_DESKTOP`. The `_DWM_VIEW` (tag index), `_DWM_ACTIVATE` (window id) and `_DWM_SETLAYOUT` (`layouts[]` index) root properties view a tag, jump to a window or set the layout, with plain `xprop`. Each client carries `_NET_WM_DESKTOP` (its first tag); SIGHUP makes dwm exec itself again and put every window back on that tag (`loom-dwm-apply`) |
 
 ### slock
 Vanilla — no patches, only basic color config.
@@ -134,15 +128,26 @@ Vanilla — no patches, only basic color config.
 
 | Key Combination | Action |
 | --------------- | ------ |
-| `Super + Enter` | Open Terminal (st) |
+| `Super + B`     | Browser (firefox) |
+| `Super + E`     | File manager (thunar) |
+| `Super + Enter` | Open Terminal (kitty) |
 | `Super + Shift + P` | Control center, power page |
 | `Super + Ctrl + C`  | Control center |
 | `Alt + W`       | Wallpaper (control center page) |
-| `Super + Q`     | Close Window |
+| `Super + D`     | App launcher |
+| `Super + W`     | Open windows on every tag |
+| `Super + Shift + S` | Settings |
+| `Super + Shift + V` / `Super + Shift + C` | Clipboard history / wipe it |
+| `Super + /`     | Keybinds (searchable, read from dwm's config.h) |
+| `Super + R` / `Super + O` | ~/Projects in tmux / tmux sessions |
+| `Super + P`     | Pick a screen color |
+| `` Super + ` `` | Scratchpad terminal |
+| `Super + Q`     | Close Window (again within 10 s: kill it) |
 | `Super + Shift + Q` | Quit dwm |
+| `Super + Escape` | Rebuild dwm from `config.h`, install to `~/.local/bin` and restart it in place (windows keep their tags) |
 | `Super + S`     | Take Screenshot |
-| `Super + Shift + S`     | Take Screenshot (fullscreen) |
-| `Super + Shift + R`     | Screen recorder |
+| `Print` / `Ctrl + Print` | Screenshot region / fullscreen |
+| `Super + Shift + R` / `Super + F11` | Screen recorder |
 | `Super + F`     | Fullscreen |
 
 ---

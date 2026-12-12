@@ -47,7 +47,7 @@ PanelWindow {
         // critical ones stay until clicked
         Timer {
           running: toast.modelData.urgency !== NotificationUrgency.Critical
-          interval: 5000
+          interval: Settings.s.popupSeconds * 1000
           onTriggered: Notifs.hidePopup(toast.modelData)
         }
 

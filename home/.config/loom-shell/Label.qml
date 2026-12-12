@@ -12,7 +12,8 @@ Text {
   text: [icon, value].filter(s => s !== "").join(" ")
   color: Theme.fg
   font.family: Theme.font
-  font.pixelSize: Theme.fontSize
+  font.pixelSize: Theme.barFontSize
+  font.bold: true
   verticalAlignment: Text.AlignVCenter
 
   MouseArea {

@@ -6,9 +6,12 @@ import Quickshell
 Singleton {
   id: root
 
-  readonly property string location: "Ho Chi Minh City"
+  readonly property string location: Settings.s.weatherLocation
+  onLocationChanged: refresh()
   property var current: null
   property var days: []
+  // "lat:lon" of the place wttr.in resolved, for the night light
+  property string latlon: ""
   property string error: ""
 
   function icon(code) {
@@ -30,6 +33,7 @@ Singleton {
         const j = JSON.parse(req.responseText)
         root.current = j.current_condition[0]
         root.days = j.weather
+        root.latlon = j.nearest_area[0].latitude + ":" + j.nearest_area[0].longitude
         root.error = ""
       } catch (e) {
         root.error = "weather unavailable (" + (req.status || "offline") + ")"

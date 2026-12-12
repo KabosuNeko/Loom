@@ -1,0 +1,32 @@
+#!/bin/sh
+# Run XDG autostart entries (~/.config/autostart overrides /etc/xdg/autostart by file name),
+# skipping Hidden=true, entries limited to other desktops (OnlyShowIn without LOOM) and missing TryExec.
+# picom is left out: .xinitrc starts it with the shell's settings.
+# Usage: loom-autostart [--list]   --list prints "<file>\t<name>\t<enabled>" instead of running.
+set -u
+user=${XDG_CONFIG_HOME:-$HOME/.config}/autostart
+system=${LOOM_XDG_AUTOSTART:-/etc/xdg/autostart}
+
+key() { sed -n "s/^$1=//p" "$2" | head -n1; }
+
+for f in "$user"/*.desktop "$system"/*.desktop; do
+	[ -f "$f" ] || continue
+	base=${f##*/}
+	[ "$base" = picom.desktop ] && continue
+	case "$f" in "$system"/*) [ -f "$user/$base" ] && continue ;; esac
+	on=true
+	[ "$(key Hidden "$f")" = true ] && on=false
+	only=$(key OnlyShowIn "$f")
+	[ -n "$only" ] && case ";$only;" in *";LOOM;"*) ;; *) on=false ;; esac
+	if [ "${1:-}" = --list ]; then
+		[ -n "$only" ] && case ";$only;" in *";LOOM;"*) ;; *) continue ;; esac
+		printf '%s\t%s\t%s\n' "$base" "$(key Name "$f")" "$on"
+		continue
+	fi
+	[ "$on" = true ] || continue
+	try=$(key TryExec "$f")
+	[ -n "$try" ] && ! command -v "$try" >/dev/null 2>&1 && continue
+	# field codes (%f %U ...) mean nothing at login
+	cmd=$(key Exec "$f" | sed 's/ *%[fFuUdDnNickvm]//g')
+	[ -n "$cmd" ] && sh -c "$cmd" >/dev/null 2>&1 &
+done

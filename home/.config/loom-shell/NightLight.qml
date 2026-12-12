@@ -1,11 +1,38 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Io
 
-// One-shot redshift: no location or daemon, just a warmer gamma while on
+// redshift following the sun at the weather location (on at login, as old Loom's `redshift &`);
+// a fixed warm gamma until wttr.in has answered
 Singleton {
-  property bool on: false
-  readonly property int temperature: 4500
+  id: root
 
-  onOnChanged: Quickshell.execDetached(on ? ["redshift", "-P", "-O", String(temperature)] : ["redshift", "-x"])
+  readonly property bool on: Settings.s.nightLight
+  readonly property int temperature: Settings.s.nightTemperature
+  function toggle() { Settings.s.nightLight = !Settings.s.nightLight }
+
+  function apply() {
+    proc.running = false
+    if (!on) {
+      Quickshell.execDetached(["redshift", "-x"])
+      return
+    }
+    // one night light only: a redshift left behind by a killed shell would fight this one
+    proc.command = ["sh", "-c", 'pkill -x redshift; exec redshift -P "$@"', "sh"].concat(Weather.latlon !== ""
+      ? ["-l", Weather.latlon, "-t", "6500:" + temperature]
+      : ["-O", String(temperature)])
+    proc.running = true
+  }
+
+  onOnChanged: apply()
+  onTemperatureChanged: if (on) apply()
+  Component.onCompleted: apply()
+
+  Connections {
+    target: Weather
+    function onLatlonChanged() { if (root.on) root.apply() }
+  }
+
+  Process { id: proc }
 }

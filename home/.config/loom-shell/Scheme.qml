@@ -1,0 +1,41 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+import "palette.js" as Lib
+
+// The session palette from the wallpaper's dominant colours (no pywal), or a fixed theme (Settings.s.theme):
+// the shell reads `colors`, dwm and X clients get *color0..15 through xrdb, fish a colors.fish, kitty loom-colors.conf
+Singleton {
+  id: root
+
+  property var colors: []
+  property string accent: ""
+  readonly property var themes: Lib.themes
+  readonly property string theme: Settings.s.theme
+  onThemeChanged: update()
+
+  ColorQuantizer {
+    id: quantizer
+    source: Settings.s.wallpaper !== "" ? Qt.url("file://" + Settings.s.wallpaper.split("/").map(encodeURIComponent).join("/")) : ""
+    depth: 4
+    rescaleSize: 128
+    onColorsChanged: root.update()
+  }
+
+  function update() {
+    const t = Lib.themes[theme]
+    const p = t ? t.colors : Lib.palette(quantizer.colors.map(c => ({ r: c.r, g: c.g, b: c.b })))
+    if (p.length !== 16) return
+    colors = p
+    accent = t ? t.accent : p[1]
+    const res = p.map((c, i) => "*color" + i + ": " + c).concat(["*background: " + p[0], "*foreground: " + p[7]])
+    const fish = p.map((c, i) => "set color" + i + " '" + c + "'").concat(["set background '" + p[0] + "'", "set foreground '" + p[7] + "'"])
+    const kitty = p.map((c, i) => "color" + i + " " + c).concat(["background " + p[0], "foreground " + p[7], "cursor " + p[7],
+                                                              "selection_background " + accent, "selection_foreground " + p[0]])
+    // kitty reloads its config on USR1 (safely, unlike st); only when the colours changed
+    Quickshell.execDetached(["sh", "-c", 'printf "%s\\n" "$1" | xrdb -merge; mkdir -p ~/.cache/loom && printf "%s\\n" "$2" > ~/.cache/loom/colors.fish; '
+                             + 'k="$HOME/.config/kitty/loom-colors.conf"; if [ "$(cat "$k" 2>/dev/null)" != "$3" ]; then '
+                             + 'mkdir -p "${k%/*}" && printf "%s\\n" "$3" > "$k" && pkill -USR1 -x kitty; fi',
+                             "sh", res.join("\n"), fish.join("\n"), kitty.join("\n")])
+  }
+}

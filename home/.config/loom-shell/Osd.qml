@@ -29,7 +29,10 @@ Singleton {
     show(a.muted ? "󰝟" : a.volume < 0.34 ? "󰕿" : a.volume < 0.67 ? "󰖀" : "󰕾", a.muted ? 0 : a.volume)
   }
 
+  // -1 until brightnessctl has answered (or with no backlight); the bar shows it
+  property real brightnessLevel: -1
   function brightness() { bright.running = true }
+  Component.onCompleted: brightness()
 
   onSinkChanged: { armed = false; arm.restart() }
 
@@ -50,7 +53,10 @@ Singleton {
     stdout: StdioCollector {
       onStreamFinished: {
         const f = text.trim().split(",")
-        if (f.length >= 5) root.show("󰃠", Number(f[2]) / Math.max(1, Number(f[4])))
+        if (f.length < 5) return
+        const first = root.brightnessLevel < 0
+        root.brightnessLevel = Number(f[2]) / Math.max(1, Number(f[4]))
+        if (!first) root.show("󰃠", root.brightnessLevel)
       }
     }
   }

@@ -1,7 +1,8 @@
 source ~/.config/fish/conf.d/done.fish
 
-if test -f ~/.cache/wal/colors.fish
-    source ~/.cache/wal/colors.fish
+# loom-shell writes $foreground and $color0..15 from the wallpaper
+if test -f ~/.cache/loom/colors.fish
+    source ~/.cache/loom/colors.fish
 end
 
 if set -q foreground

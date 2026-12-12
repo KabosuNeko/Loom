@@ -7,7 +7,7 @@ ColumnLayout {
   RowLayout {
     Layout.fillWidth: true
     T { Layout.fillWidth: true; text: Notifs.history.length + " notification" + (Notifs.history.length === 1 ? "" : "s"); color: Theme.dim }
-    IconButton { size: 24; icon: Notifs.dnd ? "󰂛" : "󰂚"; active: Notifs.dnd; onClicked: Notifs.dnd = !Notifs.dnd }
+    IconButton { size: 24; icon: Notifs.dnd ? "󰂛" : "󰂚"; active: Notifs.dnd; onClicked: Notifs.toggleDnd() }
     IconButton { size: 24; icon: "󰎟"; onClicked: Notifs.clear() }
   }
 

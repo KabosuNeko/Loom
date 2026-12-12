@@ -30,6 +30,7 @@ ColumnLayout {
 
     delegate: Item {
       required property string filePath
+      required property url fileUrl
       readonly property bool current: filePath === Wallpaper.current
       width: grid.cellWidth
       height: grid.cellHeight
@@ -44,7 +45,7 @@ ColumnLayout {
 
         Image {
           anchors { fill: parent; margins: parent.border.width }
-          source: "file://" + filePath
+          source: parent.parent.fileUrl
           sourceSize: Qt.size(grid.cellWidth, grid.cellHeight)
           fillMode: Image.PreserveAspectCrop
           asynchronous: true

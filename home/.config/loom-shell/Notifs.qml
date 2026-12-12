@@ -7,7 +7,8 @@ import Quickshell.Services.Notifications
 Singleton {
   id: root
 
-  property bool dnd: false
+  readonly property bool dnd: Settings.s.dnd
+  function toggleDnd() { Settings.s.dnd = !Settings.s.dnd }
   property var popups: []
   readonly property var history: server.trackedNotifications.values
 
