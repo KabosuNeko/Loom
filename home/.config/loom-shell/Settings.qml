@@ -98,6 +98,12 @@ Singleton {
       property bool naturalScroll: false
       property bool tapToClick: true
       property bool leftHanded: false
+      // touchpad only
+      property real touchpadSpeed: 0
+      property bool tapDrag: true
+      property bool typingOff: true
+      property bool clickFingers: false
+      property bool edgeScroll: false
 
       // dwm layout (through xrdb)
       property real mfact: 0.55

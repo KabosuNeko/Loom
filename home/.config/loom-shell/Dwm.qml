@@ -18,6 +18,11 @@ Singleton {
   function view(tag) {
     Quickshell.execDetached(["xprop", "-root", "-f", "_DWM_VIEW", "32c", "-set", "_DWM_VIEW", String(tag)])
   }
+  // the next (1) or previous (-1) tag on the focused monitor: touchpad swipes (touchegg)
+  function stepTag(dir) {
+    const m = monitors.find(m => m.focused)
+    if (m) view(Parse.stepTag(m.tags, dir, 9))
+  }
   // dwm's layouts[] in Suckless/dwm/config.def.h, same order; boxes are [x, y, w, h] in 0..1 for the layout previews
   readonly property var layouts: [
     { name: "Tile", glyph: "󰙀", boxes: [[0, 0, .55, 1], [.55, 0, .45, .5], [.55, .5, .45, .5]] },

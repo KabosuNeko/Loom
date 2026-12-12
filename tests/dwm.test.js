@@ -8,6 +8,11 @@ assert.strictEqual(m[1].x, 1920); assert.strictEqual(m[1].urgent, 2); assert.str
 assert.strictEqual(parseMonitors("_DWM_MONITORS(CARDINAL) = 0, 0, 1920, 1080, 2, 3, 0, 1")[0].layout, -1)
 assert.deepStrictEqual(parseMonitors("_DWM_MONITORS:  not found."), [])
 assert.deepStrictEqual(parseMonitors("_DWM_MONITORS(CARDINAL) = 0, 0, x"), [])
+assert.strictEqual(stepTag(4, 1, 9), 3, "from tag 3 to 4 (0-based 2 to 3)")
+assert.strictEqual(stepTag(1, -1, 9), 8, "wraps back to the last tag")
+assert.strictEqual(stepTag(1 << 8, 1, 9), 0, "wraps on to the first")
+assert.strictEqual(stepTag(6, 1, 9), 2, "several viewed: from the lowest")
+assert.strictEqual(stepTag(0, 1, 9), 1, "none viewed: as if the first")
 console.log("dwm.js: ok")
 
 const k = parseKeys([

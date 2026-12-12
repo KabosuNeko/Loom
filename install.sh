@@ -72,6 +72,46 @@ else
     echo ":: yay not found — skipping package installation."
 fi
 
+# ─── Laptop extras ───────────────────────────────────────────────────────
+# asked with a default from what the machine reports: a battery means a laptop, the DMI vendor an ASUS
+is_laptop=n; ls /sys/class/power_supply/BAT* >/dev/null 2>&1 && is_laptop=y
+is_asus=n; grep -qi asus /sys/class/dmi/id/sys_vendor 2>/dev/null && is_asus=y
+ask() { # ask "question" default(y/n): returns 0 for yes
+    local hint=y/N a
+    [ "$2" = y ] && hint=Y/n
+    read -p "===> $1 ($hint): " a
+    [[ ${a:-$2} == [yY]* ]]
+}
+
+if ask "Set up laptop extras (touchpad gestures, battery charge limit)?" "$is_laptop"; then
+    if ask "Touchpad gestures with touchegg (3 fingers: tags, launcher, control center; 4: layouts)?" y; then
+        yay -S --needed --noconfirm touchegg && sudo systemctl enable --now touchegg.service \
+            && echo ":: touchegg on: log in again so .xinitrc starts its client."
+    fi
+    bat=$(ls -d /sys/class/power_supply/BAT* 2>/dev/null | head -n 1)
+    if [ -n "$bat" ] && [ -f "$bat/charge_control_end_threshold" ] && ask "Stop charging at 80% (longer battery life)?" y; then
+        if [ "$is_asus" = y ]; then
+            echo ":: ASUS: asusctl below keeps the limit (asusd restores its own on boot)."
+            asus_limit=80
+        else
+            # the kernel forgets the limit on each boot: udev sets it again when the battery appears
+            echo 'ACTION=="add", SUBSYSTEM=="power_supply", KERNEL=="BAT[0-9]*", ATTR{charge_control_end_threshold}="80"' \
+                | sudo tee /etc/udev/rules.d/99-loom-charge-limit.rules >/dev/null
+            echo 80 | sudo tee "$bat/charge_control_end_threshold" >/dev/null
+            echo ":: Charging stops at 80% (/etc/udev/rules.d/99-loom-charge-limit.rules)."
+        fi
+    fi
+fi
+
+if [ "$is_asus" = y ] && ask "ASUS laptop: install asusctl (keyboard backlight, fan curves, charge limit; from the AUR, builds for a while)?" y; then
+    if yay -S --needed --noconfirm asusctl && sudo systemctl enable --now asusd.service; then
+        [ -z "${asus_limit:-}" ] || asusctl -c "$asus_limit"
+        echo ":: asusctl ready: asusctl --help; its daemon is asusd."
+    else
+        echo "XXX [ERROR] asusctl failed to install; the rest goes on." >&2
+    fi
+fi
+
 # ─── Deploy dotfiles via GNU Stow ──────────────────────────────────────
 read -p "===> Deploy dotfiles via GNU Stow (symlinks)? (y/n): " confirm
 if [[ $confirm == [yY] ]]; then

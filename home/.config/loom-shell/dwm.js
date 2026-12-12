@@ -14,6 +14,13 @@ function parseMonitors(line) {
   return out
 }
 
+// the tag `dir` steps from the lowest viewed one in `mask`, wrapping round n tags
+function stepTag(mask, dir, n) {
+  let i = 0
+  while (i < n && !(mask & (1 << i))) i++
+  return ((i % n) + dir + n) % n
+}
+
 // dwm's config.h keys[] lines -> [{ keys: "Super+Shift+P", action: "cc open power" }]
 function parseKeys(src) {
   const mods = { MODKEY: "Super", ShiftMask: "Shift", ControlMask: "Ctrl", Mod1Mask: "Alt" }

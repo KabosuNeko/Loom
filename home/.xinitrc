@@ -25,6 +25,8 @@ command -v qt6ct >/dev/null && export QT_QPA_PLATFORMTHEME=qt6ct
 # XDG autostart entries (fcitx5, ...), switchable in Settings
 "$HOME/.local/bin/loom-autostart"
 xss-lock -- slock &
+# touchpad gestures (~/.config/touchegg): the client, talking to touchegg's system service
+command -v touchegg >/dev/null && touchegg &
 
 # loom-dwm-apply installs here and restarts it in place; /usr/local/bin/dwm is the fallback
 if [ -x "$HOME/.local/bin/dwm" ]; then exec "$HOME/.local/bin/dwm"; else exec dwm; fi

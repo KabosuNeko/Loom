@@ -15,8 +15,9 @@ The bar, control center, notifications, launcher and Settings come from `loom-sh
 What the shell does without extra daemons:
 
 - **Firefox theme** (`firefox/`): a compact, translucent `userChrome.css` whose colours follow the wallpaper live through pywalfox, and the `user.js` prefs it needs; `install.sh` links them into every Firefox profile.
+- **Touchpad gestures** (touchegg, `~/.config/touchegg/touchegg.conf`): three fingers left/right step through tags, up opens the launcher, down the control center; four fingers left/right change the layout.
 - **Keyboard** in the control center and Settings: Up/Down pick a page, Right (or Tab, Enter) goes into it, then Up/Down/Tab walk its controls, Enter/Space press them, Left/Right move sliders, and Left or Esc come back.
-- **Settings** (`Super+Shift+S`): appearance (wallpaper, fit, colour theme from the wallpaper or a preset, panel opacity, font, GTK/icon/cursor theme), bar widgets, size and scale, notifications, displays (xrandr, kept or reverted after 15 s, replayed at login), keyboard and pointer, dwm layout (master size, gaps, border), compositor (picom opacity, shadows, blur, fading, corners), screen locking and DPMS, default apps (`mimeapps.list`), startup apps (XDG autostart), audio devices and app volumes, network, Bluetooth, night light, updates, time zone, hostname and health checks. Saved in `~/.local/state/loom-shell/settings.json`.
+- **Settings** (`Super+Shift+S`): appearance (wallpaper, fit, colour theme from the wallpaper or a preset, panel opacity, font, GTK/icon/cursor theme), bar widgets, size and scale, notifications, displays (xrandr, kept or reverted after 15 s, replayed at login), keyboard, mouse and touchpad (speed, scrolling, tap, tap-and-drag, right click, off while typing, gestures), dwm layout (master size, gaps, border), compositor (picom opacity, shadows, blur, fading, corners), screen locking and DPMS, default apps (`mimeapps.list`), startup apps (XDG autostart), audio devices and app volumes, network, Bluetooth, night light, updates, time zone, hostname and health checks. Saved in `~/.local/state/loom-shell/settings.json`.
 - **Palette** from the wallpaper's dominant colours (Quickshell's `ColorQuantizer`, no pywal) or a preset theme: the shell, dwm's borders (`*color0..15` through xrdb), slock (`slock.init`, `slock.input`), kitty (`~/.config/kitty/loom-colors.conf`), fish (`~/.cache/loom/colors.fish`), and through pywal16 (its templates, rendered from the shell's palette) GTK, Qt (qt6ct), nvim, vesktop, btop and Firefox (pywalfox).
 - **Launcher** (`Super+D`): apps, windows, clipboard, repos, tmux and keybinds; `Tab` / `Shift+Tab` switch between them. Fuzzy matching (`ff` finds Firefox), the apps you open most listed first.
 - **Wallpaper picker** (`Super+Ctrl+W`): a strip along the bottom; the arrows preview each picture on the desktop and recolour the shell, `Enter` keeps it (and only then rewrites the palette for other programs), `Esc` puts the old one back.
@@ -43,8 +44,9 @@ chmod +x install.sh
 
 The script automates everything:
 1. Installs xlibre and all dependencies from `pkg.txt` (official repo + AUR via yay)
-2. Deploys dotfiles via GNU Stow (symlinks into `~/.config`, `~/.local/bin`, etc.)
-3. Builds and installs `dwm` and `slock` from source; the terminal is kitty (`~/.config/kitty`, colours from the shell)
+2. On a laptop (asked, the default from the machine): touchpad gestures (touchegg), charging stopped at 80% where the battery supports it, and on an ASUS asusctl (from the AUR)
+3. Deploys dotfiles via GNU Stow (symlinks into `~/.config`, `~/.local/bin`, etc.)
+4. Builds and installs `dwm` and `slock` from source; the terminal is kitty (`~/.config/kitty`, colours from the shell)
 
 Start your session with `startx` to launch dwm. `.xinitrc` runs `~/.local/bin/dwm` (installed there by `install.sh` and rebuilt by `loom-dwm-apply`, Super+Escape), else `/usr/local/bin/dwm`.
 
