@@ -44,7 +44,7 @@ The script automates everything:
 2. Deploys dotfiles via GNU Stow (symlinks into `~/.config`, `~/.local/bin`, etc.)
 3. Builds and installs `dwm` and `slock` from source; the terminal is kitty (`~/.config/kitty`, colours from the shell)
 
-Start your session with `startx` to launch dwm. `.xinitrc` runs `~/.local/bin/dwm` when `loom-dwm-apply` (Super+Escape) has installed one, else `/usr/local/bin/dwm`.
+Start your session with `startx` to launch dwm. `.xinitrc` runs `~/.local/bin/dwm` (installed there by `install.sh` and rebuilt by `loom-dwm-apply`, Super+Escape), else `/usr/local/bin/dwm`.
 
 ## Manual Setup
 
@@ -86,10 +86,9 @@ All dependencies are listed in [`pkg.txt`](pkg.txt).
 # Deploy configs via GNU Stow (symlinks)
 stow --restow --no-folding -t ~ home
 
-# Build suckless tools
-for tool in dwm slock; do
-    sudo make -C "Suckless/$tool" clean install
-done
+# Build suckless tools: dwm into ~/.local/bin (no root), slock setuid root (reads /etc/shadow)
+make -C Suckless/dwm clean install PREFIX="$HOME/.local"
+make -C Suckless/slock clean all && sudo make -C Suckless/slock install
 ```
 
 ### Daily Management

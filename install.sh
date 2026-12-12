@@ -161,13 +161,18 @@ fi
 read -p "===> Build and install suckless tools (dwm, slock)? (y/n): " confirm
 if [[ $confirm == [yY] ]]; then
     echo "==> Building suckless tools..."
-    for tool in dwm slock; do
-        echo "  -> Building $tool..."
-        if ! sudo make -C "$DOTDIR/Suckless/$tool" clean install; then
-            echo "XXX [ERROR] Failed to build $tool." >&2
-            exit 1
-        fi
-    done
+    # dwm goes to ~/.local/bin, where .xinitrc starts it and Super+Escape rebuilds it, no root needed;
+    # slock must be setuid root to read /etc/shadow, so it alone needs sudo
+    echo "  -> Building dwm..."
+    if ! make -C "$DOTDIR/Suckless/dwm" clean install PREFIX="$HOME/.local"; then
+        echo "XXX [ERROR] Failed to build dwm." >&2
+        exit 1
+    fi
+    echo "  -> Building slock..."
+    if ! { make -C "$DOTDIR/Suckless/slock" clean all && sudo make -C "$DOTDIR/Suckless/slock" install; }; then
+        echo "XXX [ERROR] Failed to build slock." >&2
+        exit 1
+    fi
 else
     echo ":: Skipping suckless tools build."
 fi
