@@ -136,6 +136,12 @@ Singleton {
 
   // per-part debounce: a Timer per group of keys
   Timer { id: input; interval: 400; onTriggered: root.applyInput() }
+  // X brings a new pointer or keyboard up with its defaults, and pacman's udev trigger re-adds every one: apply again
+  Process {
+    running: true
+    command: ["udevadm", "monitor", "--udev", "--subsystem-match=input"]
+    stdout: SplitParser { onRead: line => { if (line.includes(" add ")) input.restart() } }
+  }
   Timer { id: layout; interval: 400; onTriggered: root.applyLayout() }
   Timer { id: power; interval: 400; onTriggered: root.applyPower() }
   Timer { id: look; interval: 400; onTriggered: { root.applyCursor(); root.applyGtk() } }
