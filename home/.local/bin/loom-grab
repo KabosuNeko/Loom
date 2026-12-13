@@ -1,0 +1,103 @@
+#!/bin/sh
+# Screen and clipboard tools the launcher lists:
+#   text            a region's text (tesseract, English and Vietnamese) into the clipboard
+#   qr              a QR code in a region into the clipboard
+#   video | audio   the link in the clipboard, with yt-dlp, into ~/Downloads
+#   link            the link, magnet or .torrent in the clipboard in anpan (in kitty); video when anpan is missing
+#   send [file...]  files (picked when none are given) to another computer with croc: the code shows in a popup
+set -u
+note() { notify-send -a Loom -i "$1" "$2" "${3:-}"; }
+clip() { printf '%s' "$1" | xclip -selection clipboard; }
+
+# a region picked with slop into a temporary png; Esc leaves nothing
+region() {
+  f=$(mktemp --suffix=.png) || exit 1
+  trap 'rm -f "$f"' EXIT
+  # the launcher closes as this starts: let it leave the screen first
+  sleep 0.2
+  maim -s -u "$f" 2>/dev/null || exit 0
+}
+
+case "${1:-}" in
+text)
+  region
+  t=$(tesseract "$f" - -l eng+vie 2>/dev/null | sed -e 's/[[:space:]]*$//' | sed -e '/./,$!d')
+  [ -n "$t" ] || { note dialog-information "No text found"; exit 0; }
+  clip "$t"
+  note edit-copy "Text copied" "$(printf '%s' "$t" | head -n 3)"
+  ;;
+qr)
+  region
+  t=$(zbarimg -q --raw "$f" 2>/dev/null)
+  [ -n "$t" ] || { note dialog-information "No QR code found"; exit 0; }
+  clip "$t"
+  note edit-copy "QR code copied" "$t"
+  ;;
+link)
+  command -v anpan >/dev/null || exec "$0" video
+  url=$(xclip -o -selection clipboard 2>/dev/null | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
+  # what anpan's IsLikelyTarget takes starts downloading at once; anything else opens anpan, which offers a link
+  # found in the clipboard (Tab pastes it) or takes a search
+  case "$url" in
+  http://* | https://* | magnet:\?* | *.torrent | *.torrent\?*) exec kitty --class anpan -e anpan -- "$url" ;;
+  *) exec kitty --class anpan -e anpan ;;
+  esac
+  ;;
+video | audio)
+  url=$(xclip -o -selection clipboard 2>/dev/null)
+  case "$url" in
+  http://* | https://*) ;;
+  *) note dialog-warning "No link in the clipboard" "Copy a video or music link first."; exit 1 ;;
+  esac
+  mkdir -p "$HOME/Downloads"
+  note folder-download "Downloading $1" "$url"
+  if [ "$1" = audio ]; then set -- -x --audio-format mp3; else set -- -f "bv*+ba/b"; fi
+  if out=$(yt-dlp --no-playlist --print after_move:filepath -o "$HOME/Downloads/%(title)s.%(ext)s" "$@" -- "$url" 2>&1); then
+    note folder-download "Downloaded" "$(printf '%s' "$out" | tail -n 1)"
+  else
+    note dialog-error "Download failed" "$(printf '%s' "$out" | tail -n 1)"
+    exit 1
+  fi
+  ;;
+send)
+  shift
+  command -v croc >/dev/null || { note dialog-error "croc is not installed" "sudo pacman -S croc"; exit 1; }
+  if [ $# -eq 0 ]; then
+    picked=$(zenity --file-selection --multiple --separator='
+' --title="Send with croc") || exit 0
+    # one path a line: split on newlines only, no globbing
+    set -f
+    old=$IFS
+    IFS='
+'
+    # shellcheck disable=SC2086
+    set -- $picked
+    IFS=$old
+    set +f
+  fi
+  log=$(mktemp) || exit 1
+  trap 'rm -f "$log"' EXIT
+  croc send "$@" >"$log" 2>&1 &
+  pid=$!
+  code=
+  i=0
+  while [ -z "$code" ] && kill -0 "$pid" 2>/dev/null && [ "$i" -lt 150 ]; do
+    sleep 0.1
+    i=$((i + 1))
+    code=$(sed -n 's/.*Code is: *\([^ ]*\).*/\1/p' "$log" | head -n 1)
+  done
+  [ -n "$code" ] || { note dialog-error "croc did not start" "$(tail -n 1 "$log")"; kill "$pid" 2>/dev/null; exit 1; }
+  # croc on Linux and macOS takes the code from the environment, not the command line
+  clip "CROC_SECRET=\"$code\" croc"
+  qs ipc -p "$HOME/.config/loom-shell" call qr open "Sending $# file(s) with croc" "$code" \
+    "On the other computer: CROC_SECRET=\"$code\" croc (copied). On Windows: croc $code. Waits until it is received."
+  wait "$pid"
+  status=$?
+  qs ipc -p "$HOME/.config/loom-shell" call qr hide
+  if [ "$status" -eq 0 ]; then note document-send "Sent" "$*"; else note dialog-error "Not sent" "$(tail -n 1 "$log")"; exit 1; fi
+  ;;
+*)
+  echo "usage: loom-grab text|qr|link|video|audio|send [file...]" >&2
+  exit 2
+  ;;
+esac

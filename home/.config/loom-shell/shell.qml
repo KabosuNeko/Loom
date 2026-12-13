@@ -84,6 +84,11 @@ ShellRoot {
   }
 
   LazyLoader {
+    active: Panels.qr !== null
+    QrPopup { screen: root.focusedScreen }
+  }
+
+  LazyLoader {
     active: Panels.colorPicker
     ColorPicker { screen: root.focusedScreen }
   }
@@ -94,6 +99,13 @@ ShellRoot {
   }
 
   // qs ipc -p ~/.config/loom-shell call <target> <function>
+  // loom-grab send shows croc's code this way
+  IpcHandler {
+    target: "qr"
+    function open(title: string, text: string, hint: string): void { Panels.qr = { title: title, text: text, hint: hint } }
+    function hide(): void { Panels.qr = null }
+  }
+
   IpcHandler {
     target: "osd"
     function brightness(): void { Osd.brightness() }
@@ -108,6 +120,12 @@ ShellRoot {
   IpcHandler {
     target: "picker"
     function open(mode: string): void { Panels.openPicker(mode) }
+    // Alt+Tab from dwm: opens the window list on the previous window; while it is open, each press moves on
+    function alttab(dir: int): void {
+      if (Panels.picker === "windows" && Panels.altTab !== 0) { Panels.altTab += dir; return }
+      if (Panels.picker !== "windows") Panels.openPicker("windows")
+      Panels.altTab = dir
+    }
   }
 
   IpcHandler {

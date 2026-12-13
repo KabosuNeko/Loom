@@ -44,3 +44,9 @@ function dnsList(text) {
   const l = text.split(/[\s,]+/).filter(x => x !== "")
   return l.length > 0 && l.every(ipv4) ? l : null
 }
+
+// A Wi-Fi network as a QR code's text: phones join it when they scan it. \ ; , : " in names and keys are escaped
+function wifiQr(ssid, psk) {
+  const esc = s => s.replace(/([\\;,:"])/g, "\\$1")
+  return psk === "" ? "WIFI:T:nopass;S:" + esc(ssid) + ";;" : "WIFI:T:WPA;S:" + esc(ssid) + ";P:" + esc(psk) + ";;"
+}

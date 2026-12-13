@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Io
 
 // Puts the X session in the state Settings describes: at startup and after every change
 // (debounced, so a slider drag runs each tool once). Each part is one idempotent command.
@@ -77,11 +78,33 @@ Singleton {
        + '-e "s/^corner-radius = .*/corner-radius = $5;/" '
        + '-e "s/match = \\"focused\\"; opacity = [0-9.]*/match = \\"focused\\"; opacity = $6/" '
        + '-e "s/match = \\"!focused\\"; opacity = [0-9.]*/match = \\"!focused\\"; opacity = $7/" '
-       + '"$HOME/.config/picom/picom.conf" > "$8" || exit 1; '
+       + '"$HOME/.config/picom/picom.conf" | awk -v r="${10}" \'{ print } /per-app opacity from Settings/ { printf "%s", r }\' > "$8" || exit 1; '
        + 'p=$(pgrep -x picom | head -n1); if [ -n "$p" ] && tr "\\0" " " < "/proc/$p/cmdline" | grep -qF -- "--config $8"; then kill -USR1 "$p"; exit 0; fi; '
        + 'pkill -x picom; sleep 0.3; exec picom --config "$8"',
        b(s.picomEnabled), b(s.shadows), b(s.blur), b(s.fading), s.cornerRadius, s.activeOpacity.toFixed(2), s.inactiveOpacity.toFixed(2), picomState,
-       atStart ? "start" : "")
+       atStart ? "start" : "", Object.keys(s.appOpacity).filter(c => /^[\w. -]+$/.test(c))
+         .map(c => "    { match = \"class_g = '" + c + "'\"; opacity = " + (s.appOpacity[c] / 100).toFixed(2) + "; },\n").join(""))
+  }
+
+  // the launcher's "Window opacity": the focused window's app (WM_CLASS class) at n%, 100 back to the rules
+  function setFocusedOpacity(n) {
+    if (Dwm.recent.length === 0) return
+    focusedClass.exec(["xprop", "-id", String(Dwm.recent[0]), "WM_CLASS"])
+    focusedClass.percent = n
+  }
+  Process {
+    id: focusedClass
+    property int percent: 100
+    stdout: StdioCollector {
+      onStreamFinished: {
+        const c = text.match(/"[^"]*", "([^"]+)"/)?.[1]
+        if (!c) return
+        const o = Object.assign({}, root.s.appOpacity)
+        if (focusedClass.percent === 100) delete o[c]
+        else o[c] = focusedClass.percent
+        root.s.appOpacity = o
+      }
+    }
   }
 
   function applyDisplay() { if (s.displayArgs.length > 0) Quickshell.execDetached(["xrandr"].concat(s.displayArgs)) }
@@ -155,5 +178,6 @@ Singleton {
     function onBlurChanged() { picom.restart() }
     function onFadingChanged() { picom.restart() }
     function onCornerRadiusChanged() { picom.restart() }
+    function onAppOpacityChanged() { picom.restart() }
   }
 }

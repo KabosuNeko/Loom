@@ -84,6 +84,65 @@ ColumnLayout {
     Button { text: "Clear"; enabled: Clipboard.history.length > 0; onClicked: Clipboard.wipe() }
   }
 
+  // what can go: old package versions, packages nothing needs, the trash, yay's build cache
+  QtObject {
+    id: clean
+    property var sizes: ["", "", "", ""]
+    property var orphans: []
+    property string confirm: ""
+  }
+  Process {
+    id: measure
+    running: true
+    command: ["sh", "-c", 'printf "%s\\t%s\\t%s\\n" "$(paccache -d -k1 2>/dev/null | sed -n "s/.*disk space saved: \\(.*\\))/\\1/p")" '
+      + '"$(du -sh "$HOME/.local/share/Trash" 2>/dev/null | cut -f1)" "$(du -sh "$HOME/.cache/yay" 2>/dev/null | cut -f1)"; pacman -Qdtq 2>/dev/null']
+    stdout: StdioCollector {
+      onStreamFinished: {
+        const l = text.split("\n")
+        clean.sizes = l[0].split("\t")
+        clean.orphans = l.slice(1).filter(x => x !== "")
+      }
+    }
+  }
+  Process { id: cleaner; onExited: measure.running = true }
+  Timer { id: unconfirm; interval: 3000; onTriggered: clean.confirm = "" }
+  // a second press within 3 s does it: for what cannot be undone
+  function twice(what, cmd) {
+    if (clean.confirm !== what) { clean.confirm = what; unconfirm.restart(); return }
+    clean.confirm = ""
+    cleaner.exec(cmd)
+  }
+
+  T { text: "Clean up"; font.bold: true; Layout.topMargin: 6 }
+  Setting {
+    label: "Package cache"
+    hint: clean.sizes[0] ? "Old versions of installed packages and every uninstalled one: " + clean.sizes[0] + " to free (paccache)" : "Nothing to free"
+    Button { text: "Clean"; enabled: !!clean.sizes[0]; onClicked: cleaner.exec(["pkexec", "sh", "-c", "paccache -rk1; paccache -ruk0"]) }
+  }
+  Setting {
+    label: "Unused packages"
+    hint: clean.orphans.length === 0 ? "None: every dependency is still needed" : clean.orphans.length + " installed as dependencies that nothing needs now: " + clean.orphans.join(", ")
+    Button {
+      text: clean.confirm === "orphans" ? "Sure?" : "Remove"
+      enabled: clean.orphans.length > 0
+      onClicked: twice("orphans", ["pkexec", "pacman", "-Rns", "--noconfirm"].concat(clean.orphans))
+    }
+  }
+  Setting {
+    label: "Trash"
+    hint: clean.sizes[1] ? clean.sizes[1] + ", deleted for good" : "Empty"
+    Button {
+      text: clean.confirm === "trash" ? "Sure?" : "Empty"
+      enabled: !!clean.sizes[1]
+      onClicked: twice("trash", ["gio", "trash", "--empty"])
+    }
+  }
+  Setting {
+    label: "AUR build cache"
+    hint: clean.sizes[2] ? clean.sizes[2] + " of sources yay keeps after building" : "Empty"
+    Button { text: "Clean"; enabled: !!clean.sizes[2]; onClicked: cleaner.exec(["sh", "-c", 'rm -rf "$HOME/.cache/yay"/*']) }
+  }
+
   RowLayout {
     Layout.topMargin: 6
     T { text: "Health"; font.bold: true; Layout.fillWidth: true }

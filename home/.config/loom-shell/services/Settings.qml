@@ -137,6 +137,8 @@ Singleton {
       property bool blur: true
       property bool fading: true
       property int cornerRadius: 0
+      // WM_CLASS class -> opacity in percent, over the focused and unfocused opacity
+      property var appOpacity: ({})
 
       // power: minutes, 0 = never
       property int blankMinutes: 10

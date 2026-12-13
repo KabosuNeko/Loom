@@ -31,6 +31,10 @@ Singleton {
       done
       pgrep -f 'polkit-(gnome-authentication-agent|kde-authentication-agent|mate-authentication-agent)|lxqt-policykit-agent' >/dev/null \\
         && row ok "Polkit agent" "running" || row bad "Polkit agent" "not running: apps cannot ask for admin rights"
+      [ -n "$(swapon --show --noheadings 2>/dev/null)" ] && row ok "Swap" "$(swapon --show=NAME,SIZE --noheadings | tr -s ' ' | tr '\\n' ' ')" \\
+        || row warn "Swap" "none: memory running out kills apps instead of slowing down"
+      [ "$(timedatectl show -p NTPSynchronized --value 2>/dev/null)" = yes ] && row ok "Clock" "synchronized" \\
+        || row warn "Clock" "not synchronized: turn on Set time automatically above"
       n=$(journalctl -p 3 -b -q --no-pager 2>/dev/null | wc -l)
       [ "$n" -gt 0 ] && row warn "Errors this boot" "$n journal lines at priority err" || row ok "Journal" "no errors this boot"
     `]

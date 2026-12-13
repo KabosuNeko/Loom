@@ -48,6 +48,17 @@ imagemagick
 # file chooser for the account picture
 zenity
 xclip
+# launcher tools (loom-grab): text and QR codes from the screen, QR codes to show, links to download, files, emoji
+tesseract
+tesseract-data-eng
+tesseract-data-vie
+zbar
+qrencode
+yt-dlp
+plocate
+xdg-utils
+unicode-emoji
+croc
 
 # secrets for apps
 gnome-keyring

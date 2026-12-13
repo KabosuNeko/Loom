@@ -9,6 +9,8 @@ Singleton {
   id: root
 
   property var monitors: []
+  // window ids, the focused one first: the launcher's window list and Alt+Tab follow it
+  property var recent: []
 
   function monitorAt(screen) {
     return monitors.find(m => m.x === screen.x && m.y === screen.y) ?? null
@@ -60,5 +62,15 @@ Singleton {
     running: true
     command: ["xprop", "-root", "-spy", "_DWM_MONITORS"]
     stdout: SplitParser { onRead: line => root.monitors = Parse.parseMonitors(line) }
+  }
+  Process {
+    running: true
+    command: ["xprop", "-root", "-spy", "_NET_ACTIVE_WINDOW"]
+    stdout: SplitParser {
+      onRead: line => {
+        const id = parseInt(line.match(/0x[0-9a-f]+$/i)?.[0] ?? "0", 16)
+        if (id !== 0) root.recent = [id].concat(root.recent.filter(w => w !== id)).slice(0, 100)
+      }
+    }
   }
 }

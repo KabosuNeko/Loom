@@ -8,7 +8,12 @@ Singleton {
   property string ccPage: "home"
   // "" or the picker mode: apps, clipboard, keybinds, repos, tmux
   property string picker: ""
+  // non-zero while the window list was opened by Alt+Tab: how far it has moved (Shift+Alt+Tab goes back)
+  property int altTab: 0
+  onPickerChanged: if (picker !== "windows") altTab = 0
   property bool colorPicker: false
+  // { title, text, hint } shown as a QR code, or null
+  property var qr: null
   property bool wallpaperOpen: false
   // x of the bar's layout icon while its popup is open, else -1
   property real layoutAt: -1

@@ -4,7 +4,7 @@ const src = f => fs.readFileSync(__dirname + "/../home/.config/loom-shell/" + f,
 const lib = f => src("lib/" + f)
 const Qt = { Key_Up: 1, Key_Down: 2, Key_Left: 3, Key_Right: 4, Key_Tab: 5, Key_Backtab: 6, Key_Return: 7, Key_Enter: 8,
              Key_Escape: 9, Key_Space: 10, ShiftModifier: 0x02000000 }
-eval(lib("palette.js") + lib("xrandr.js") + lib("mimeapps.js") + lib("rank.js") + lib("nav.js") + lib("nmcli.js"))
+eval(lib("palette.js") + lib("xrandr.js") + lib("mimeapps.js") + lib("rank.js") + lib("nav.js") + lib("nmcli.js") + lib("calc.js") + lib("emoji.js"))
 
 // pywal16's output for a dark, muted wallpaper
 const wal = ["#161009", "#4F5532", "#3D4944", "#495651", "#55676A", "#616960", "#6A7B86", "#c4c3c1",
@@ -40,7 +40,27 @@ assert(cidr("10.0.0.2/24") && !cidr("10.0.0.2") && !cidr("10.0.0.2/33") && !cidr
 assert.deepStrictEqual(dnsList(" 1.1.1.1, 8.8.8.8 "), ["1.1.1.1", "8.8.8.8"])
 assert.strictEqual(dnsList("1.1.1.1 dns.google"), null)
 assert.strictEqual(dnsList("  "), null)
+assert.strictEqual(wifiQr("Cafe; 5G", 'p:a"ss'), 'WIFI:T:WPA;S:Cafe\\; 5G;P:p\\:a\\"ss;;')
+assert.strictEqual(wifiQr("Open", ""), "WIFI:T:nopass;S:Open;;")
 console.log("nmcli.js: ok")
+
+assert.strictEqual(calc("2+3*4"), 14)
+assert.strictEqual(calc("(2+3)*4"), 20)
+assert.strictEqual(calc("2^3^2"), 512)
+assert.strictEqual(calc("-2^2"), -4)
+assert.strictEqual(calc("10 % 4 - -1"), 3)
+assert.strictEqual(show(calc("0.1+0.2")), "0.3")
+assert.strictEqual(calc("1/0"), null)
+assert.strictEqual(calc("2+"), null)
+assert.strictEqual(calc("(1"), null)
+assert.strictEqual(calc("alert(1)"), null)
+assert(looksLikeMath("12 * 7") && looksLikeMath("(1+2)/3") && !looksLikeMath("42") && !looksLikeMath("firefox") && !looksLikeMath("x1+1"))
+console.log("calc.js: ok")
+
+assert.deepStrictEqual(parseEmoji("# group: Smileys\n1F600 ; fully-qualified # 😀 E1.0 grinning face\n263A ; unqualified # ☺ E0.6 smiling face\n"
+  + "1F44B 1F3FB ; fully-qualified # 👋🏻 E1.0 waving hand: light skin tone"),
+  [{ char: "😀", name: "grinning face" }, { char: "👋🏻", name: "waving hand: light skin tone" }])
+console.log("emoji.js: ok")
 
 const x = parseXrandr([
   "Screen 0: minimum 320 x 200, current 3840 x 1080, maximum 16384 x 16384",

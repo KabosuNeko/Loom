@@ -69,6 +69,16 @@ ColumnLayout {
         .sort((a, b) => (b.active - a.active) || a.name.localeCompare(b.name))
     }
   }
+  // the connected Wi-Fi's name and key, nmcli -g escaped like terse output, for a QR code a phone joins with
+  Process {
+    id: share
+    stdout: StdioCollector {
+      onStreamFinished: {
+        const v = text.split("\n").map(l => l.replace(/\\(.)/g, "$1"))
+        Panels.qr = { title: "Wi-Fi " + v[0], text: Nm.wifiQr(v[0], v[1] ?? ""), hint: "Scan with a phone camera to join this network" }
+      }
+    }
+  }
   Process {
     id: run
     stderr: StdioCollector { id: err }
@@ -97,7 +107,15 @@ ColumnLayout {
       label: modelData["GENERAL.CONNECTION"]
       hint: [modelData["GENERAL.DEVICE"], "IP " + (modelData["IP4.ADDRESS"] ?? "none"), "gateway " + (modelData["IP4.GATEWAY"] ?? "none"),
         "DNS " + (modelData["IP4.DNS"] ?? "none")].join("  ·  ")
-      T { text: modelData["GENERAL.TYPE"] === "wifi" ? "󰖩" : "󰈀"; color: Theme.dim }
+      RowLayout {
+        spacing: 8
+        Button {
+          visible: modelData["GENERAL.TYPE"] === "wifi"
+          text: "Share"
+          onClicked: share.exec(["nmcli", "-s", "-g", "802-11-wireless.ssid,802-11-wireless-security.psk", "connection", "show", modelData["GENERAL.CON-UUID"]])
+        }
+        T { text: modelData["GENERAL.TYPE"] === "wifi" ? "󰖩" : "󰈀"; color: Theme.dim }
+      }
     }
   }
 

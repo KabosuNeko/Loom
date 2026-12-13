@@ -45,8 +45,9 @@ Quick toggles, audio, network, Bluetooth, media, notifications, calendar and wea
 #### Settings
 <kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>S</kbd><br/>
 Wallpaper and theme, bar, notifications (position, sound, per app), displays (brightness, scale, night light hours),
-input, layout and compositor, shortcuts, power (lid, power button, battery levels, suspend when locked), apps, audio,
-network (DNS, IP, saved networks), Bluetooth (paired devices, pairing), capture, updates, account, system.
+input, layout and compositor, power (lid, power button, battery levels, suspend when locked), apps, audio,
+network (DNS, IP, saved networks, share as QR), Bluetooth (paired devices, pairing), capture, updates, account,
+system (clean up caches, unused packages and the trash; health checks).
 
 <img src="https://github.com/user-attachments/assets/86a28017-4de5-4c47-a830-38ee292bbb9d" alt="Settings" width="100%" />
 
@@ -57,8 +58,10 @@ network (DNS, IP, saved networks), Bluetooth (paired devices, pairing), capture,
 
 #### Launcher
 <kbd>Super</kbd> <kbd>D</kbd><br/>
-Apps, windows, clipboard, repos, tmux sessions and keybinds. <kbd>Tab</kbd> switches mode; fuzzy matching, most used
-apps first.
+Apps, windows, files, clipboard, emoji, repos, tmux sessions and keybinds. <kbd>Tab</kbd> switches mode; fuzzy
+matching, most used first. Type `12*7` for a calculator. Tools in the apps list: text or a QR code from the screen,
+the clipboard as a QR code, video or audio from a copied link, files to another computer (croc; <kbd>Shift</kbd>
+<kbd>Enter</kbd> in Files), window opacity per app.
 
 <img src="https://github.com/user-attachments/assets/32d21e55-f4e0-43a3-8676-3df9f471e9b9" alt="Launcher" width="100%" />
 
@@ -192,7 +195,10 @@ and loom-shell draws the bar and every panel from that. The trade is a Qt stack,
 | <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>P</kbd> | Power menu | <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>R</kbd> | Start / stop recording |
 | <kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>W</kbd> | Wallpaper picker | <kbd>Super</kbd> <kbd>Escape</kbd> | Rebuild and restart dwm |
 | <kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>W</kbd> | Random wallpaper | <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>Q</kbd> | Quit dwm |
-| <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>V</kbd> / <kbd>C</kbd> | Clipboard / wipe it |  |  |
+| <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>V</kbd> / <kbd>C</kbd> | Clipboard / wipe it | <kbd>Alt</kbd> <kbd>Tab</kbd> | Previous window (hold Alt, Tab on) |
+| <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>F</kbd> | Find a file | <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>T</kbd> | Copy text from the screen (OCR) |
+| <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>M</kbd> | Emoji | <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>X</kbd> | Scan a QR code on the screen |
+| <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>U</kbd> | Send files (croc) | <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>Y</kbd> | Open the copied link in anpan |
 
 ## dwm and slock
 

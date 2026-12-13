@@ -68,5 +68,29 @@ ColumnLayout {
     label: "Rounded corners"
     Range { value: s.cornerRadius; from: 0; to: 16; suffix: " px"; onMoved: v => s.cornerRadius = v }
   }
+
+  T { text: "App opacity"; font.bold: true; Layout.topMargin: 6 }
+  T {
+    Layout.fillWidth: true
+    text: "Set from the launcher (Window opacity) on the focused app; over the opacities above"
+    color: Theme.dim
+    size: -2
+  }
+  Repeater {
+    model: Object.keys(s.appOpacity).sort()
+    Setting {
+      id: app
+      required property string modelData
+      label: modelData
+      RowLayout {
+        spacing: 8
+        Range { value: s.appOpacity[app.modelData]; from: 20; to: 100; step: 5; suffix: "%"; onMoved: v => s.appOpacity = Object.assign({}, s.appOpacity, { [app.modelData]: v }) }
+        Button {
+          text: "Remove"
+          onClicked: { const o = Object.assign({}, s.appOpacity); delete o[app.modelData]; s.appOpacity = o }
+        }
+      }
+    }
+  }
   Item { Layout.fillHeight: true }
 }
