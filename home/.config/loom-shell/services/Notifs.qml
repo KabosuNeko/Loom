@@ -34,6 +34,8 @@ Singleton {
     onNotification: n => {
       n.tracked = true
       n.closed.connect(() => root.hidePopup(n))
+      // kept across a shell reload: already shown once, stays in the history only
+      if (n.lastGeneration) return
       const critical = n.urgency === NotificationUrgency.Critical
       if (critical || (!root.dnd && !Settings.s.mutedApps.includes(n.appName))) {
         root.popups = root.popups.concat([n])

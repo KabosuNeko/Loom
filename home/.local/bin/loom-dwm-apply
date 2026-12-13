@@ -15,17 +15,18 @@ fi
 pid=$(pgrep -x -u "$(id -u)" dwm | head -n 1)
 case $(readlink "/proc/$pid/exe" 2>/dev/null) in
 "$HOME/.local/bin/dwm"*)
-	wm() { xprop -root _NET_SUPPORTING_WM_CHECK 2>/dev/null | grep -o '0x[0-9a-f]*'; }
-	old=$(wm)
+	# make install replaced the binary, so the running dwm's exe reads "... (deleted)" until it execs the new one;
+	# its check window cannot tell: X may hand the new dwm the same window id
+	stale() { case $(readlink "/proc/$pid/exe" 2>/dev/null) in *" (deleted)") return 0 ;; esac; return 1; }
 	kill -HUP "$pid"
 	# dwm leaves its event loop at the next X event: send one
 	xprop -root -f _DWM_WAKE 32c -set _DWM_WAKE 1
-	# the new dwm makes a new check window; then the shell must still answer, since dwm's shortcuts go through qs ipc
+	# then the shell must still answer, since dwm's shortcuts go through qs ipc
 	i=0
-	while [ "$i" -lt 30 ] && [ "$(wm)" = "$old" ]; do sleep 0.1; i=$((i + 1)); done
+	while [ "$i" -lt 30 ] && stale; do sleep 0.1; i=$((i + 1)); done
 	if ! kill -0 "$pid" 2>/dev/null; then
 		problem="dwm exited instead of restarting"
-	elif [ "$(wm)" = "$old" ]; then
+	elif stale; then
 		problem="dwm did not restart within 3 s"
 	elif ! timeout 3 qs ipc -p "$HOME/.config/loom-shell" show >/dev/null 2>&1; then
 		problem="dwm restarted, but the shell does not answer: shortcuts that open panels will not work"
