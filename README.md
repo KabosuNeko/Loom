@@ -74,7 +74,7 @@ per app.
 <kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>W</kbd><br/>
 Arrows preview each picture live and recolour the shell, <kbd>Enter</kbd> keeps it, <kbd>Esc</kbd> puts the old one back.
 
-<img src="https://github.com/user-attachments/assets/ab3d3cf0-05fc-4d96-924e-acc58247ec79" alt="Wallpaper picker" width="100%" />
+<img src="https://github.com/user-attachments/assets/6b42965c-c006-4b30-b70a-a315afb45b7f" alt="Wallpaper picker" width="100%" />
 
 </td>
 </tr>
@@ -84,7 +84,7 @@ Arrows preview each picture live and recolour the shell, <kbd>Enter</kbd> keeps 
 #### Layouts
 13 dwm layouts with gaps; click the layout icon on the bar for the picker, master size and gaps.
 
-<img src="https://github.com/user-attachments/assets/ab78ada8-a7fe-4233-b791-99c8ec3f5e16" alt="Layout popup" width="100%" />
+<img src="https://github.com/user-attachments/assets/2b4a6a7f-c56c-452f-843f-30eb286034fb" alt="Layout popup switching layouts" width="100%" />
 
 </td>
 <td valign="top">
