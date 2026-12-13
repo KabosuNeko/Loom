@@ -23,7 +23,7 @@ An Arch Linux desktop: patched **dwm** on X11, **slock**, and **loom-shell**, a 
 control center, launcher, notifications and Settings.<br/>
 **Every colour follows the wallpaper.**
 
-[Features](#features) - [Install](#install) - [Good to know](#good-to-know) - [Keys](#keys) - [dwm and slock](#dwm-and-slock) - [Hacking](#hacking)
+[Features](#features) - [Install](#install) - [Good to know](#good-to-know) - [Keys](#keys) - [dwm and slock](#dwm-and-slock) - [Credits](#credits) - [Hacking](#hacking)
 
 </div>
 
@@ -34,94 +34,93 @@ control center, launcher, notifications and Settings.<br/>
 <td width="50%" valign="top">
 
 #### Control center
-<kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>C</kbd><br/>
-Quick toggles, audio, network, Bluetooth, media, notifications, calendar and weather, system monitor, power.
-
 <img src="https://github.com/user-attachments/assets/1ffffde4-3274-47de-9e0b-0b7dc04fae49" alt="Control center" width="100%" />
+
+<kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>C</kbd>: toggles, audio, network, Bluetooth, media, calendar, weather, monitor, power.
 
 </td>
 <td width="50%" valign="top">
 
 #### Settings
-<kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>S</kbd><br/>
-Most used pages first: network (DNS, IP, saved networks, share Wi-Fi as a QR code), Bluetooth (pairing, paired
-devices), audio, displays (brightness, scale, night light hours), wallpaper and theme, notifications (position,
-sound, per app), power (lid, power button, battery levels, suspend when locked), bar, input, windows (layout,
-compositor, opacity per app), apps, capture, account, updates, system (clean up caches, unused packages and the
-trash; health checks).
-
 <img src="https://github.com/user-attachments/assets/7865e43e-df5b-46c0-8b23-41706cb90873" alt="Settings" width="100%" />
 
+<kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>S</kbd>: every setting in detail, most used pages first.
+
 </td>
 </tr>
 <tr>
-<td valign="top">
+<td width="50%" valign="top">
 
 #### Launcher
-<kbd>Super</kbd> <kbd>D</kbd><br/>
-Apps, windows, files, clipboard, emoji, repos, tmux sessions and keybinds. <kbd>Tab</kbd> switches mode. Fuzzy
-matching, app keywords too ("browser" finds Firefox); what you use often and lately comes first. Type `12*7` for a
-calculator. Tools in the apps list: text or a QR code from the screen, the clipboard as a QR code, video or audio
-from a copied link, files to another computer (croc; <kbd>Shift</kbd> <kbd>Enter</kbd> in Files), window opacity
-per app.
-
 <img src="https://github.com/user-attachments/assets/57a71eb5-612a-4b8e-9484-85779bbcda25" alt="Launcher" width="100%" />
 
+<kbd>Super</kbd> <kbd>D</kbd>: apps, windows, files, clipboard, emoji, keybinds and tools; a calculator too.
+
 </td>
-<td valign="top">
+<td width="50%" valign="top">
 
 #### Wallpaper picker
-<kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>W</kbd><br/>
-Arrows preview each picture live and recolour the shell, <kbd>Enter</kbd> keeps it, <kbd>Esc</kbd> puts the old one back.
-
 <img src="https://github.com/user-attachments/assets/6b42965c-c006-4b30-b70a-a315afb45b7f" alt="Wallpaper picker" width="100%" />
 
+<kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>W</kbd>: each picture previews live and recolours everything; <kbd>Esc</kbd> puts the old one back.
+
 </td>
 </tr>
 <tr>
-<td valign="top">
+<td width="50%" valign="top">
 
 #### Layouts
-13 dwm layouts with gaps; click the layout icon on the bar for the picker, master size and gaps.
-
 <img src="https://github.com/user-attachments/assets/2b4a6a7f-c56c-452f-843f-30eb286034fb" alt="Layout popup switching layouts" width="100%" />
 
+13 dwm layouts with gaps; the layout icon on the bar opens the picker, master size and gaps.
+
 </td>
-<td valign="top">
+<td width="50%" valign="top">
 
 #### Notifications and OSD
-Notifications with actions and history; volume and brightness take the centre of the bar for a moment.
-
 <img src="https://github.com/user-attachments/assets/6d05af8f-8f00-4c5f-9ee9-d957247a1425" alt="Brightness OSD in the bar" width="100%" />
+
+Notifications with actions and history; volume and brightness take the centre of the bar for a moment.
 
 </td>
 </tr>
 <tr>
-<td valign="top">
+<td width="50%" valign="top">
 
 #### Firefox
-A compact, translucent theme in `firefox/`; pywalfox recolours it with every wallpaper.
+<img src="https://github.com/user-attachments/assets/a799a3b9-34b7-41c8-a725-b4a9f73760b0" alt="Firefox following the wallpaper" width="100%" />
 
-<img src="https://github.com/user-attachments/assets/9fcda2d0-42c7-4996-a78d-ff665dcf818d" alt="Firefox following the wallpaper" width="100%" />
+A compact, translucent theme in <code>firefox/</code>; pywalfox recolours it with every wallpaper.
 
 </td>
-<td valign="top">
+<td width="50%" valign="top">
 
 #### Lock screen
-slock, drawn by Loom: the wallpaper blurred and dimmed, time and date, a dot per key, Caps Lock warning.
+<img src="https://github.com/user-attachments/assets/adc6f983-4ac7-4218-a017-101f75d0dc02" alt="Lock screen" width="100%" />
 
-<img src="https://github.com/user-attachments/assets/f0d37b13-0d67-49b0-9839-98ef142c7954" alt="Lock screen" width="100%" />
+slock, drawn by Loom: the wallpaper blurred, time and date, a dot per key, Caps Lock warning.
 
 </td>
 </tr>
 </table>
 
+- **Launcher**: <kbd>Tab</kbd> switches mode (apps, windows, files, clipboard, emoji, repos, tmux sessions, keybinds).
+  Fuzzy matching, app keywords too ("browser" finds Firefox); what you use often and lately comes first. Type `12*7`
+  to calculate. Tools: text or a QR code from the screen, the clipboard as a QR code, video or audio from a copied
+  link, files to another computer with croc (<kbd>Shift</kbd> <kbd>Enter</kbd> in Files), window opacity per app.
+- **Settings**: network (DNS, IP, saved networks, Wi-Fi as a QR code), Bluetooth, audio, displays (brightness,
+  scale, night light), wallpaper and theme, notifications (position, sound, per app), power (lid, power button,
+  battery levels), bar, input, windows (layout, compositor, opacity per app), apps, capture, account, updates,
+  system (clean up caches, unused packages and the trash; health checks).
 - **Palette**: pywal16 reads the wallpaper, the shell lifts the accents to stay readable, then colours the shell, dwm, slock, kitty, fish, GTK, Qt, nvim, btop, vesktop and Firefox. Preset themes too.
 - **Capture**: <kbd>Print</kbd> frosts the screen while you pick a region, saved and copied; <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>R</kbd> records with gpu-screen-recorder.
 - **Gestures**: three fingers for tags, launcher and control center, four for layouts (touchegg).
 - **Keyboard first**: every panel and Settings page works without a mouse.
 
 ## Install
+
+Needs Arch Linux or an Arch-based distro (CachyOS, EndeavourOS) on X11; no dedicated GPU needed. Laptops get
+touchpad gestures and a charge limit on top.
 
 ```bash
 git clone https://github.com/KabosuNeko/Loom.git ~/Loom
@@ -151,6 +150,22 @@ ln -sfn ../Loom/home/.config/loom-shell ~/.config/loom-shell   # the shell as on
 make -C Suckless/dwm clean install PREFIX="$HOME/.local"
 make -C Suckless/slock clean all && sudo make -C Suckless/slock install
 ```
+
+</details>
+
+<details>
+<summary><b>Uninstall</b></summary>
+
+```bash
+cd ~/Loom
+stow -D -t ~ home && rm ~/.config/loom-shell                  # dotfiles and the shell
+make -C Suckless/dwm uninstall PREFIX="$HOME/.local"
+sudo make -C Suckless/slock uninstall
+find ~/.mozilla/firefox ~/.config/mozilla/firefox -lname "$HOME/Loom/firefox/*" -delete 2>/dev/null   # Firefox theme
+sudo rm -f /etc/udev/rules.d/99-loom-charge-limit.rules        # only if you set a charge limit
+```
+
+A Firefox profile's own `userChrome.css` was kept as `.bak` next to it; rename it back. Packages stay installed.
 
 </details>
 
@@ -212,6 +227,12 @@ The diffs are in [`Suckless/dwm/patches`](Suckless/dwm/patches).
 
 slock is Loom's own lock screen: the wallpaper blurred and dimmed, time and date, a dot per typed key, wrong
 password and Caps Lock warnings, in the palette's colours.
+
+## Credits
+
+[suckless](https://suckless.org) for dwm and slock, and the authors of the dwm patches above;
+[Quickshell](https://quickshell.org) for the shell; [pywal16](https://github.com/eylles/pywal16) and
+[pywalfox](https://github.com/Frewacom/pywalfox) for the colours; [XLibre](https://github.com/X11Libre/xserver) for X11.
 
 ## Hacking
 
