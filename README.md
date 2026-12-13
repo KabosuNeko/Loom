@@ -23,7 +23,7 @@ An Arch Linux desktop: patched **dwm** on X11, **slock**, and **loom-shell**, a 
 control center, launcher, notifications and Settings.<br/>
 **Every colour follows the wallpaper.**
 
-<img src="https://github.com/user-attachments/assets/1c397dd5-e738-483f-830a-6624f4bd9683" alt="Loom desktop: Firefox, nvim and cava tiled under the bar" width="100%" />
+<img src="https://github.com/user-attachments/assets/245908e9-7df8-4a99-91f4-8a5b884488a7" alt="Loom desktop: Firefox, nvim and cava tiled under the bar" width="100%" />
 
 [Features](#features) - [Install](#install) - [Good to know](#good-to-know) - [Keys](#keys) - [dwm and slock](#dwm-and-slock) - [Credits](#credits) - [Hacking](#hacking)
 
@@ -36,7 +36,7 @@ control center, launcher, notifications and Settings.<br/>
 <td width="50%" valign="top">
 
 #### Control center
-<img src="https://github.com/user-attachments/assets/1ffffde4-3274-47de-9e0b-0b7dc04fae49" alt="Control center" width="100%" />
+<img src="https://github.com/user-attachments/assets/3e656497-bf5f-47fc-8311-66a96e92acd8" alt="Control center" width="100%" />
 
 <kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>C</kbd>: toggles, audio, network, Bluetooth, media, calendar, weather, monitor, power.
 
@@ -44,7 +44,7 @@ control center, launcher, notifications and Settings.<br/>
 <td width="50%" valign="top">
 
 #### Settings
-<img src="https://github.com/user-attachments/assets/7865e43e-df5b-46c0-8b23-41706cb90873" alt="Settings" width="100%" />
+<img src="https://github.com/user-attachments/assets/96e230fe-ff04-4357-9d16-bc773a288a0f" alt="Settings" width="100%" />
 
 <kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>S</kbd>: every setting in detail, most used pages first.
 
@@ -54,7 +54,7 @@ control center, launcher, notifications and Settings.<br/>
 <td width="50%" valign="top">
 
 #### Launcher
-<img src="https://github.com/user-attachments/assets/57a71eb5-612a-4b8e-9484-85779bbcda25" alt="Launcher" width="100%" />
+<img src="https://github.com/user-attachments/assets/2b40721c-5c48-4c4e-97af-5bc01bae58d5" alt="Launcher" width="100%" />
 
 <kbd>Super</kbd> <kbd>D</kbd>: apps, windows, files, clipboard, emoji, keybinds and tools; a calculator too.
 
@@ -62,7 +62,7 @@ control center, launcher, notifications and Settings.<br/>
 <td width="50%" valign="top">
 
 #### Wallpaper picker
-<img src="https://github.com/user-attachments/assets/6b42965c-c006-4b30-b70a-a315afb45b7f" alt="Wallpaper picker" width="100%" />
+<img src="https://github.com/user-attachments/assets/abba88bc-e9a6-4546-ac0e-428da960747c" alt="Wallpaper picker" width="100%" />
 
 <kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>W</kbd>: each picture previews live and recolours everything; <kbd>Esc</kbd> puts the old one back.
 
@@ -72,7 +72,7 @@ control center, launcher, notifications and Settings.<br/>
 <td width="50%" valign="top">
 
 #### Layouts
-<img src="https://github.com/user-attachments/assets/2b4a6a7f-c56c-452f-843f-30eb286034fb" alt="Layout popup switching layouts" width="100%" />
+<img src="https://github.com/user-attachments/assets/fd88cc4b-d9da-4f20-8d3a-d42eeea24bd2" alt="Layout popup switching layouts" width="100%" />
 
 13 dwm layouts with gaps; the layout icon on the bar opens the picker, master size and gaps.
 
@@ -80,7 +80,7 @@ control center, launcher, notifications and Settings.<br/>
 <td width="50%" valign="top">
 
 #### Notifications and OSD
-<img src="https://github.com/user-attachments/assets/6d05af8f-8f00-4c5f-9ee9-d957247a1425" alt="Brightness OSD in the bar" width="100%" />
+<img src="https://github.com/user-attachments/assets/d5ca69aa-5732-4be8-a7ce-38421a692b02" alt="Brightness OSD in the bar" width="100%" />
 
 Notifications with actions and history; volume and brightness take the centre of the bar for a moment.
 
@@ -90,7 +90,7 @@ Notifications with actions and history; volume and brightness take the centre of
 <td width="50%" valign="top">
 
 #### Firefox
-<img src="https://github.com/user-attachments/assets/a799a3b9-34b7-41c8-a725-b4a9f73760b0" alt="Firefox following the wallpaper" width="100%" />
+<img src="https://github.com/user-attachments/assets/d4585deb-848f-4e64-93b3-173daf0a5d64" alt="Firefox following the wallpaper" width="100%" />
 
 A compact, translucent theme in <code>firefox/</code>; pywalfox recolours it with every wallpaper.
 
@@ -98,7 +98,7 @@ A compact, translucent theme in <code>firefox/</code>; pywalfox recolours it wit
 <td width="50%" valign="top">
 
 #### Lock screen
-<img src="https://github.com/user-attachments/assets/adc6f983-4ac7-4218-a017-101f75d0dc02" alt="Lock screen" width="100%" />
+<img src="https://github.com/user-attachments/assets/9be26900-eb31-40e8-a716-9ae79aee704e" alt="Lock screen" width="100%" />
 
 slock, drawn by Loom: the wallpaper blurred, time and date, a dot per key, Caps Lock warning.
 
