@@ -3,9 +3,9 @@
 # Run from a terminal (the shell's Updates page opens one): slock asks for sudo, dwm restarts in place.
 set -eu
 
-repo=$(readlink -f "$HOME/.config/loom-shell")/../../..
+# this script is a link into the repo's home/.local/bin
+repo=$(cd "$(dirname "$(readlink -f "$0")")/../../.." && pwd)
 cd "$repo"
-repo=$(pwd)
 
 if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
 	echo "Loom has uncommitted changes in $repo: commit or stash them first." >&2
@@ -14,6 +14,12 @@ fi
 
 git pull --ff-only
 stow --restow --no-folding -t "$HOME" home
+# the shell as one folder link (stow ignores it), so files added to the repo show up without a restow;
+# an older install's folder of per-file links is cleared first, anything else in it is left alone
+s="$HOME/.config/loom-shell"
+if [ -d "$s" ] && [ ! -L "$s" ]; then find "$s" -type l -delete; find "$s" -depth -type d -empty -delete; fi
+if [ -e "$s" ] && [ ! -L "$s" ]; then echo "$s holds files of its own: move them, then run this again." >&2; exit 1; fi
+ln -sfn "$(realpath --relative-to="$HOME/.config" "$repo/home/.config/loom-shell")" "$s"
 
 echo "== slock"
 (cd Suckless/slock && make && sudo make install)

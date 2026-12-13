@@ -117,12 +117,18 @@ if ask "Deploy dotfiles via GNU Stow (symlinks)?" n; then
     echo ":: Deploying configs and scripts to \$HOME via stow..."
     cd "$DOTDIR"
     if stow --restow --no-folding -t "$HOME" home; then
+        # the shell as one folder link (stow ignores it), so files added to the repo show up without a restow;
+        # an older install's folder of per-file links is cleared first, anything else in it is left alone
+        s="$HOME/.config/loom-shell"
+        if [ -d "$s" ] && [ ! -L "$s" ]; then find "$s" -type l -delete; find "$s" -depth -type d -empty -delete; fi
+        if [ -e "$s" ] && [ ! -L "$s" ]; then echo "$s holds files of its own: move them, then run this again." >&2; exit 1; fi
+        ln -sfn "$(realpath --relative-to="$HOME/.config" "$DOTDIR/home/.config/loom-shell")" "$s"
         echo ":: Stow deployment complete."
     else
         echo "XXX [ERROR] Stow deployment failed." >&2
         exit 1
     fi
-    echo ":: Later: loom-update pulls, restows and rebuilds; cd $DOTDIR && stow -D -t \$HOME home removes the links."
+    echo ":: Later: loom-update pulls, restows and rebuilds; cd $DOTDIR && stow -D -t \$HOME home and rm ~/.config/loom-shell remove the links."
 else
     echo ":: Skipping dotfiles deployment."
 fi

@@ -19,7 +19,8 @@ Delete dead code, stale comments and files you make obsolete in the same change.
 ## Layout
 
 ```
-home/                 stowed into ~ (stow --restow --no-folding -t ~ home); ~/.config/loom-shell links here
+home/                 stowed into ~ (stow --restow --no-folding -t ~ home); ~/.config/loom-shell is one
+                      folder link here, made by install.sh and loom-update (home/.stow-local-ignore)
   .config/loom-shell/ the shell; QML imports a folder as `import qs.<folder>`
     shell.qml         the bar per screen, panel loaders, every IPC target
     services/         singletons, no UI (Settings, Theme, Scheme, Session, Panels, Dwm, ...)

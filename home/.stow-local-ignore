@@ -1,0 +1,2 @@
+# loom-shell is linked as one folder by install.sh and loom-update: new files show up without a restow
+^/\.config/loom-shell$
