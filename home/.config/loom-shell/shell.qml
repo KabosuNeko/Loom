@@ -19,18 +19,29 @@ ShellRoot {
   readonly property var session: Session
   readonly property var wallpaper: Wallpaper
 
-  // warn once per discharge at 15% and then 5%; plugging in re-arms both
+  // warn once per discharge at the low and then the critical level (Settings > Power); plugging in re-arms both
   property int batteryWarnedAt: 101
   readonly property var battery: UPower.displayDevice
   function checkBattery(): void {
     if (!battery?.isLaptopBattery) return
     if (battery.state === UPowerDeviceState.Charging || battery.state === UPowerDeviceState.FullyCharged) { batteryWarnedAt = 101; return }
     const level = Math.round(battery.percentage * 100)
-    const mark = Battery.warningMark(level, batteryWarnedAt)
+    const s = Settings.s
+    const mark = Battery.warningMark(level, batteryWarnedAt, s.batteryLow, s.batteryCritical)
     if (mark === 0) return
     batteryWarnedAt = mark
-    Quickshell.execDetached(["notify-send", "-u", mark === 5 ? "critical" : "normal", "-i", mark === 5 ? "battery-caution" : "battery-low",
-                             mark === 5 ? "Battery critical" : "Battery low", level + "% left. Plug in the charger."])
+    const critical = mark === s.batteryCritical
+    const act = critical && s.batteryAction !== "none"
+    Quickshell.execDetached(["notify-send", "-u", critical ? "critical" : "normal", "-i", critical ? "battery-caution" : "battery-low",
+                             critical ? "Battery critical" : "Battery low",
+                             level + "% left. " + (act ? (s.batteryAction === "suspend" ? "Suspending" : "Shutting down") + " in a minute." : "Plug in the charger.")])
+    if (act) batteryAct.restart()
+  }
+  // a minute to plug in before the critical-battery action
+  Timer {
+    id: batteryAct
+    interval: 60000
+    onTriggered: if (root.battery?.state === UPowerDeviceState.Discharging) Quickshell.execDetached(["systemctl", Settings.s.batteryAction])
   }
   Connections {
     target: root.battery

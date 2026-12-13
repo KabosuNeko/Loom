@@ -84,10 +84,21 @@ Singleton {
       // notifications
       property bool dnd: false
       property int popupSeconds: 5
+      // top-right, top-left, bottom-right or bottom-left
+      property string popupPosition: "top-right"
+      property bool notifySound: false
+      // app names (as they send them) whose notifications skip the popup and only land in the history
+      property var mutedApps: []
 
       // night light and weather; an empty location lets wttr.in place you by IP
       property bool nightLight: true
       property int nightTemperature: 4500
+      // sun: sunset to sunrise at the weather location; hours: nightStart to nightEnd (HH:MM); always
+      property string nightSchedule: "sun"
+      property string nightStart: "19:00"
+      property string nightEnd: "06:30"
+      // Xft.dpi for apps started after a change: 96 is 100%
+      property int dpi: 96
       property string weatherLocation: "Ho Chi Minh City"
       property string weatherUnit: "C"
       property int weatherMinutes: 60
@@ -130,6 +141,12 @@ Singleton {
       // power: minutes, 0 = never
       property int blankMinutes: 10
       property int screenOffMinutes: 15
+      // after the screen locked (loom-lock reads it from this file)
+      property int suspendMinutes: 0
+      // battery levels warned about, and what happens at the critical one: none, suspend or poweroff
+      property int batteryLow: 15
+      property int batteryCritical: 5
+      property string batteryAction: "suspend"
     }
   }
 

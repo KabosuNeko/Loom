@@ -44,8 +44,9 @@ Quick toggles, audio, network, Bluetooth, media, notifications, calendar and wea
 
 #### Settings
 <kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>S</kbd><br/>
-Wallpaper and theme, bar, notifications, displays, input, layout and compositor, power, apps, audio, network
-(DNS, IP, saved networks), Bluetooth (paired devices, pairing), capture, updates, system.
+Wallpaper and theme, bar, notifications (position, sound, per app), displays (brightness, scale, night light hours),
+input, layout and compositor, shortcuts, power (lid, power button, battery levels, suspend when locked), apps, audio,
+network (DNS, IP, saved networks), Bluetooth (paired devices, pairing), capture, updates, account, system.
 
 <img src="https://github.com/user-attachments/assets/86a28017-4de5-4c47-a830-38ee292bbb9d" alt="Settings" width="100%" />
 

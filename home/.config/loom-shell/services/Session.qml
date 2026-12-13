@@ -41,6 +41,8 @@ Singleton {
     sh(off > 0 ? 'xset +dpms dpms "$1" "$1" "$1"' : "xset -dpms", off)
   }
 
+  function applyDpi() { sh('printf "Xft.dpi: %s\\n" "$1" | xrdb -merge', s.dpi) }
+
   function applyCursor() {
     if (s.cursorTheme === "") return
     sh('printf "%s\\n" "Xcursor.theme: $1" "Xcursor.size: $2" | xrdb -merge', s.cursorTheme, s.cursorSize)
@@ -100,7 +102,7 @@ Singleton {
   }
 
   function applyAll() {
-    applyDisplay(); applyInput(); applyLayout(); applyPower(); applyCursor(); applyPicom(true); applyCapture()
+    applyDisplay(); applyInput(); applyLayout(); applyPower(); applyDpi(); applyCursor(); applyPicom(true); applyCapture()
   }
 
   Connections {
@@ -145,6 +147,7 @@ Singleton {
     function onCursorSizeChanged() { look.restart() }
     function onFontChanged() { look.restart() }
     function onFontSizeChanged() { look.restart() }
+    function onDpiChanged() { root.applyDpi() }
     function onPicomEnabledChanged() { picom.restart() }
     function onActiveOpacityChanged() { picom.restart() }
     function onInactiveOpacityChanged() { picom.restart() }

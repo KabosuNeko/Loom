@@ -27,7 +27,7 @@ ColumnLayout {
         color: Theme.accent
         T { anchors.centerIn: parent; text: "󰀄"; color: Theme.bg; size: 10 }
         // sourceSize: decode the photo at avatar size, not full size
-        Image { anchors.fill: parent; source: "file://" + Quickshell.env("HOME") + "/.pfp.png"; sourceSize: Qt.size(92, 92); fillMode: Image.PreserveAspectCrop; asynchronous: true }
+        Image { anchors.fill: parent; source: "file://" + Quickshell.env("HOME") + "/.pfp.png"; sourceSize: Qt.size(92, 92); cache: false; fillMode: Image.PreserveAspectCrop; asynchronous: true }
       }
       Column {
         anchors.verticalCenter: parent.verticalCenter

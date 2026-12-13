@@ -27,7 +27,7 @@ ColumnLayout {
 
     Repeater {
       model: [
-        { id: "lock", icon: "󰌾", name: "Lock", cmd: ["slock"] },
+        { id: "lock", icon: "󰌾", name: "Lock", cmd: ["loom-lock"] },
         { id: "suspend", icon: "󰤄", name: "Suspend", cmd: ["systemctl", "suspend"] },
         { id: "logout", icon: "󰍃", name: "Logout", cmd: ["pkill", "-x", "dwm"], confirm: true },
         { id: "reboot", icon: "󰜉", name: "Reboot", cmd: ["systemctl", "reboot"], confirm: true },

@@ -1,0 +1,15 @@
+#!/bin/sh
+# slock, then suspend if the screen is still locked after suspendMinutes (Settings > Power); 0 never
+set -u
+m=$(sed -n 's/^ *"suspendMinutes": *\([0-9]*\).*/\1/p' "$HOME/.local/state/loom-shell/settings.json" 2>/dev/null | head -n1)
+slock &
+lock=$!
+timer=
+if [ "${m:-0}" -gt 0 ]; then
+  # pgrep, not kill -0: slock runs as nobody, so a signal to it is refused
+  (sleep "$((m * 60))" && pgrep -x slock >/dev/null && systemctl suspend) &
+  timer=$!
+fi
+wait "$lock"
+[ -n "$timer" ] && kill "$timer" 2>/dev/null
+exit 0

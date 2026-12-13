@@ -4,10 +4,11 @@ import Quickshell
 import qs.components
 import qs.services
 
-// Notification toasts in the top-right corner, newest at the top
+// Notification toasts in the corner Settings names, newest at the top
 PanelWindow {
-  anchors { top: true; right: true }
-  margins { top: Theme.barHeight + 8; right: 8 }
+  readonly property string at: Settings.s.popupPosition
+  anchors { top: at.startsWith("top"); bottom: at.startsWith("bottom"); right: at.endsWith("right"); left: at.endsWith("left") }
+  margins { top: Theme.barHeight + 8; bottom: 8; right: 8; left: 8 }
   exclusionMode: ExclusionMode.Ignore
   implicitWidth: 340
   implicitHeight: Math.max(1, column.implicitHeight)

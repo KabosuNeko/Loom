@@ -21,7 +21,7 @@ Singleton {
 
   Process {
     id: proc
-    command: ["sh", "-c", ". /etc/os-release; echo \"os=$PRETTY_NAME\"; echo \"host=$(cat /etc/hostname)\"; echo \"kernel=$(uname -r)\"; echo \"cpu=$(sed -n 's/^model name[[:space:]]*: //p' /proc/cpuinfo | head -1)\"; echo \"cores=$(nproc)\"; echo \"mem=$(awk '/MemTotal/{print $2}' /proc/meminfo)\"; echo \"uptime=$(cut -d' ' -f1 /proc/uptime)\"; echo \"shell=${SHELL##*/}\""]
+    command: ["sh", "-c", ". /etc/os-release; echo \"os=$PRETTY_NAME\"; echo \"host=$(cat /etc/hostname)\"; echo \"kernel=$(uname -r)\"; echo \"cpu=$(sed -n 's/^model name[[:space:]]*: //p' /proc/cpuinfo | head -1)\"; echo \"cores=$(nproc)\"; echo \"mem=$(awk '/MemTotal/{print $2}' /proc/meminfo)\"; echo \"uptime=$(cut -d' ' -f1 /proc/uptime)\"; echo \"shell=${SHELL##*/}\"; echo \"gpu=$(lspci 2>/dev/null | sed -n 's/^.*\\(VGA compatible\\|3D\\|Display\\) controller: //p' | sed 's/ (rev .*//' | paste -sd ',' | sed 's/,/, /g')\"; echo \"loom=$(git -C \"$(readlink -f \"$HOME/.config/loom-shell\")\" log -1 --format='%h, %cs' 2>/dev/null)\""]
     stdout: StdioCollector {
       onStreamFinished: {
         const out = {}

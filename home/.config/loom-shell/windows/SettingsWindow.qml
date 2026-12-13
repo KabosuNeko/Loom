@@ -16,6 +16,7 @@ PanelWindow {
     { id: "display", icon: "󰍹", name: "Display" },
     { id: "input", icon: "󰌌", name: "Input" },
     { id: "windows", icon: "󰕰", name: "Windows" },
+    { id: "shortcuts", icon: "󰘳", name: "Shortcuts" },
     { id: "power", icon: "󰂄", name: "Power" },
     { id: "apps", icon: "󰀻", name: "Apps" },
     { id: "audio", icon: "󰕾", name: "Audio" },
@@ -23,6 +24,7 @@ PanelWindow {
     { id: "bluetooth", icon: "󰂯", name: "Bluetooth" },
     { id: "capture", icon: "󰄀", name: "Capture" },
     { id: "updates", icon: "󰚰", name: "Updates" },
+    { id: "account", icon: "󰀄", name: "Account" },
     { id: "system", icon: "󰌢", name: "System" }
   ]
   readonly property var page: pages.find(p => p.id === Panels.settingsPage) ?? pages[0]

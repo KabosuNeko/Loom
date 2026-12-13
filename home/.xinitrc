@@ -30,7 +30,7 @@ qs -n -d -p "$HOME/.config/loom-shell" &
 "$HOME/.local/bin/loom-polkit" &
 # XDG autostart entries (fcitx5, ...), switchable in Settings
 "$HOME/.local/bin/loom-autostart"
-xss-lock -- slock &
+xss-lock -- "$HOME/.local/bin/loom-lock" &
 # touchpad gestures (~/.config/touchegg): the client, talking to touchegg's system service
 command -v touchegg >/dev/null && touchegg &
 

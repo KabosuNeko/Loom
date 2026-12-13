@@ -158,16 +158,62 @@ ColumnLayout {
     elide: Text.ElideNone
   }
 
+  T { text: "Brightness and scale"; font.bold: true; Layout.topMargin: 6 }
+  Setting {
+    visible: Osd.brightnessLevel >= 0
+    label: "Brightness"
+    hint: "The built-in screen (brightnessctl)"
+    Slider {
+      implicitWidth: 220
+      value: Osd.brightnessLevel
+      onMoved: v => {
+        // never fully dark: a black screen hides the slider that would bring it back
+        const p = Math.max(1, Math.round(v * 100))
+        Osd.brightnessLevel = p / 100
+        Quickshell.execDetached(["brightnessctl", "-q", "set", p + "%"])
+      }
+    }
+  }
+  Setting {
+    label: "Scale"
+    hint: "Text and controls of GTK and Qt apps opened after the change (Xft.dpi)"
+    Select {
+      options: [96, 108, 120, 144, 168, 192].map(d => ({ value: d, label: Math.round(d / 96 * 100) + "%" }))
+      current: Settings.s.dpi
+      onPicked: v => Settings.s.dpi = v
+    }
+  }
+
   T { text: "Night light"; font.bold: true; Layout.topMargin: 6 }
   Setting {
     label: "Night light"
-    hint: "redshift following the sun"
+    hint: "Warmer colours at night (redshift)"
     Toggle { checked: Settings.s.nightLight; onToggled: c => Settings.s.nightLight = c }
   }
   Setting {
     label: "Night temperature"
     Range { value: Settings.s.nightTemperature; from: 2500; to: 6000; step: 100; suffix: " K"; onMoved: v => Settings.s.nightTemperature = v }
   }
-  T { text: "Sunrise and sunset come from the place in Settings > Bar"; color: Theme.dim }
+  Setting {
+    label: "When"
+    hint: Settings.s.nightSchedule === "sun" ? "Sunrise and sunset at the place in Settings > Bar" : ""
+    Select {
+      options: [{ value: "sun", label: "Sunset to sunrise" }, { value: "hours", label: "Set hours" }, { value: "always", label: "Always" }]
+      current: Settings.s.nightSchedule
+      onPicked: v => Settings.s.nightSchedule = v
+    }
+  }
+  Setting {
+    visible: Settings.s.nightSchedule === "hours"
+    label: "From and to"
+    hint: "24-hour HH:MM, applied on Enter"
+    RowLayout {
+      spacing: 8
+      // checked here: the times go into redshift's config file
+      Field { implicitWidth: 80; text: Settings.s.nightStart; onAccepted: t => { if (/^([01]\d|2[0-3]):[0-5]\d$/.test(t.trim())) Settings.s.nightStart = t.trim() } }
+      T { text: "to"; color: Theme.dim }
+      Field { implicitWidth: 80; text: Settings.s.nightEnd; onAccepted: t => { if (/^([01]\d|2[0-3]):[0-5]\d$/.test(t.trim())) Settings.s.nightEnd = t.trim() } }
+    }
+  }
   Item { Layout.fillHeight: true }
 }

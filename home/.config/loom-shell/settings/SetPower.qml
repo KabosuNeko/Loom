@@ -1,11 +1,36 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
+import Quickshell.Io
 import Quickshell.Services.UPower
 import qs.components
 import qs.services
 
 ColumnLayout {
+  id: page
   readonly property var s: Settings.s
+  // systemd-logind's HandleLidSwitch, HandleLidSwitchExternalPower ("" follows the first) and HandlePowerKey
+  property var logind: ["", "", ""]
+  readonly property var actions: [{ value: "suspend", label: "Suspend" }, { value: "lock", label: "Lock" },
+    { value: "poweroff", label: "Shut down" }, { value: "ignore", label: "Nothing" }]
+  // a drop-in for all three, written as root through polkit, then logind rereads its config
+  function setLogind(i, v) {
+    const l = logind.slice()
+    l[i] = v
+    write.command = ["pkexec", "sh", "-c", 'mkdir -p /etc/systemd/logind.conf.d && printf "[Login]\\nHandleLidSwitch=%s\\nHandleLidSwitchExternalPower=%s\\nHandlePowerKey=%s\\n" "$1" "$2" "$3" '
+      + '> /etc/systemd/logind.conf.d/50-loom.conf && systemctl reload systemd-logind', "sh", l[0], l[1] || l[0], l[2]]
+    write.running = true
+  }
+  Process {
+    id: read
+    running: true
+    command: ["busctl", "get-property", "org.freedesktop.login1", "/org/freedesktop/login1", "org.freedesktop.login1.Manager",
+      "HandleLidSwitch", "HandleLidSwitchExternalPower", "HandlePowerKey"]
+    stdout: StdioCollector { onStreamFinished: page.logind = text.trim().split("\n").map(l => l.replace(/^s "(.*)"$/, "$1")) }
+  }
+  // logind takes a moment to reread: read back after it
+  Process { id: write; onExited: reread.restart() }
+  Timer { id: reread; interval: 500; onTriggered: read.running = true }
   readonly property var battery: UPower.displayDevice
   spacing: 10
 
@@ -25,6 +50,27 @@ ColumnLayout {
     hint: "Suspends both until turned off (also on the bar)"
     Toggle { checked: KeepAwake.on; onToggled: c => KeepAwake.on = c }
   }
+  Setting {
+    label: "Suspend after locked"
+    hint: "Minutes the screen stays locked before the computer sleeps (0: never); from the next lock"
+    Range { value: s.suspendMinutes; from: 0; to: 120; step: 5; suffix: " min"; onMoved: v => s.suspendMinutes = v }
+  }
+
+  T { text: "Lid and power button"; font.bold: true; Layout.topMargin: 6 }
+  Setting {
+    label: "Closing the lid"
+    hint: "On battery"
+    Select { options: page.actions; current: page.logind[0]; onPicked: v => page.setLogind(0, v) }
+  }
+  Setting {
+    label: "Closing the lid, plugged in"
+    Select { options: page.actions; current: page.logind[1] || page.logind[0]; onPicked: v => page.setLogind(1, v) }
+  }
+  Setting {
+    label: "Power button"
+    Select { options: page.actions; current: page.logind[2]; onPicked: v => page.setLogind(2, v) }
+  }
+  T { text: "systemd-logind handles these: changing one asks for the admin password"; color: Theme.dim; size: -2 }
 
   T { text: "Power profile"; font.bold: true; Layout.topMargin: 6; visible: PowerProfiles.profile !== undefined }
   Setting {
@@ -49,14 +95,25 @@ ColumnLayout {
     label: "Health"
     T { text: Math.round(battery?.healthPercentage ?? 0) + "%" }
   }
-  T {
-    Layout.fillWidth: true
-    Layout.topMargin: 6
-    text: "Lid and power-button actions belong to systemd-logind (/etc/systemd/logind.conf, root)."
-    color: Theme.dim
-    size: -2
-    wrapMode: Text.Wrap
-    elide: Text.ElideNone
+  Setting {
+    visible: battery?.isLaptopBattery ?? false
+    label: "Low battery warning"
+    Range { value: s.batteryLow; from: s.batteryCritical + 1; to: 50; suffix: "%"; onMoved: v => s.batteryLow = v }
+  }
+  Setting {
+    visible: battery?.isLaptopBattery ?? false
+    label: "Critical level"
+    Range { value: s.batteryCritical; from: 2; to: s.batteryLow - 1; suffix: "%"; onMoved: v => s.batteryCritical = v }
+  }
+  Setting {
+    visible: battery?.isLaptopBattery ?? false
+    label: "At the critical level"
+    hint: "A minute after the warning, unless plugged in"
+    Select {
+      options: [{ value: "suspend", label: "Suspend" }, { value: "poweroff", label: "Shut down" }, { value: "none", label: "Only warn" }]
+      current: s.batteryAction
+      onPicked: v => s.batteryAction = v
+    }
   }
   Item { Layout.fillHeight: true }
 }

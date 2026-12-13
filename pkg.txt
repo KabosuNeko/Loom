@@ -38,12 +38,15 @@ pipewire
 wireplumber
 pipewire-pulse
 pipewire-alsa
+sound-theme-freedesktop
 
 # screenshots (maim, slop), recording (gpu-screen-recorder), clipboard, colour picker and thumbnails (imagemagick)
 maim
 slop
 gpu-screen-recorder
 imagemagick
+# file chooser for the account picture
+zenity
 xclip
 
 # secrets for apps
