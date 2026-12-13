@@ -37,19 +37,20 @@ control center, launcher, notifications and Settings.<br/>
 <kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>C</kbd><br/>
 Quick toggles, audio, network, Bluetooth, media, notifications, calendar and weather, system monitor, power.
 
-<img src="https://github.com/user-attachments/assets/2903dacd-fc03-493c-b63d-42b128754b46" alt="Control center" width="100%" />
+<img src="https://github.com/user-attachments/assets/1ffffde4-3274-47de-9e0b-0b7dc04fae49" alt="Control center" width="100%" />
 
 </td>
 <td width="50%" valign="top">
 
 #### Settings
 <kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>S</kbd><br/>
-Wallpaper and theme, bar, notifications (position, sound, per app), displays (brightness, scale, night light hours),
-input, layout and compositor, power (lid, power button, battery levels, suspend when locked), apps, audio,
-network (DNS, IP, saved networks, share as QR), Bluetooth (paired devices, pairing), capture, updates, account,
-system (clean up caches, unused packages and the trash; health checks).
+Most used pages first: network (DNS, IP, saved networks, share Wi-Fi as a QR code), Bluetooth (pairing, paired
+devices), audio, displays (brightness, scale, night light hours), wallpaper and theme, notifications (position,
+sound, per app), power (lid, power button, battery levels, suspend when locked), bar, input, windows (layout,
+compositor, opacity per app), apps, capture, account, updates, system (clean up caches, unused packages and the
+trash; health checks).
 
-<img src="https://github.com/user-attachments/assets/86a28017-4de5-4c47-a830-38ee292bbb9d" alt="Settings" width="100%" />
+<img src="https://github.com/user-attachments/assets/7865e43e-df5b-46c0-8b23-41706cb90873" alt="Settings" width="100%" />
 
 </td>
 </tr>
@@ -58,12 +59,13 @@ system (clean up caches, unused packages and the trash; health checks).
 
 #### Launcher
 <kbd>Super</kbd> <kbd>D</kbd><br/>
-Apps, windows, files, clipboard, emoji, repos, tmux sessions and keybinds. <kbd>Tab</kbd> switches mode; fuzzy
-matching (app keywords too: "browser" finds Firefox), what you use often and lately first. Type `12*7` for a calculator. Tools in the apps list: text or a QR code from the screen,
-the clipboard as a QR code, video or audio from a copied link, files to another computer (croc; <kbd>Shift</kbd>
-<kbd>Enter</kbd> in Files), window opacity per app.
+Apps, windows, files, clipboard, emoji, repos, tmux sessions and keybinds. <kbd>Tab</kbd> switches mode. Fuzzy
+matching, app keywords too ("browser" finds Firefox); what you use often and lately comes first. Type `12*7` for a
+calculator. Tools in the apps list: text or a QR code from the screen, the clipboard as a QR code, video or audio
+from a copied link, files to another computer (croc; <kbd>Shift</kbd> <kbd>Enter</kbd> in Files), window opacity
+per app.
 
-<img src="https://github.com/user-attachments/assets/32d21e55-f4e0-43a3-8676-3df9f471e9b9" alt="Launcher" width="100%" />
+<img src="https://github.com/user-attachments/assets/57a71eb5-612a-4b8e-9484-85779bbcda25" alt="Launcher" width="100%" />
 
 </td>
 <td valign="top">
@@ -90,7 +92,7 @@ Arrows preview each picture live and recolour the shell, <kbd>Enter</kbd> keeps 
 #### Notifications and OSD
 Notifications with actions and history; volume and brightness take the centre of the bar for a moment.
 
-<img src="https://github.com/user-attachments/assets/535bd71f-867c-45ce-b6bc-814ecbf91205" alt="Notification and brightness OSD" width="100%" />
+<img src="https://github.com/user-attachments/assets/6d05af8f-8f00-4c5f-9ee9-d957247a1425" alt="Brightness OSD in the bar" width="100%" />
 
 </td>
 </tr>
@@ -198,7 +200,7 @@ and loom-shell draws the bar and every panel from that. The trade is a Qt stack,
 | <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>V</kbd> / <kbd>C</kbd> | Clipboard / wipe it | <kbd>Alt</kbd> <kbd>Tab</kbd> | Previous window (hold Alt, Tab on) |
 | <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>F</kbd> | Find a file | <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>T</kbd> | Copy text from the screen (OCR) |
 | <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>M</kbd> | Emoji | <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>X</kbd> | Scan a QR code on the screen |
-| <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>U</kbd> | Send files (croc) | <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>Y</kbd> | Open the copied link in anpan |
+| <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>U</kbd> | Send files (croc) | <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>Y</kbd> | Download the copied link ([anpan](https://github.com/KabosuNeko/anpan), else yt-dlp) |
 
 ## dwm and slock
 
