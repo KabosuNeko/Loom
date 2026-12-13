@@ -9,22 +9,22 @@ import qs.services
 PanelWindow {
   id: win
 
+  // most used first
   readonly property var pages: [
-    { id: "appearance", icon: "󰏘", name: "Appearance" },
-    { id: "bar", icon: "󰍜", name: "Bar" },
-    { id: "notifications", icon: "󰂚", name: "Notifications" },
-    { id: "display", icon: "󰍹", name: "Display" },
-    { id: "input", icon: "󰌌", name: "Input" },
-    { id: "windows", icon: "󰕰", name: "Windows" },
-    { id: "shortcuts", icon: "󰘳", name: "Shortcuts" },
-    { id: "power", icon: "󰂄", name: "Power" },
-    { id: "apps", icon: "󰀻", name: "Apps" },
-    { id: "audio", icon: "󰕾", name: "Audio" },
     { id: "network", icon: "󰖩", name: "Network" },
     { id: "bluetooth", icon: "󰂯", name: "Bluetooth" },
+    { id: "audio", icon: "󰕾", name: "Audio" },
+    { id: "display", icon: "󰍹", name: "Display" },
+    { id: "appearance", icon: "󰏘", name: "Appearance" },
+    { id: "notifications", icon: "󰂚", name: "Notifications" },
+    { id: "power", icon: "󰂄", name: "Power" },
+    { id: "bar", icon: "󰍜", name: "Bar" },
+    { id: "input", icon: "󰌌", name: "Input" },
+    { id: "windows", icon: "󰕰", name: "Windows" },
+    { id: "apps", icon: "󰀻", name: "Apps" },
     { id: "capture", icon: "󰄀", name: "Capture" },
-    { id: "updates", icon: "󰚰", name: "Updates" },
     { id: "account", icon: "󰀄", name: "Account" },
+    { id: "updates", icon: "󰚰", name: "Updates" },
     { id: "system", icon: "󰌢", name: "System" }
   ]
   readonly property var page: pages.find(p => p.id === Panels.settingsPage) ?? pages[0]

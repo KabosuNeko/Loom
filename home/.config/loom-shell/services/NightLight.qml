@@ -4,7 +4,8 @@ import Quickshell
 import Quickshell.Io
 
 // redshift following the sun at the weather location, or between set hours, or always; on from login.
-// Following the sun, a fixed warm gamma until wttr.in has answered
+// Following the sun, it waits for wttr.in's place (a fixed warm gamma meanwhile flashed on every shell reload by day),
+// and takes the fixed gamma only if no place comes
 Singleton {
   id: root
 
@@ -20,6 +21,7 @@ Singleton {
       return
     }
     const s = Settings.s
+    if (s.nightSchedule === "sun" && Weather.latlon === "" && !noPlace.fired) { noPlace.restart(); return }
     // one night light only: a redshift left behind by a killed shell would fight this one
     if (s.nightSchedule === "hours")
       // set hours need a config file: redshift takes dawn-time and dusk-time nowhere else
@@ -44,4 +46,5 @@ Singleton {
   }
 
   Process { id: proc }
+  Timer { id: noPlace; property bool fired: false; interval: 30000; onTriggered: { fired = true; if (root.on) root.apply() } }
 }
