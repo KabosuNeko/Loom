@@ -91,7 +91,6 @@ ffmpegthumbnailer
 7zip
 unzip
 mpv
-fastfetch
 
 # every app in the shell's colours: pywal16 renders GTK, qt6ct, nvim, vesktop and btop
 #   themes from the shell's palette; pywalfox themes Firefox; qt6ct carries it to Qt apps

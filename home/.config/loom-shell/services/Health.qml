@@ -35,8 +35,11 @@ Singleton {
         || row warn "Swap" "none: memory running out kills apps instead of slowing down"
       [ "$(timedatectl show -p NTPSynchronized --value 2>/dev/null)" = yes ] && row ok "Clock" "synchronized" \\
         || row warn "Clock" "not synchronized: turn on Set time automatically above"
-      n=$(journalctl -p 3 -b -q --no-pager 2>/dev/null | wc -l)
-      [ "$n" -gt 0 ] && row warn "Errors this boot" "$n journal lines at priority err" || row ok "Journal" "no errors this boot"
+      # every boot logs some (Xorg's banner, driver chatter): a count, by source, to read with journalctl, not a warning;
+      # failed services above are the real trouble
+      top=$(journalctl -p 3 -b -q --no-pager -o short-iso 2>/dev/null | awk '/^[0-9][0-9][0-9][0-9]-/ { i = $3; sub(/\\[.*/, "", i); sub(/:$/, "", i); if (i != "") c[i]++ }
+        END { for (k in c) printf "%d %s\\n", c[k], k }' | sort -rn | head -n 4 | awk '{ printf "%s%s %s", (NR > 1 ? ", " : ""), $2, $1 }')
+      [ -n "$top" ] && row ok "Journal" "errors this boot from $top (journalctl -p 3 -b)" || row ok "Journal" "no errors this boot"
     `]
     stdout: StdioCollector {
       onStreamFinished: root.rows = text.split("\n").map(l => l.split("\t")).filter(f => f.length === 3)

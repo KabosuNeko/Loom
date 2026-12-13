@@ -49,7 +49,7 @@ Singleton {
       property string clockFormat: "MMM dd hh:mm"
       // every dwm tag on the bar, not only the viewed and occupied ones
       property bool showEmptyTags: false
-      // launcher: times each app (desktop entry id) was opened, most used list first
+      // launcher: per desktop entry id (or loom: tool), [score, last picked in unix seconds] for frecency (lib/rank.js)
       property var appUses: ({})
       // clipboard history for the picker; 0 keeps entries until the shell restarts
       property bool clipboardHistory: true

@@ -59,7 +59,7 @@ system (clean up caches, unused packages and the trash; health checks).
 #### Launcher
 <kbd>Super</kbd> <kbd>D</kbd><br/>
 Apps, windows, files, clipboard, emoji, repos, tmux sessions and keybinds. <kbd>Tab</kbd> switches mode; fuzzy
-matching, most used first. Type `12*7` for a calculator. Tools in the apps list: text or a QR code from the screen,
+matching (app keywords too: "browser" finds Firefox), what you use often and lately first. Type `12*7` for a calculator. Tools in the apps list: text or a QR code from the screen,
 the clipboard as a QR code, video or audio from a copied link, files to another computer (croc; <kbd>Shift</kbd>
 <kbd>Enter</kbd> in Files), window opacity per app.
 

@@ -36,7 +36,8 @@ PanelWindow {
     if (mode === "apps")
       return DesktopEntries.applications.values.filter(a => !a.noDisplay)
         .sort((a, b) => a.name.localeCompare(b.name))
-        .map(a => ({ name: a.name, sub: a.comment || a.genericName, icon: a.icon, key: a.id, run: () => a.execute() })).concat(tools)
+        .map(a => ({ name: a.name, sub: a.comment || a.genericName, keywords: a.keywords.join(" "), icon: a.icon, key: a.id,
+          run: () => a.execute() })).concat(tools)
     if (mode === "clipboard")
       return Clipboard.history.map(h => ({ name: h.text.split("\n")[0], glyph: "󰅍", run: () => Quickshell.clipboardText = h.text }))
     if (mode === "keybinds")
@@ -90,7 +91,7 @@ PanelWindow {
   }
   function pick(item) {
     Panels.picker = ""
-    if (item.key) Settings.s.appUses = Object.assign({}, Settings.s.appUses, { [item.key]: (Settings.s.appUses[item.key] ?? 0) + 1 })
+    if (item.key) Settings.s.appUses = Object.assign({}, Settings.s.appUses, { [item.key]: Rank.touch(Settings.s.appUses[item.key], Date.now() / 1000) })
     item.run()
   }
 
@@ -133,12 +134,15 @@ PanelWindow {
         : mode === "emoji"
           ? ["grep", "; fully-qualified", "/usr/share/unicode/emoji/emoji-test.txt"]
           : mode === "windows"
-          // dwm's _NET_CLIENT_LIST, each with its tag (_NET_WM_DESKTOP), class and title
-          ? ["sh", "-c", 'for w in $(xprop -root _NET_CLIENT_LIST | grep -oE "0x[0-9a-f]+"); do '
-             + 'd=$(xprop -id "$w" _NET_WM_DESKTOP | grep -oE "[0-9]+$"); '
-             + 'c=$(xprop -id "$w" WM_CLASS | sed -n "s/.*, \\"\\(.*\\)\\"$/\\1/p"); '
-             + 't=$(xprop -id "$w" _NET_WM_NAME WM_NAME | sed -n "s/^[^=]*= \\"\\(.*\\)\\"$/\\1/p" | head -n1); '
-             + 'printf "%s\\t%s\\t%s\\t%s\\n" "$w" "$d" "$c" "$t"; done']
+          // dwm's _NET_CLIENT_LIST, each with its tag (_NET_WM_DESKTOP), class and title: one xprop a window
+          ? ["sh", "-c", 'for w in $(xprop -root _NET_CLIENT_LIST | grep -oE "0x[0-9a-f]+"); do echo "=$w"; '
+             + 'xprop -id "$w" _NET_WM_DESKTOP WM_CLASS _NET_WM_NAME WM_NAME; done | awk "$1"', "sh",
+             'function out() { if (w != "") printf "%s\\t%s\\t%s\\t%s\\n", w, d, c, t } '
+             + '/^=0x/ { out(); w = substr($0, 2); d = c = t = ""; next } '
+             + '/^_NET_WM_DESKTOP.*= [0-9]+$/ { d = $NF } '
+             + '/^WM_CLASS.*", "/ { c = $0; sub(/.*, "/, "", c); sub(/"$/, "", c) } '
+             + '/^(_NET_WM_NAME|WM_NAME)\\(.*= "/ && t == "" { t = $0; sub(/^[^=]*= "/, "", t); sub(/"$/, "", t) } '
+             + 'END { out() }']
           : ["tmux", "list-sessions", "-F", "#S"]
   }
   // each run's output starts with its mode: a run cut short by a mode switch can still finish after the next one

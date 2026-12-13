@@ -125,6 +125,13 @@ assert.deepStrictEqual(rank(apps, "", {}).map(a => a.name), ["Brave Origin", "Fi
 assert.deepStrictEqual(rank(apps, "", { kitty: 5 })[0].name, "kitty", "most used first")
 assert.deepStrictEqual(rank(apps, "browser", {}).map(a => a.name), ["Firefox"], "description matches")
 assert.deepStrictEqual(rank(apps, "fi", { files: 3 })[0].name, "Files")
+assert.deepStrictEqual(rank(apps, "fire fox", {}).map(a => a.name), ["Firefox"], "spaces only part words")
+assert.deepStrictEqual(rank([{ name: "Thunar", keywords: "file manager folder" }, { name: "kitty" }], "file manager", {}).map(a => a.name), ["Thunar"], "keywords match")
+const day = 24 * 3600, now = 1000 * day
+assert.ok(Math.abs(weight([8, now - 4 * day], now) - 4) < 1e-9, "half after 4 days")
+assert.deepStrictEqual(touch([8, now - 4 * day], now), [5, now])
+assert.strictEqual(weight(undefined, now), 0)
+assert.strictEqual(rank(apps, "", { kitty: [20, now - 40 * day], files: [2, now] }, now)[0].name, "Files", "lately used beats long ago")
 console.log("rank.js: ok")
 
 {
