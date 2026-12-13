@@ -19,6 +19,8 @@ PanelWindow {
     { id: "power", icon: "󰂄", name: "Power" },
     { id: "apps", icon: "󰀻", name: "Apps" },
     { id: "audio", icon: "󰕾", name: "Audio" },
+    { id: "network", icon: "󰖩", name: "Network" },
+    { id: "bluetooth", icon: "󰂯", name: "Bluetooth" },
     { id: "capture", icon: "󰄀", name: "Capture" },
     { id: "updates", icon: "󰚰", name: "Updates" },
     { id: "system", icon: "󰌢", name: "System" }

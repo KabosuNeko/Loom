@@ -4,7 +4,7 @@ const src = f => fs.readFileSync(__dirname + "/../home/.config/loom-shell/" + f,
 const lib = f => src("lib/" + f)
 const Qt = { Key_Up: 1, Key_Down: 2, Key_Left: 3, Key_Right: 4, Key_Tab: 5, Key_Backtab: 6, Key_Return: 7, Key_Enter: 8,
              Key_Escape: 9, Key_Space: 10, ShiftModifier: 0x02000000 }
-eval(lib("palette.js") + lib("xrandr.js") + lib("mimeapps.js") + lib("rank.js") + lib("nav.js"))
+eval(lib("palette.js") + lib("xrandr.js") + lib("mimeapps.js") + lib("rank.js") + lib("nav.js") + lib("nmcli.js"))
 
 // pywal16's output for a dark, muted wallpaper
 const wal = ["#161009", "#4F5532", "#3D4944", "#495651", "#55676A", "#616960", "#6A7B86", "#c4c3c1",
@@ -24,6 +24,23 @@ for (const [name, t] of Object.entries(themes)) {
   assert.ok(t.colors.concat([t.accent]).every(c => /^#[0-9a-f]{6}$/.test(c)), name)
 }
 console.log("palette.js: ok")
+
+assert.deepStrictEqual(nmFields("Cafe\\: 5G:1234-ab:802-11-wireless:yes"), ["Cafe: 5G", "1234-ab", "802-11-wireless", "yes"])
+assert.deepStrictEqual(nmFields("back\\\\slash::"), ["back\\slash", "", ""])
+const devs = nmDevices("GENERAL.DEVICE:wlan0\nGENERAL.CONNECTION:Home\nIP4.ADDRESS[1]:192.168.1.5/24\nIP4.DNS[1]:1.1.1.1\nIP4.DNS[2]:8.8.8.8\n"
+  + "IP6.ADDRESS[1]:fe80\\:\\:1/64\n\nGENERAL.DEVICE:lo\nGENERAL.CONNECTION:--\n")
+assert.strictEqual(devs.length, 2)
+assert.strictEqual(devs[0]["IP4.DNS"], "1.1.1.1, 8.8.8.8")
+assert.strictEqual(devs[0]["IP6.ADDRESS"], "fe80::1/64")
+assert.strictEqual(devs[1]["GENERAL.CONNECTION"], undefined)
+assert.deepStrictEqual(nmKeys("ipv4.method:manual\nipv4.dns[1]:1.1.1.1\nipv4.dns[2]:9.9.9.9\nipv4.gateway:--"),
+  { "ipv4.method": "manual", "ipv4.dns": "1.1.1.1, 9.9.9.9" })
+assert(ipv4("192.168.1.5") && !ipv4("256.1.1.1") && !ipv4("1.2.3") && !ipv4("1.2.3.4; rm"))
+assert(cidr("10.0.0.2/24") && !cidr("10.0.0.2") && !cidr("10.0.0.2/33") && !cidr("10.0.0.2/24/1"))
+assert.deepStrictEqual(dnsList(" 1.1.1.1, 8.8.8.8 "), ["1.1.1.1", "8.8.8.8"])
+assert.strictEqual(dnsList("1.1.1.1 dns.google"), null)
+assert.strictEqual(dnsList("  "), null)
+console.log("nmcli.js: ok")
 
 const x = parseXrandr([
   "Screen 0: minimum 320 x 200, current 3840 x 1080, maximum 16384 x 16384",

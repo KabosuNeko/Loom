@@ -44,8 +44,8 @@ Quick toggles, audio, network, Bluetooth, media, notifications, calendar and wea
 
 #### Settings
 <kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>S</kbd><br/>
-Wallpaper and theme, bar, notifications, displays, input, layout and compositor, power, apps, audio, capture,
-updates, system.
+Wallpaper and theme, bar, notifications, displays, input, layout and compositor, power, apps, audio, network
+(DNS, IP, saved networks), Bluetooth (paired devices, pairing), capture, updates, system.
 
 <img src="https://github.com/user-attachments/assets/86a28017-4de5-4c47-a830-38ee292bbb9d" alt="Settings" width="100%" />
 
@@ -84,7 +84,7 @@ Arrows preview each picture live and recolour the shell, <kbd>Enter</kbd> keeps 
 <td valign="top">
 
 #### Notifications and OSD
-Notifications with actions and history; volume and brightness under the clock.
+Notifications with actions and history; volume and brightness take the centre of the bar for a moment.
 
 <img src="https://github.com/user-attachments/assets/535bd71f-867c-45ce-b6bc-814ecbf91205" alt="Notification and brightness OSD" width="100%" />
 
@@ -141,6 +141,7 @@ sudo pacman -Syu xlibre-meta
 
 yay -S --needed $(grep -v '^#' pkg.txt | grep -v '^$')
 stow --restow --no-folding -t ~ home          # stow -D -t ~ home removes the links
+ln -sfn ../Loom/home/.config/loom-shell ~/.config/loom-shell   # the shell as one folder (stow skips it)
 make -C Suckless/dwm clean install PREFIX="$HOME/.local"
 make -C Suckless/slock clean all && sudo make -C Suckless/slock install
 ```
