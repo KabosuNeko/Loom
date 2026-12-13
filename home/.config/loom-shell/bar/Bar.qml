@@ -142,8 +142,37 @@ PanelWindow {
     }
   }
 
+  // a level that just changed (volume, brightness) takes the centre for a moment: nothing covers the windows
+  Pill {
+    anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 6 }
+    visible: opacity > 0
+    opacity: Osd.shown ? 1 : 0
+    Behavior on opacity { enabled: !Settings.s.reduceMotion; NumberAnimation { duration: 150 } }
+    spacing: 10
+    Label { icon: Osd.icon; color: Theme.accent }
+    Rectangle {
+      anchors.verticalCenter: parent.verticalCenter
+      width: 140
+      height: 4
+      radius: 2
+      color: Theme.surface2
+      Rectangle {
+        width: parent.width * Math.min(1, Osd.value)
+        height: parent.height
+        radius: 2
+        color: Theme.accent
+        Behavior on width { enabled: !Settings.s.reduceMotion; NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+      }
+    }
+    Label { value: Math.round(Osd.value * 100) + "%" }
+  }
+
   Row {
     anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 6 }
+    // faded, not hidden: hiding would leave the clock pill, which shows while its items do, hidden for good
+    opacity: Osd.shown ? 0 : 1
+    enabled: !Osd.shown
+    Behavior on opacity { enabled: !Settings.s.reduceMotion; NumberAnimation { duration: 150 } }
     spacing: 6
 
     Pill {

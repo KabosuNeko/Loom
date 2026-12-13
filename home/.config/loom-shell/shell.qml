@@ -82,11 +82,6 @@ ShellRoot {
     Toasts { screen: root.focusedScreen }
   }
 
-  PanelLoader {
-    open: Osd.shown
-    OsdWindow { screen: root.focusedScreen }
-  }
-
   // qs ipc -p ~/.config/loom-shell call <target> <function>
   IpcHandler {
     target: "osd"

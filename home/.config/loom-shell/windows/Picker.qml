@@ -147,7 +147,7 @@ PanelWindow {
               font.bold: tab.current
             }
             HoverHandler { id: tabHover; cursorShape: Qt.PointingHandCursor }
-            TapHandler { onTapped: if (!tab.current) Panels.openPicker(tab.modelData.id) }
+            TapHandler { onTapped: Panels.picker = tab.modelData.id }
           }
         }
         Item { Layout.fillWidth: true }
