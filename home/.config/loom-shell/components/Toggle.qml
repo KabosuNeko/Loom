@@ -10,7 +10,6 @@ Rectangle {
 
   implicitWidth: 36
   implicitHeight: 20
-  radius: height / 2
   color: checked ? Theme.accent : Theme.surface2
 
   Rectangle {
@@ -18,7 +17,6 @@ Rectangle {
     anchors.verticalCenter: parent.verticalCenter
     width: 14
     height: 14
-    radius: 7
     color: root.checked ? Theme.bg : Theme.fg
     Behavior on x { enabled: !Settings.s.reduceMotion; NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
   }

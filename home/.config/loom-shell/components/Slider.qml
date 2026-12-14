@@ -22,13 +22,11 @@ Item {
     anchors.verticalCenter: parent.verticalCenter
     width: parent.width
     height: 6
-    radius: 3
     color: Theme.surface2
 
     Rectangle {
       width: Math.max(0, Math.min(1, root.value / root.max)) * parent.width
       height: parent.height
-      radius: 3
       color: Theme.accent
     }
   }

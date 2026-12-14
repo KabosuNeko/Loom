@@ -28,6 +28,18 @@ PanelWindow {
   implicitHeight: Theme.barHeight
   color: "transparent"
 
+  Rectangle {
+    visible: Settings.s.barStyle === "flush"
+    anchors.fill: parent
+    color: Theme.panel
+    Rectangle {
+      visible: Settings.s.barOutline
+      anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+      height: 1
+      color: Theme.edge
+    }
+  }
+
   PwObjectTracker { objects: [bar.sink] }
   SystemClock { id: clock; precision: /s/.test(Settings.s.clockFormat) ? SystemClock.Seconds : SystemClock.Minutes }
 
@@ -46,7 +58,9 @@ PanelWindow {
           readonly property bool occupied: bar.monitor !== null && (bar.monitor.occupied & bit) !== 0
           readonly property bool urgent: bar.monitor !== null && (bar.monitor.urgent & bit) !== 0
           visible: Settings.s.showEmptyTags || viewed || occupied || urgent
-          value: index + 1
+          value: Settings.s.tagStyle === "squares" ? (viewed || occupied ? "■" : "□")
+                 : Settings.s.tagStyle === "dots" ? (viewed || occupied ? "●" : "○")
+                 : Settings.s.tagStyle === "kanji" ? "一二三四五六七八九"[index] : index + 1
           color: viewed || urgent ? Theme.accent : occupied ? Theme.fg : Theme.dim
           font.underline: urgent
           onClicked: Dwm.view(index)
@@ -118,12 +132,10 @@ PanelWindow {
         anchors.verticalCenter: parent.verticalCenter
         width: 30
         height: 4
-        radius: 2
         color: Theme.surface2
         Rectangle {
           width: parent.width * batt.level / 100
           height: parent.height
-          radius: 2
           color: batt.tint
           Behavior on width { enabled: batt.motion; NumberAnimation { duration: 300 } }
           Behavior on color { enabled: batt.motion; ColorAnimation { duration: 300 } }
@@ -154,12 +166,10 @@ PanelWindow {
       anchors.verticalCenter: parent.verticalCenter
       width: 140
       height: 4
-      radius: 2
       color: Theme.surface2
       Rectangle {
         width: parent.width * Math.min(1, Osd.value)
         height: parent.height
-        radius: 2
         color: Theme.accent
         Behavior on width { enabled: !Settings.s.reduceMotion; NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
       }
@@ -356,7 +366,7 @@ PanelWindow {
         icon: audio?.muted ? "󰝟" : audio?.volume < 0.01 ? "󰕿" : audio?.volume < 0.5 ? "󰖀" : "󰕾"
         value: audio ? Math.round(audio.volume * 100) + "%" : ""
         onClicked: mouse => mouse.button === Qt.RightButton ? Panels.toggle("audio") : audio.muted = !audio.muted
-        onWheel: delta => audio.volume = Math.max(0, Math.min(1.5, audio.volume + (delta > 0 ? 0.05 : -0.05)))
+        onWheel: delta => audio.volume = Math.max(0, Math.min(Settings.s.volumeMax / 100, audio.volume + (delta > 0 ? 0.05 : -0.05)))
       }
       Label {
         visible: Osd.brightnessLevel >= 0 && Settings.shown("brightness")

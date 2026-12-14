@@ -40,7 +40,7 @@ Singleton {
       if (n.lastGeneration) return
       const critical = n.urgency === NotificationUrgency.Critical
       if (critical || (!root.dnd && !Settings.s.mutedApps.includes(n.appName))) {
-        root.popups = root.popups.concat([n])
+        root.popups = root.popups.concat([n]).slice(-Settings.s.popupMax)
         if (Settings.s.notifySound) sound.running = true
       }
     }

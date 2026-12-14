@@ -98,7 +98,7 @@ ColumnLayout {
 
   T { Layout.fillWidth: true; visible: page.error !== ""; text: page.error; color: Theme.danger; size: -1; wrapMode: Text.Wrap; elide: Text.ElideNone }
 
-  T { text: "Connection"; font.bold: true; Layout.topMargin: 6 }
+  T { text: "Connection"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16 }
   T { visible: page.active === null; text: "Not connected"; color: Theme.dim }
   Repeater {
     model: page.devices
@@ -171,7 +171,7 @@ ColumnLayout {
     }
   }
 
-  T { text: "Saved networks"; font.bold: true; Layout.topMargin: 6 }
+  T { text: "Saved networks"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16 }
   T { visible: page.saved.length === 0; text: "None"; color: Theme.dim }
   Repeater {
     model: page.saved

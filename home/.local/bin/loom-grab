@@ -3,7 +3,7 @@
 #   text            a region's text (tesseract, English and Vietnamese) into the clipboard
 #   qr              a QR code in a region into the clipboard
 #   video | audio [url]  the link (else the clipboard's), with yt-dlp, into ~/Downloads
-#   link [url]           the link, magnet or .torrent (else the clipboard's) in anpan (in kitty); video when anpan is missing
+#   link [url]           the link, magnet or .torrent (else the clipboard's) in anpan (in the terminal); video when anpan is missing
 #   send [file...]  files (picked when none are given) to another computer with croc: the code shows in a popup
 set -u
 note() { notify-send -a Loom -i "$1" "$2" "${3:-}"; }
@@ -39,8 +39,8 @@ link)
   # what anpan's IsLikelyTarget takes starts downloading at once; anything else opens anpan, which offers a link
   # found in the clipboard (Tab pastes it) or takes a search
   case "$url" in
-  http://* | https://* | magnet:\?* | *.torrent | *.torrent\?*) exec kitty --class anpan -e anpan -- "$url" ;;
-  *) exec kitty --class anpan -e anpan ;;
+  http://* | https://* | magnet:\?* | *.torrent | *.torrent\?*) exec "${0%/*}/loom-term" -c anpan anpan -- "$url" ;;
+  *) exec "${0%/*}/loom-term" -c anpan anpan ;;
   esac
   ;;
 video | audio)

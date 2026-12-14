@@ -28,13 +28,29 @@ ColumnLayout {
       "HandleLidSwitch", "HandleLidSwitchExternalPower", "HandlePowerKey"]
     stdout: StdioCollector { onStreamFinished: page.logind = text.trim().split("\n").map(l => l.replace(/^s "(.*)"$/, "$1")) }
   }
+  // the kernel's charge limit (charge_control_end_threshold), "" where the laptop has none; written as root with a
+  // udev rule that sets it again at every boot (firmware forgets it), no rule for 100
+  property string chargeLimit: ""
+  Process {
+    id: readLimit
+    running: true
+    command: ["sh", "-c", 'cat /sys/class/power_supply/BAT*/charge_control_end_threshold 2>/dev/null | head -n1']
+    stdout: StdioCollector { onStreamFinished: page.chargeLimit = text.trim() }
+  }
+  Process { id: writeLimit; onExited: readLimit.running = true }
+  function setChargeLimit(v) {
+    writeLimit.command = ["pkexec", "sh", "-c", 'case $1 in [0-9]|[0-9][0-9]|100) ;; *) exit 2 ;; esac; '
+      + 'for b in /sys/class/power_supply/BAT*/charge_control_end_threshold; do echo "$1" > "$b"; done; r=/etc/udev/rules.d/99-loom-charge.rules; '
+      + 'if [ "$1" = 100 ]; then rm -f "$r"; else printf \'SUBSYSTEM=="power_supply", KERNEL=="BAT*", ATTR{charge_control_end_threshold}="%s"\\n\' "$1" > "$r"; fi', "sh", String(v)]
+    writeLimit.running = true
+  }
   // logind takes a moment to reread: read back after it
   Process { id: write; onExited: reread.restart() }
   Timer { id: reread; interval: 500; onTriggered: read.running = true }
   readonly property var battery: UPower.displayDevice
   spacing: 10
 
-  T { text: "Screen"; font.bold: true }
+  T { text: "Screen"; font.bold: true; color: Theme.accent; size: 1 }
   Setting {
     label: "Lock after"
     hint: "Idle minutes until the screen blanks and slock locks it (0: never)"
@@ -56,7 +72,28 @@ ColumnLayout {
     Range { value: s.suspendMinutes; from: 0; to: 120; step: 5; suffix: " min"; onMoved: v => s.suspendMinutes = v }
   }
 
-  T { text: "Lid and power button"; font.bold: true; Layout.topMargin: 6 }
+  T { text: "Lock screen"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16 }
+  T { Layout.fillWidth: true; text: "From the next lock; needs Loom's slock (sudo make -C ~/Loom/Suckless/slock install)"; color: Theme.dim; size: -2 }
+  Setting {
+    label: "Blur"
+    Range { value: s.lockBlur; from: 0; to: 60; suffix: " px"; onMoved: v => s.lockBlur = v }
+  }
+  Setting {
+    label: "Darken"
+    Range { value: s.lockDim; from: 0; to: 90; step: 5; suffix: "%"; onMoved: v => s.lockDim = v }
+  }
+  Setting {
+    label: "Clock"
+    hint: "The time and date above the password"
+    Toggle { checked: s.lockClock; onToggled: c => s.lockClock = c }
+  }
+  Setting {
+    label: "Message"
+    hint: "A line under the clock, such as who to call if found"
+    Field { text: s.lockMessage; placeholder: "None"; onAccepted: t => s.lockMessage = t.trim() }
+  }
+
+  T { text: "Lid and power button"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16 }
   Setting {
     label: "Closing the lid"
     hint: "On battery"
@@ -72,7 +109,7 @@ ColumnLayout {
   }
   T { text: "systemd-logind handles these: changing one asks for the admin password"; color: Theme.dim; size: -2 }
 
-  T { text: "Power profile"; font.bold: true; Layout.topMargin: 6; visible: PowerProfiles.profile !== undefined }
+  T { text: "Power profile"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16; visible: PowerProfiles.profile !== undefined }
   Setting {
     label: "Profile"
     hint: "power-profiles-daemon"
@@ -84,7 +121,7 @@ ColumnLayout {
     }
   }
 
-  T { text: "Battery"; font.bold: true; Layout.topMargin: 6; visible: battery?.isLaptopBattery ?? false }
+  T { text: "Battery"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16; visible: battery?.isLaptopBattery ?? false }
   Setting {
     visible: battery?.isLaptopBattery ?? false
     label: "Charge"
@@ -94,6 +131,16 @@ ColumnLayout {
     visible: (battery?.isLaptopBattery ?? false) && (battery?.healthSupported ?? false)
     label: "Health"
     T { text: Math.round(battery?.healthPercentage ?? 0) + "%" }
+  }
+  Setting {
+    visible: page.chargeLimit !== ""
+    label: "Stop charging at"
+    hint: "A battery kept below full lasts longer; asks for the admin password"
+    Select {
+      options: [60, 70, 80, 90, 100].map(n => ({ value: String(n), label: n + "%" }))
+      current: page.chargeLimit
+      onPicked: v => page.setChargeLimit(v)
+    }
   }
   Setting {
     visible: battery?.isLaptopBattery ?? false

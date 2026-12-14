@@ -26,7 +26,7 @@ ColumnLayout {
     Slider {
       Layout.fillWidth: true
       value: node?.audio.volume ?? 0
-      max: 1.5
+      max: Settings.s.volumeMax / 100
       onMoved: v => node.audio.volume = v
     }
     T { Layout.preferredWidth: 40; text: Math.round((node?.audio.volume ?? 0) * 100) + "%"; horizontalAlignment: Text.AlignRight }

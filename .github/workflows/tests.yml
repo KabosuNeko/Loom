@@ -20,5 +20,6 @@ jobs:
       - run: node tests/dwm.test.js
       - run: sh tests/patches.test.sh
       - run: sh tests/autostart.test.sh
+      - run: sh tests/term.test.sh
       - run: make -C Suckless/dwm
       - run: make -C Suckless/slock

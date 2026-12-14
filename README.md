@@ -111,9 +111,11 @@ slock, drawn by Loom: the wallpaper blurred, time and date, a dot per key, Caps 
   to calculate; type or paste a link to open or download it; start with `?` to search the web (offered too when nothing matches). Tools: text or a QR code from the screen, the clipboard as a QR code, video or audio from a copied
   link, files to another computer with croc (<kbd>Shift</kbd> <kbd>Enter</kbd> in Files), window opacity per app.
 - **Settings**: network (DNS, IP, saved networks, Wi-Fi as a QR code), Bluetooth, audio, displays (brightness,
-  scale, night light), wallpaper and theme, notifications (position, sound, per app), power (lid, power button,
-  battery levels), bar, input, windows (layout, compositor, opacity per app), apps, capture, account, updates,
-  system (clean up caches, unused packages and the trash; health checks).
+  scale, night light), wallpaper (changing on a timer) and accent, notifications (position, sound, per app),
+  power (lid, power button, battery levels and charge limit, the lock screen's blur and message), bar (islands or one strip),
+  panels (launcher, clipboard, control center toggles), input (flat mouse acceleration), windows (layout, compositor, border colour),
+  apps (terminal, default apps, startup), capture, account, updates, system (settings backup; clean up caches, unused
+  packages and the trash; health checks).
 - **Palette**: pywal16 reads the wallpaper, the shell lifts the accents to stay readable, then colours the shell, dwm, slock, kitty, fish, GTK, Qt, nvim, btop, vesktop and Firefox. Preset themes too.
 - **Capture**: <kbd>Print</kbd> frosts the screen while you pick a region, saved and copied; <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>R</kbd> records with gpu-screen-recorder.
 - **Gestures**: three fingers for tags, launcher and control center, four for layouts (touchegg).

@@ -14,10 +14,12 @@ RowLayout {
   signal moved(real value)
 
   implicitWidth: 220
+  // Setting stretches it to its share of the row
+  readonly property bool stretches: true
   spacing: 8
 
   Slider {
-    Layout.preferredWidth: 160
+    Layout.fillWidth: true
     value: root.value - root.from
     max: root.to - root.from
     keyStep: root.step

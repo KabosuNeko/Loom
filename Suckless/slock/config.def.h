@@ -17,6 +17,9 @@ static const char *hintfontname = "Maple Mono NF:size=12";
 static const char *textname = "#ffffff";
 
 /* the background: the wallpaper blurred by this radius (pixels, three box passes)
- * and darkened this many percent towards the INIT colour */
-static const int blurradius = 18;
-static const int dim = 45;
+ * and darkened this many percent towards the INIT colour; the clock shown or not, and a line under it.
+ * xrdb slock.blur, slock.dim, slock.clock and slock.message (Settings > Power) override them */
+static int blurradius = 18;
+static int dim = 45;
+static int showclock = 1;
+static const char *message = "";

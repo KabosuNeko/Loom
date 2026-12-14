@@ -11,5 +11,5 @@ Item {
   Keys.onReturnPressed: root.activated()
   Keys.onEnterPressed: root.activated()
   TapHandler { onTapped: root.activated() }
-  FocusRing { radius: (root.parent.radius ?? Theme.radius) + 3 }
+  FocusRing {}
 }

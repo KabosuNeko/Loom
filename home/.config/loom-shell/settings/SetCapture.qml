@@ -4,7 +4,7 @@ import Quickshell.Io
 import qs.components
 import qs.services
 
-// Screenshots (maim) and screen recording (gpu-screen-recorder). Monitors, audio devices and video codecs
+// Screenshots (maim) and screen recording (gpu-screen-recorder). Monitors and audio devices
 // come from gpu-screen-recorder on this machine; Session writes the values for the two scripts.
 ColumnLayout {
   id: page
@@ -14,7 +14,6 @@ ColumnLayout {
   // what this machine offers, read once when the page opens
   property var monitors: []
   property var devices: []
-  property var codecs: ["h264"]
   property int maxFps: 60
 
   Process {
@@ -22,7 +21,6 @@ ColumnLayout {
     command: ["sh", "-c", 'command -v gpu-screen-recorder >/dev/null || exit 0; '
       + 'gpu-screen-recorder --list-monitors 2>/dev/null | sed "s/^/monitor|/"; '
       + 'gpu-screen-recorder --list-audio-devices 2>/dev/null | sed "s/^/audio|/"; '
-      + 'gpu-screen-recorder --info 2>/dev/null | sed -n "/^section=video_codecs/,/^section=/{/^section=/d;s/^/codec|/p}"; '
       + 'xrandr --current 2>/dev/null | grep -oE "[0-9.]+\\*" | tr -d "*" | sed "s/^/hz|/"']
     stdout: StdioCollector {
       onStreamFinished: {
@@ -30,14 +28,12 @@ ColumnLayout {
         page.monitors = rows.filter(r => r[0] === "monitor").map(r => ({ value: r[1], label: r[1] + "  " + r[2] }))
         // default_output / default_input already have their own choices
         page.devices = rows.filter(r => r[0] === "audio" && !r[1].startsWith("default_")).map(r => ({ value: r[1], label: r[2] }))
-        const found = rows.filter(r => r[0] === "codec" && !r[1].includes("_")).map(r => r[1])
-        if (found.length > 0) page.codecs = found
         page.maxFps = Math.max(60, ...rows.filter(r => r[0] === "hz").map(r => Math.round(Number(r[1]))))
       }
     }
   }
 
-  T { text: "Screenshots"; font.bold: true }
+  T { text: "Screenshots"; font.bold: true; color: Theme.accent; size: 1 }
   Setting {
     label: "Folder"
     hint: "Super+S or Print: a region, Ctrl+Print: every screen"
@@ -75,7 +71,7 @@ ColumnLayout {
     Toggle { checked: page.s.screenshotNotify; onToggled: c => page.s.screenshotNotify = c }
   }
 
-  T { text: "Screen recording"; font.bold: true; Layout.topMargin: 6 }
+  T { text: "Screen recording"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16 }
   Setting {
     label: "Folder"
     hint: "Super+Shift+R, Super+F11 or the bar's record button starts and stops it"
@@ -121,32 +117,6 @@ ColumnLayout {
                 { value: "very_high", label: "Very high" }, { value: "ultra", label: "Ultra (large files)" }]
       current: page.s.recordQuality
       onPicked: v => page.s.recordQuality = v
-    }
-  }
-  Setting {
-    label: "Video codec"
-    hint: "What this GPU encodes; h264 plays everywhere, hevc is smaller"
-    Select {
-      options: page.codecs.map(c => ({ value: c, label: c }))
-      current: page.s.recordCodec
-      onPicked: v => page.s.recordCodec = v
-    }
-  }
-  Setting {
-    label: "Container"
-    hint: "mkv survives a crash mid-recording; mp4 opens everywhere"
-    Select {
-      options: ["mp4", "mkv", "webm"]
-      current: page.s.recordContainer
-      onPicked: v => page.s.recordContainer = v
-    }
-  }
-  Setting {
-    label: "Audio codec"
-    Select {
-      options: [{ value: "aac", label: "AAC (plays everywhere)" }, { value: "opus", label: "Opus (smaller)" }, { value: "flac", label: "FLAC (lossless)" }]
-      current: page.s.recordAudioCodec
-      onPicked: v => page.s.recordAudioCodec = v
     }
   }
   Setting {

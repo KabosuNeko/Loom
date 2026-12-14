@@ -49,12 +49,42 @@ Singleton {
       property string clockFormat: "MMM dd hh:mm"
       // every dwm tag on the bar, not only the viewed and occupied ones
       property bool showEmptyTags: false
+      // how the bar names tags: numbers, squares, dots or kanji
+      property string tagStyle: "numbers"
       // launcher: per desktop entry id (or loom: tool), [score, last picked in unix seconds] for frecency (lib/rank.js)
       property var appUses: ({})
       // clipboard history for the picker; 0 keeps entries until the shell restarts
       property bool clipboardHistory: true
       property int clipboardForgetMinutes: 0
       property int barHeight: 34
+      // islands, or flush (one strip); outline: the islands' accent edge
+      property string barStyle: "islands"
+      property bool barOutline: true
+      // "" follows the wallpaper; else a #rrggbb for the shell, slock and kitty's selection
+      property string accentColor: ""
+      // dwm's focused window border: "" the palette's grey (color8), "accent", or a #rrggbb
+      property string borderColor: ""
+      // launcher: the mode Super+D opens, its width, app icons, and the page `?` searches ("" Firefox's engine)
+      property string launcherMode: "apps"
+      property int launcherWidth: 820
+      property bool launcherIcons: true
+      property string searchUrl: ""
+      // the loudest the bar and sliders go, in percent (100, or 150 to amplify)
+      property int volumeMax: 150
+      // a random wallpaper from the folder every this many minutes; 0: never
+      property int wallpaperMinutes: 0
+      // notification toasts shown at once, and their width
+      property int popupMax: 4
+      property int popupWidth: 340
+      // the lock screen (slock reads them from xrdb): blur radius, darkening in percent, the clock, a line of text
+      property int lockBlur: 18
+      property int lockDim: 45
+      property bool lockClock: true
+      property string lockMessage: ""
+      // the terminal Super+Return, the scratchpad and the shell open (loom-term): kitty, alacritty, wezterm, st, xterm
+      property string terminal: "kitty"
+      // control center Home: its toggles, in this order
+      property var homeTiles: ["wifi", "bluetooth", "screenshot", "night", "silent", "boost"]
       property real barScale: 1
       // how much of the desktop the bar, panels and popups hide (1: solid)
       property real panelOpacity: 0.9
@@ -112,6 +142,8 @@ Singleton {
       property string kbLayout: "us"
       property string kbOptions: ""
       property real pointerSpeed: 0
+      // a mouse's flat acceleration profile: the pointer moves as far as the hand, at any speed
+      property bool pointerFlat: false
       property bool naturalScroll: false
       property bool tapToClick: true
       property bool leftHanded: false

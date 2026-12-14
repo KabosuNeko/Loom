@@ -20,6 +20,8 @@ PanelWindow {
   onModeChanged: { search.text = ""; list.currentIndex = 0; fetch() }
   // lines from the mode's command (keybinds, repos, tmux, windows, emoji, files)
   property var lines: []
+  // the terminal chosen in Settings > Apps
+  readonly property string term: Quickshell.env("HOME") + "/.local/bin/loom-term"
   property bool anpan: false
   Process { running: true; command: ["sh", "-c", "command -v anpan"]; onExited: code => win.anpan = code === 0 }
   readonly property var grab: what => () => Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/loom-grab"].concat(what))
@@ -43,14 +45,15 @@ PanelWindow {
       return DesktopEntries.applications.values.filter(a => !a.noDisplay)
         .sort((a, b) => a.name.localeCompare(b.name))
         .map(a => ({ name: a.name, sub: a.comment || a.genericName, keywords: a.keywords.join(" "), icon: a.icon, key: a.id,
-          run: () => a.execute() })).concat(tools.filter(t => !(t.key === "loom:audio" && win.anpan)))
+          // execute() ignores Terminal=true: a TUI app (anpan, futon) would start with no terminal and quit
+          run: () => a.runInTerminal ? Quickshell.execDetached([win.term].concat(a.command)) : a.execute() })).concat(tools.filter(t => !(t.key === "loom:audio" && win.anpan)))
     if (mode === "clipboard")
       return Clipboard.history.map(h => ({ name: h.text.split("\n")[0], glyph: "󰅍", run: () => Quickshell.clipboardText = h.text }))
     if (mode === "keybinds")
       return Parse.parseKeys(lines.join("\n")).map(k => ({ name: k.keys, detail: k.action, glyph: "󰌌", run: () => {} }))
     if (mode === "repos")
       return lines.map(n => ({ name: n, glyph: "󰉋", run: () => Quickshell.execDetached(
-        ["kitty", "-1", "tmux", "new-session", "-As", n, "-c", Quickshell.env("HOME") + "/Projects/" + n]) }))
+        [win.term, "tmux", "new-session", "-As", n, "-c", Quickshell.env("HOME") + "/Projects/" + n]) }))
     if (mode === "windows")
       // most recently focused first: the one before the current is second, where Alt+Tab starts
       return Parse.parseWindows(lines.join("\n")).sort((a, b) => recent(a.id) - recent(b.id)).map(w => ({ name: w.title || w.cls, detail: (w.tag >= 0 ? (w.tag + 1) + "  " : "") + w.cls,
@@ -59,7 +62,7 @@ PanelWindow {
       // reuse a tmux client already open in kitty, else open one
       return lines.map(n => ({ name: n, glyph: "", run: () => Quickshell.execDetached(["sh", "-c",
         'c=$(tmux list-clients -F "#{client_tty} #{client_termname}" 2>/dev/null | awk \'$2 ~ /kitty/ { print $1; exit }\'); '
-        + 'if [ -n "$c" ]; then tmux switch-client -c "$c" -t "$1"; else exec kitty -1 tmux attach -t "$1"; fi', "sh", n]) }))
+        + 'if [ -n "$c" ]; then tmux switch-client -c "$c" -t "$1"; else exec "$2" tmux attach -t "$1"; fi', "sh", n, win.term]) }))
     if (mode === "emoji")
       return Emoji.parseEmoji(lines.join("\n")).map(e => ({ name: e.name, glyph: e.char, run: () => Quickshell.clipboardText = e.char }))
     if (mode === "files")
@@ -87,8 +90,9 @@ PanelWindow {
   readonly property string query: (asked ? search.text.slice(1) : search.text).trim()
   readonly property var ranked: asked ? [] : mode === "files" ? all : Rank.rank(all, search.text, Settings.s.appUses)
   readonly property var webItems: mode === "apps" && answer === null && link === "" && query !== "" && ranked.length === 0
-    ? [{ name: "Search the web for \"" + query + "\"", sub: "Firefox's search engine", glyph: "󰖟",
-         run: () => Quickshell.execDetached(["firefox", "--search", query]) }] : []
+    ? [{ name: "Search the web for \"" + query + "\"", sub: Settings.s.searchUrl === "" ? "Firefox's search engine" : Settings.s.searchUrl.split("/")[2], glyph: "󰖟",
+         run: () => Quickshell.execDetached(Settings.s.searchUrl === "" ? ["firefox", "--search", query]
+                                            : ["xdg-open", Settings.s.searchUrl.replace("%s", encodeURIComponent(query))]) }] : []
   readonly property var items: (answer === null ? [] : [{ name: "= " + Calc.show(answer), sub: "Enter copies it", glyph: "󰃬",
     run: () => Quickshell.clipboardText = Calc.show(answer) }]).concat(linkItems, ranked, webItems)
   readonly property string empty: ({ clipboard: Settings.s.clipboardHistory ? "Clipboard history is empty" : "Clipboard history is off (Settings > System)", repos: "No folders in ~/Projects",
@@ -185,7 +189,7 @@ PanelWindow {
     x: Math.round((parent.width - width) / 2)
     y: Math.round((parent.height - height) / 2)
     // one width for every mode: a mode switch must not make the panel jump
-    width: 820
+    width: Settings.s.launcherWidth
     height: 400
     color: Theme.panel
     radius: Theme.radius
@@ -217,7 +221,6 @@ PanelWindow {
             // named tabs share the row evenly, no gap left before the count
             Layout.fillWidth: header.named
             implicitHeight: 22
-            radius: 3
             color: current ? Theme.surface2 : tabHover.hovered ? Theme.surface : "transparent"
             T {
               id: tabText
@@ -306,7 +309,6 @@ PanelWindow {
             readonly property bool current: ListView.isCurrentItem
             width: ListView.view.width
             height: 28
-            radius: 3
             color: current ? Theme.surface : hover.hovered ? Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.5) : "transparent"
 
             Rectangle { visible: row.current; width: 2; height: parent.height; color: Theme.accent }
@@ -317,7 +319,7 @@ PanelWindow {
               width: 18
               height: 18
               // an icon the theme lacks falls back to a glyph, not a missing-image checkerboard
-              readonly property string iconSource: row.modelData.icon ? Quickshell.iconPath(row.modelData.icon, true) : ""
+              readonly property string iconSource: row.modelData.icon && Settings.s.launcherIcons ? Quickshell.iconPath(row.modelData.icon, true) : ""
               IconImage { anchors.fill: parent; visible: lead.iconSource !== ""; source: lead.iconSource }
               T {
                 anchors.centerIn: parent

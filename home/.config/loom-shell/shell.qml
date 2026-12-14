@@ -121,7 +121,8 @@ ShellRoot {
 
   IpcHandler {
     target: "picker"
-    function open(mode: string): void { Panels.openPicker(mode) }
+    // "launcher": the mode chosen in Settings > Apps (Super+D, the gesture)
+    function open(mode: string): void { Panels.openPicker(mode === "launcher" ? Settings.s.launcherMode : mode) }
     // Alt+Tab from dwm: opens the window list on the previous window; while it is open, each press moves on
     function alttab(dir: int): void {
       if (Panels.picker === "windows" && Panels.altTab !== 0) { Panels.altTab += dir; return }

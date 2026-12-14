@@ -16,6 +16,11 @@ Singleton {
   // a wallpaper being browsed: recolours the shell and Firefox, nothing else is written
   property string preview: ""
   onThemeChanged: update()
+  Connections {
+    target: Settings.s
+    function onAccentColorChanged() { root.update() }
+    function onBorderColorChanged() { root.update() }
+  }
 
   // pywal16 for the shown picture, in its own cache dir: ~/.cache/wal keeps the colours in use while previewing,
   // and pywal caches each picture's colours there. One scan at a time (a stopped sh leaves its wal writing the file):
@@ -53,7 +58,9 @@ Singleton {
     const p = t ? t.colors : scanned
     if (p.length !== 16) return
     colors = p
-    accent = t ? t.accent : p[1]
+    const own = Settings.s.accentColor
+    accent = /^#[0-9a-f]{6}$/i.test(own) ? own : t ? t.accent : p[1]
+    const bc = Settings.s.borderColor
     // a pywal colour file: pywal16 (when installed) renders its templates from it (GTK, qt6ct, nvim, vesktop, btop...)
     // and writes ~/.cache/wal/colors.json, which pywalfox reads; -n -s -t -e: no wallpaper, terminals, tty or xrdb
     const wal = JSON.stringify({ wallpaper: Wallpaper.current, alpha: "100",
@@ -67,7 +74,9 @@ Singleton {
       return
     }
     const res = p.map((c, i) => "*color" + i + ": " + c).concat(["*background: " + p[0], "*foreground: " + p[7],
-                                                                "slock.init: " + p[0], "slock.input: " + accent, "slock.text: " + p[7]])
+                                                                "slock.init: " + p[0], "slock.input: " + accent, "slock.text: " + p[7],
+                                                                // always written: a merge never drops an older value
+                                                                "dwm.selbordercolor: " + (bc === "accent" ? accent : /^#[0-9a-f]{6}$/i.test(bc) ? bc : p[8])])
     const fish = p.map((c, i) => "set color" + i + " '" + c + "'").concat(["set background '" + p[0] + "'", "set foreground '" + p[7] + "'"])
     const kitty = p.map((c, i) => "color" + i + " " + c).concat(["background " + p[0], "foreground " + p[7], "cursor " + p[7],
                                                               "selection_background " + accent, "selection_foreground " + p[0]])

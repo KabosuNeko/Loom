@@ -18,8 +18,8 @@ Singleton {
   readonly property int count: repo.length + aur.length + (loomBehind > 0 ? 1 : 0)
 
   function refresh() { if (!check.running) check.running = true }
-  function updateSystem() { Quickshell.execDetached(["kitty", "-1", "--title", "Update", "sh", "-c", 'yay -Syu; s=$?; printf "\\nDone (%s). Enter closes.\\n" "$s"; read -r _']) }
-  function updateLoom() { Quickshell.execDetached(["kitty", "-1", "--title", "Update Loom", "sh", "-c", '"$HOME/.local/bin/loom-update"; printf "\\nEnter closes.\\n"; read -r _']) }
+  function updateSystem() { Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/loom-term", "-t", "Update", "sh", "-c", 'yay -Syu; s=$?; printf "\\nDone (%s). Enter closes.\\n" "$s"; read -r _']) }
+  function updateLoom() { Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/loom-term", "-t", "Update Loom", "sh", "-c", '"$HOME/.local/bin/loom-update"; printf "\\nEnter closes.\\n"; read -r _']) }
 
   // every 3 hours; the Updates page also checks when it opens
   Timer { running: true; repeat: true; triggeredOnStart: true; interval: 3 * 3600 * 1000; onTriggered: root.refresh() }

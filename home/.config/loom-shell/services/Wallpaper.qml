@@ -24,6 +24,7 @@ Singleton {
 
   // another picture from the folder, never the current one
   function random() { if (!pick.running) pick.running = true }
+  Timer { running: Settings.s.wallpaperMinutes > 0; repeat: true; interval: Settings.s.wallpaperMinutes * 60000; onTriggered: root.random() }
   Process {
     id: pick
     command: ["sh", "-c", 'find "$1" -maxdepth 1 -type f \\( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" \\) ! -path "$2" | shuf -n 1',

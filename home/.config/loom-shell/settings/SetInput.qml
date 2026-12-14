@@ -26,7 +26,7 @@ ColumnLayout {
     stdout: StdioCollector { onStreamFinished: page.gestures = text.trim() }
   }
 
-  T { text: "Keyboard"; font.bold: true }
+  T { text: "Keyboard"; font.bold: true; color: Theme.accent; size: 1 }
   Setting {
     label: "Repeat delay"
     hint: "How long a held key waits before repeating"
@@ -53,11 +53,16 @@ ColumnLayout {
     }
   }
 
-  T { text: "Mouse"; font.bold: true; Layout.topMargin: 6 }
+  T { text: "Mouse"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16 }
   T { visible: !page.hasXinput; text: "Needs xinput (pacman -S xorg-xinput)"; color: Theme.accent }
   Setting {
     label: "Pointer speed"
     Range { value: page.s.pointerSpeed; from: -1; to: 1; step: 0.1; decimals: 1; onMoved: v => page.s.pointerSpeed = v }
+  }
+  Setting {
+    label: "Flat acceleration"
+    hint: "The pointer moves as far as the hand, fast or slow: for games and drawing"
+    Toggle { checked: page.s.pointerFlat; onToggled: c => page.s.pointerFlat = c }
   }
   Setting {
     label: "Left handed"
@@ -70,7 +75,7 @@ ColumnLayout {
     Layout.fillWidth: true
     spacing: 10
 
-    T { text: "Touchpad"; font.bold: true; Layout.topMargin: 6 }
+    T { text: "Touchpad"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16 }
     Setting {
       label: "Speed"
       Range { value: page.s.touchpadSpeed; from: -1; to: 1; step: 0.1; decimals: 1; onMoved: v => page.s.touchpadSpeed = v }

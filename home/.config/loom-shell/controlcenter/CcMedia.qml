@@ -105,7 +105,6 @@ RowLayout {
           // a gentle curve lifts quiet passages without flattening loud ones
           width: 2 + Math.pow(v, 0.7) * 82
           height: 3
-          radius: 1.5
           color: Theme.accent
           opacity: 0.45 + v * 0.55
           Behavior on width { NumberAnimation { duration: 60 } }

@@ -58,11 +58,12 @@ node tests/shell.test.js      # lib/ JS, pages and IPC named by keys and buttons
 node tests/dwm.test.js        # dwm.js, battery.js, layouts in sync with config.def.h
 sh tests/patches.test.sh      # Suckless patches still match the tree
 sh tests/autostart.test.sh
+sh tests/term.test.sh         # loom-term's flags per terminal
 shellcheck <changed shell scripts>
 ```
 
 The live shell hot-reloads every saved file (~/.config/loom-shell is this folder). After a change, read its log
-(`ls -t /run/user/$(id -u)/quickshell/by-id/*/log.log | head -1`) for ERROR lines, and look at UI changes:
+(`/run/user/$(id -u)/quickshell/by-pid/$(pgrep -x qs | head -1)/log.log`; not the newest log, which an offscreen test run may own) for ERROR lines, and look at UI changes:
 open panels with `qs ipc -p ~/.config/loom-shell call <target> <fn>` (`qs ipc ... show` lists them) and
 screenshot with `import -window root`. On a reload error Quickshell keeps the previous config running.
 

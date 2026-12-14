@@ -19,7 +19,7 @@ ColumnLayout {
 
   T { visible: page.adapter === null; text: "No Bluetooth adapter"; color: Theme.dim }
 
-  T { visible: page.adapter !== null; text: "Adapter"; font.bold: true }
+  T { visible: page.adapter !== null; text: "Adapter"; font.bold: true; color: Theme.accent; size: 1 }
   Setting {
     visible: page.adapter !== null
     label: "Bluetooth"
@@ -33,7 +33,7 @@ ColumnLayout {
     Toggle { checked: page.adapter?.discoverable ?? false; onToggled: c => page.adapter.discoverable = c }
   }
 
-  T { visible: page.adapter?.enabled ?? false; text: "Paired devices"; font.bold: true; Layout.topMargin: 6 }
+  T { visible: page.adapter?.enabled ?? false; text: "Paired devices"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16 }
   T { visible: (page.adapter?.enabled ?? false) && page.paired.length === 0; text: "None"; color: Theme.dim }
   Repeater {
     model: (page.adapter?.enabled ?? false) ? page.paired : []
@@ -66,7 +66,7 @@ ColumnLayout {
     visible: page.adapter?.enabled ?? false
     Layout.fillWidth: true
     Layout.topMargin: 6
-    T { text: "Other devices"; font.bold: true; Layout.fillWidth: true }
+    T { text: "Other devices"; font.bold: true; color: Theme.accent; size: 1; Layout.fillWidth: true }
     Button { text: page.adapter?.discovering ? "Stop scanning" : "Scan"; onClicked: page.adapter.discovering = !page.adapter.discovering }
   }
   T {

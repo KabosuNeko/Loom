@@ -78,20 +78,20 @@ static const Layout layouts[] = {
 #define LOOM(target, fn) SHCMD("qs ipc -p ~/.config/loom-shell call " target " " fn)
 
 /* commands */
-/* -1: every terminal is a window of one kitty process (one GPU cache, ~15 MB each instead of ~70),
- * so a new one opens at once; the scratchpad too, dwm sizes it (-o would only apply to a new kitty) */
-static const char *termcmd[]    = { "kitty", "-1", NULL };
+/* loom-term: the terminal chosen in Settings > Apps (kitty by default, one process for every window);
+ * by path, since dwm's PATH may lack ~/.local/bin. The scratchpad is found by its title, dwm sizes it */
+static const char *termcmd[]    = { "sh", "-c", "exec ~/.local/bin/loom-term", NULL };
 static const char *filescmd[]   = { "thunar", NULL };
 static const char *firefoxcmd[] = { "firefox", NULL };
 static const char scratchpadname[] = "scratchpad";
-static const char *scratchpadcmd[] = { "kitty", "-1", "--title", scratchpadname, NULL };
+static const char *scratchpadcmd[] = { "sh", "-c", "exec ~/.local/bin/loom-term -t scratchpad", NULL };
 
 static const Key keys[] = {
 	/* modifier                     key        function        argument */
 	/* loom-shell */
 	{ MODKEY|ShiftMask,             XK_p,      spawn,          LOOM("cc", "open power") },
 	{ MODKEY|ControlMask,           XK_c,      spawn,          LOOM("cc", "toggle") },
-	{ MODKEY,                       XK_d,      spawn,          LOOM("picker", "open apps") },
+	{ MODKEY,                       XK_d,      spawn,          LOOM("picker", "open launcher") },
 	{ MODKEY|ShiftMask,             XK_v,      spawn,          LOOM("picker", "open clipboard") },
 	{ MODKEY,                       XK_w,      spawn,          LOOM("picker", "open windows") },
 	{ MODKEY|ShiftMask,             XK_f,      spawn,          LOOM("picker", "open files") },

@@ -30,11 +30,15 @@ ColumnLayout {
     }
   }
 
-  T { text: "Wallpaper"; font.bold: true }
+  T { text: "Wallpaper"; font.bold: true; color: Theme.accent; size: 1 }
   Loader {
+    id: wallpapers
+    // thumbnails across the whole row (about 300 px each), two rows in view; the grid scrolls for more
+    readonly property int columns: Math.max(3, Math.round(width / 300))
     Layout.fillWidth: true
-    Layout.preferredHeight: 300
+    Layout.preferredHeight: (item ? item.children[0].implicitHeight + 8 : 24) + 2 * Math.round(Math.floor(width / columns) * 0.62)
     source: "../controlcenter/CcWallpaper.qml"
+    onLoaded: item.columns = Qt.binding(() => wallpapers.columns)
   }
   Setting {
     label: "Folder"
@@ -43,6 +47,11 @@ ColumnLayout {
   Setting {
     label: "Fit"
     Select { options: Wallpaper.fits; current: page.s.wallpaperFit; onPicked: v => page.s.wallpaperFit = v }
+  }
+  Setting {
+    label: "Change every"
+    hint: "A random one from the folder; 0: never"
+    Range { value: page.s.wallpaperMinutes; from: 0; to: 240; step: 15; suffix: " min"; onMoved: v => page.s.wallpaperMinutes = v }
   }
   Setting {
     label: "Colour theme"
@@ -55,13 +64,8 @@ ColumnLayout {
   }
   Setting {
     label: "Palette"
-    Row {
-      spacing: 2
-      Repeater {
-        model: Scheme.colors
-        Rectangle { required property var modelData; width: 13; height: 20; radius: 2; color: modelData }
-      }
-    }
+    hint: "Pick the accent: the shell, the lock screen, kitty's selection"
+    ColorPick { value: Settings.s.accentColor; choices: [{ value: "", label: "Auto" }]; onPicked: v => Settings.s.accentColor = v }
   }
   Setting {
     label: "Panel opacity"
@@ -69,7 +73,7 @@ ColumnLayout {
     Range { value: Settings.s.panelOpacity; from: 0.5; to: 1; step: 0.05; decimals: 2; onMoved: v => Settings.s.panelOpacity = v }
   }
 
-  T { text: "Text"; font.bold: true; Layout.topMargin: 6 }
+  T { text: "Text"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16 }
   Setting {
     label: "Font"
     hint: "The shell, and GTK apps started after the change"
@@ -80,12 +84,7 @@ ColumnLayout {
     Range { value: page.s.fontSize; from: 9; to: 18; suffix: " px"; onMoved: v => page.s.fontSize = v }
   }
 
-  T { text: "Applications"; font.bold: true; Layout.topMargin: 6 }
-  Setting {
-    label: "GTK theme"
-    hint: "Written to gtk-3.0 and gtk-4.0 settings.ini; apps pick it up when they start"
-    Select { options: page.themes.gtk; current: page.s.gtkTheme; onPicked: v => page.s.gtkTheme = v }
-  }
+  T { text: "Applications"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16 }
   Setting {
     label: "Icon theme"
     Select { options: page.themes.icons; current: page.s.iconTheme; onPicked: v => page.s.iconTheme = v }

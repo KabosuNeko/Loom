@@ -35,7 +35,7 @@ ColumnLayout {
   RowLayout {
     spacing: 14
     ClippingRectangle {
-      width: 72; height: 72; radius: 36
+      width: 72; height: 72
       color: Theme.accent
       T { anchors.centerIn: parent; text: "󰀄"; color: Theme.bg; size: 14 }
       Image {
@@ -79,7 +79,7 @@ ColumnLayout {
   Setting {
     label: "Password"
     hint: "passwd asks for the old one and the new one in a terminal"
-    Button { text: "Change…"; onClicked: Quickshell.execDetached(["kitty", "--title", "Password", "sh", "-c", 'passwd; printf "\\nPress Enter to close. "; read -r _']) }
+    Button { text: "Change…"; onClicked: Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/loom-term", "-t", "Password", "sh", "-c", 'passwd; printf "\\nPress Enter to close. "; read -r _']) }
   }
   Item { Layout.fillHeight: true }
 }

@@ -16,6 +16,8 @@ Rectangle {
   readonly property var chosen: items.find(i => i.value === current)
 
   implicitWidth: 220
+  // Setting stretches it to its share of the row
+  readonly property bool stretches: true
   implicitHeight: 26
   radius: Theme.radius
   color: hover.hovered ? Theme.surface2 : Theme.surface

@@ -31,6 +31,8 @@
 #include "arg.h"
 #include "util.h"
 
+#define LIMIT(x, lo, hi) ((x) < (lo) ? (lo) : (x) > (hi) ? (hi) : (x))
+
 char *argv0;
 
 enum {
@@ -197,11 +199,16 @@ draw(Display *dpy, struct lock *lock, unsigned int len, int state, int caps)
 
 	if (timefont && datefont && hintfont) {
 		mid = (int)h / 2 - 40;
-		strftime(t, sizeof(t), timeformat, tm);
-		strftime(d, sizeof(d), dateformat, tm);
-		centre(dpy, lock, timefont, &textcolor, w, mid, t);
-		centre(dpy, lock, datefont, &dimcolor, w, mid + datefont->height + 8, d);
-		mid += datefont->height + 8 + 70;
+		if (showclock) {
+			strftime(t, sizeof(t), timeformat, tm);
+			strftime(d, sizeof(d), dateformat, tm);
+			centre(dpy, lock, timefont, &textcolor, w, mid, t);
+			centre(dpy, lock, datefont, &dimcolor, w, mid + datefont->height + 8, d);
+		}
+		mid += datefont->height + 8;
+		if (*message)
+			centre(dpy, lock, hintfont, &dimcolor, w, mid + 35, message);
+		mid += 70;
 		if (len) {
 			for (i = 0; i < len && i < 16; i++)
 				strcat(dots, i ? " ●" : "●");
@@ -292,7 +299,7 @@ background(Display *dpy, struct lock *lock)
 	    vis->blue_mask == 0xff && (tmp = malloc(sizeof(*tmp) * (w > h ? w : h)))) {
 		XParseColor(dpy, DefaultColormap(dpy, lock->screen), colorname[INIT], &c);
 		init = (c.red >> 8) << 16 | (c.green >> 8) << 8 | c.blue >> 8;
-		for (pass = 0; pass < 3; pass++) {
+		for (pass = 0; blurradius > 0 && pass < 3; pass++) {
 			for (y = 0; y < (int)h; y++)
 				boxline((uint32_t *)(img->data + y * img->bytes_per_line), w, 1, blurradius, tmp);
 			for (x = 0; x < (int)w; x++)
@@ -450,6 +457,14 @@ loadcolors(Display *dpy)
 			colorname[i] = v.addr;
 	if (XrmGetResource(db, "slock.text", "slock.text", &type, &v) && v.addr)
 		textname = v.addr;
+	if (XrmGetResource(db, "slock.blur", "slock.blur", &type, &v) && v.addr)
+		blurradius = LIMIT(atoi(v.addr), 0, 60);
+	if (XrmGetResource(db, "slock.dim", "slock.dim", &type, &v) && v.addr)
+		dim = LIMIT(atoi(v.addr), 0, 90);
+	if (XrmGetResource(db, "slock.clock", "slock.clock", &type, &v) && v.addr)
+		showclock = atoi(v.addr) != 0;
+	if (XrmGetResource(db, "slock.message", "slock.message", &type, &v) && v.addr)
+		message = v.addr;
 }
 
 static void

@@ -1140,6 +1140,7 @@ loadxrdb()
         XRDB_LOAD_COLOR("color0", normbgcolor);
         XRDB_LOAD_COLOR("color4", normfgcolor);
         XRDB_LOAD_COLOR("color8", selbordercolor);
+        XRDB_LOAD_COLOR("dwm.selbordercolor", selbordercolor);
         XRDB_LOAD_COLOR("color4", selbgcolor);
         XRDB_LOAD_COLOR("color0", selfgcolor);
         XRDB_LOAD_FLOAT("dwm.mfact", xmfact, 0.05, 0.95);

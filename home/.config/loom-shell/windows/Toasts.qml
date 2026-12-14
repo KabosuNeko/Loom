@@ -10,7 +10,7 @@ PanelWindow {
   anchors { top: at.startsWith("top"); bottom: at.startsWith("bottom"); right: at.endsWith("right"); left: at.endsWith("left") }
   margins { top: Theme.barHeight + 8; bottom: 8; right: 8; left: 8 }
   exclusionMode: ExclusionMode.Ignore
-  implicitWidth: 340
+  implicitWidth: Settings.s.popupWidth
   implicitHeight: Math.max(1, column.implicitHeight)
   color: "transparent"
 

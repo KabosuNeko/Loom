@@ -53,12 +53,10 @@ ColumnLayout {
     Rectangle {
       Layout.fillWidth: true
       implicitHeight: 8
-      radius: 4
       color: Theme.surface2
       Rectangle {
         width: parent.width * Math.max(0, Math.min(1, ratio))
         height: parent.height
-        radius: 4
         color: Theme.accent
         Behavior on width { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
       }

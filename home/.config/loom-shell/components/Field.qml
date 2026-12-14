@@ -13,6 +13,8 @@ Rectangle {
   signal accepted(string text)
 
   implicitWidth: 220
+  // Setting stretches it to its share of the row
+  readonly property bool stretches: true
   implicitHeight: 26
   radius: Theme.radius
   color: Theme.surface

@@ -1,0 +1,39 @@
+#!/bin/sh
+# Opens the terminal chosen in Settings > Apps (written by the shell), with each one's own flags.
+# Usage: loom-term [-t title] [-c class] [command [arg...]]
+set -u
+
+term=$(cat "$HOME/.local/state/loom-shell/terminal" 2>/dev/null) || term=
+command -v "${term:-kitty}" >/dev/null 2>&1 || term=kitty
+title='' class=''
+while [ $# -gt 0 ]; do
+  case $1 in
+    -t) title=$2; shift 2 ;;
+    -c) class=$2; shift 2 ;;
+    *) break ;;
+  esac
+done
+
+case ${term:-kitty} in
+  kitty)
+    # -1: one kitty process for every window, so a new one opens at once; a class of its own needs its own process
+    set -- ${class:+--class "$class"} ${title:+--title "$title"} "$@"
+    [ -n "$class" ] || set -- -1 "$@"
+    exec kitty "$@" ;;
+  alacritty)
+    [ $# -eq 0 ] || set -- -e "$@"
+    exec alacritty ${class:+--class "$class"} ${title:+--title "$title"} "$@" ;;
+  wezterm)
+    # wezterm takes no title on the command line
+    [ $# -eq 0 ] || set -- -- "$@"
+    exec wezterm start ${class:+--class "$class"} "$@" ;;
+  st)
+    [ $# -eq 0 ] || set -- -e "$@"
+    exec st ${class:+-c "$class"} ${title:+-t "$title"} "$@" ;;
+  xterm)
+    [ $# -eq 0 ] || set -- -e "$@"
+    exec xterm ${class:+-class "$class"} ${title:+-T "$title"} "$@" ;;
+  *)
+    echo "loom-term: unknown terminal '$term'" >&2
+    exit 2 ;;
+esac

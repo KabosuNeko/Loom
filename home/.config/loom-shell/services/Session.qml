@@ -24,10 +24,13 @@ Singleton {
        + 'xinput set-prop "$id" "libinput Tapping Enabled" "$3"; xinput set-prop "$id" "libinput Tapping Drag Enabled" "$6"; '
        + 'xinput set-prop "$id" "libinput Disable While Typing Enabled" "$7"; '
        + 'xinput set-prop "$id" "libinput Click Method Enabled" $8; xinput set-prop "$id" "libinput Scroll Method Enabled" $9; '
-       + 'else xinput set-prop "$id" "libinput Accel Speed" "$1"; xinput set-prop "$id" "libinput Natural Scrolling Enabled" 0; fi; '
+       + 'else xinput set-prop "$id" "libinput Accel Speed" "$1"; xinput set-prop "$id" "libinput Natural Scrolling Enabled" 0; '
+       // adaptive, flat (and custom on newer libinput): three values, or the older two
+       + 'xinput set-prop "$id" "libinput Accel Profile Enabled" ${10} || xinput set-prop "$id" "libinput Accel Profile Enabled" ${10% 0}; fi; '
        + 'xinput set-prop "$id" "libinput Left Handed Enabled" "$4"; done 2>/dev/null',
        s.pointerSpeed.toFixed(2), s.naturalScroll ? 1 : 0, s.tapToClick ? 1 : 0, s.leftHanded ? 1 : 0,
-       s.touchpadSpeed.toFixed(2), s.tapDrag ? 1 : 0, s.typingOff ? 1 : 0, s.clickFingers ? "0 1" : "1 0", s.edgeScroll ? "0 1 0" : "1 0 0")
+       s.touchpadSpeed.toFixed(2), s.tapDrag ? 1 : 0, s.typingOff ? 1 : 0, s.clickFingers ? "0 1" : "1 0", s.edgeScroll ? "0 1 0" : "1 0 0",
+       s.pointerFlat ? "0 1 0" : "1 0 0")
   }
 
   function applyLayout() {
@@ -124,8 +127,16 @@ Singleton {
     sh('f="$HOME/.local/state/loom-shell/capture"; mkdir -p "${f%/*}"; printf "%s\\n" "$@" > "$f"', ...lines)
   }
 
+  // loom-term reads the chosen terminal from here; slock its look from xrdb (-nocpp: the message is text, not cpp input)
+  function applyTerminal() { sh('f="$HOME/.local/state/loom-shell/terminal"; mkdir -p "${f%/*}"; printf "%s\\n" "$1" > "$f"', s.terminal) }
+  function applyLock() {
+    sh('printf "%s\\n" "$@" | xrdb -nocpp -merge', "slock.blur: " + s.lockBlur, "slock.dim: " + s.lockDim,
+       "slock.clock: " + (s.lockClock ? 1 : 0), "slock.message: " + s.lockMessage.replace(/\n/g, " "))
+  }
+
   function applyAll() {
     applyDisplay(); applyInput(); applyLayout(); applyPower(); applyDpi(); applyCursor(); applyPicom(true); applyCapture()
+    applyTerminal(); applyLock()
   }
 
   Connections {
@@ -147,14 +158,21 @@ Singleton {
   Timer { id: look; interval: 400; onTriggered: { root.applyCursor(); root.applyGtk() } }
   Timer { id: picom; interval: 600; onTriggered: root.applyPicom(false) }
   Timer { id: captureTimer; interval: 400; onTriggered: root.applyCapture() }
+  Timer { id: lock; interval: 400; onTriggered: root.applyLock() }
 
   Connections {
     target: Settings.s
+    function onTerminalChanged() { root.applyTerminal() }
+    function onLockBlurChanged() { lock.restart() }
+    function onLockDimChanged() { lock.restart() }
+    function onLockClockChanged() { lock.restart() }
+    function onLockMessageChanged() { lock.restart() }
     function onRepeatDelayChanged() { input.restart() }
     function onRepeatRateChanged() { input.restart() }
     function onKbLayoutChanged() { input.restart() }
     function onKbOptionsChanged() { input.restart() }
     function onPointerSpeedChanged() { input.restart() }
+    function onPointerFlatChanged() { input.restart() }
     function onNaturalScrollChanged() { input.restart() }
     function onTapToClickChanged() { input.restart() }
     function onLeftHandedChanged() { input.restart() }

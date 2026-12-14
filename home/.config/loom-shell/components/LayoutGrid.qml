@@ -43,7 +43,6 @@ GridLayout {
               y: Math.round(modelData[1] * 22) + 1
               width: Math.round(modelData[2] * 36) - 2
               height: Math.round(modelData[3] * 22) - 2
-              radius: 1
               color: tile.current ? Theme.accent : Theme.surface
               border.width: 1
               border.color: tile.ink

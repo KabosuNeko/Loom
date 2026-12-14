@@ -10,7 +10,8 @@ Singleton {
   readonly property int barHeight: Settings.s.barHeight
   readonly property int pillHeight: barHeight - 12
   readonly property int barFontSize: Math.round((fontSize - 1) * Settings.s.barScale)
-  readonly property int radius: 4
+  // the windows' corners (picom, Settings > Windows): the shell matches them
+  readonly property int radius: Settings.s.cornerRadius
 
   readonly property color bg: (Scheme.colors ?? [])[0] ?? "#161616"
   readonly property color fg: (Scheme.colors ?? [])[7] ?? "#dadada"

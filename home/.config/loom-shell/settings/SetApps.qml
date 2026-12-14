@@ -16,7 +16,23 @@ ColumnLayout {
   property var entries: []
   spacing: 10
 
-  T { text: "Default apps"; font.bold: true }
+  T { text: "Default apps"; font.bold: true; color: Theme.accent; size: 1 }
+  Setting {
+    label: "Terminal"
+    hint: "Super+Return, the scratchpad, terminal apps from the launcher; installed ones only"
+    Select {
+      id: terms
+      property var found: []
+      options: ["kitty", "alacritty", "wezterm", "st", "xterm"].filter(t => found.includes(t) || t === Settings.s.terminal)
+      current: Settings.s.terminal
+      onPicked: v => Settings.s.terminal = v
+    }
+  }
+  Process {
+    running: true
+    command: ["sh", "-c", 'for t in kitty alacritty wezterm st xterm; do command -v "$t" >/dev/null && echo "$t"; done']
+    stdout: StdioCollector { onStreamFinished: terms.found = text.split("\n").filter(t => t !== "") }
+  }
   FileView {
     id: list
     path: Quickshell.env("HOME") + "/.config/mimeapps.list"
@@ -50,7 +66,7 @@ ColumnLayout {
     }
   }
 
-  T { text: "Startup"; font.bold: true; Layout.topMargin: 6 }
+  T { text: "Startup"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16 }
   Process {
     id: listing
     running: true
@@ -90,7 +106,7 @@ ColumnLayout {
     }
   }
 
-  T { text: "Add a command"; font.bold: true; Layout.topMargin: 6 }
+  T { text: "Add a command"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16 }
   RowLayout {
     spacing: 8
     Field { id: newName; implicitWidth: 150; placeholder: "Name" }

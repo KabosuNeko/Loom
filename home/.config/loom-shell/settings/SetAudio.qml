@@ -17,8 +17,17 @@ ColumnLayout {
     Layout.preferredHeight: item ? item.implicitHeight : 0
     source: "../controlcenter/CcAudio.qml"
   }
+  Setting {
+    label: "Loudest"
+    hint: "How far the bar, the control center and the sliders here go; past 100% amplifies and can distort"
+    Select {
+      options: [{ value: 100, label: "100%" }, { value: 150, label: "150%" }]
+      current: Settings.s.volumeMax
+      onPicked: v => Settings.s.volumeMax = v
+    }
+  }
 
-  T { text: "Input device"; font.bold: true; Layout.topMargin: 6; visible: sources.length > 0 }
+  T { text: "Input device"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16; visible: sources.length > 0 }
   Repeater {
     model: sources
     Rectangle {
@@ -36,7 +45,7 @@ ColumnLayout {
     }
   }
 
-  T { text: "Applications"; font.bold: true; Layout.topMargin: 6 }
+  T { text: "Applications"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16 }
   T { visible: streams.length === 0; text: "Nothing is playing"; color: Theme.dim }
   Repeater {
     model: streams
@@ -48,7 +57,7 @@ ColumnLayout {
       Range {
         value: Math.round((row.modelData.audio?.volume ?? 0) * 100)
         from: 0
-        to: 150
+        to: Settings.s.volumeMax
         suffix: "%"
         onMoved: v => row.modelData.audio.volume = v / 100
       }

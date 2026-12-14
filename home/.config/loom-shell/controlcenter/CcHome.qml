@@ -5,11 +5,30 @@ import Quickshell.Widgets
 import Quickshell.Networking
 import Quickshell.Bluetooth
 import Quickshell.Services.UPower
+import Quickshell.Services.Pipewire
 import qs.components
 import qs.services
 
 ColumnLayout {
+  id: home
   spacing: 8
+
+  // every quick toggle by id (Settings.s.homeTiles); icon and active are functions so a Tile's bindings follow them
+  readonly property var tiles: ({
+    wifi: { name: "Wi-Fi", icon: () => "󰖩", active: () => Networking.wifiEnabled, run: () => Networking.wifiEnabled = !Networking.wifiEnabled },
+    bluetooth: { name: "Bluetooth", icon: () => "󰂯", active: () => Bluetooth.defaultAdapter?.enabled ?? false,
+                 run: () => { if (Bluetooth.defaultAdapter) Bluetooth.defaultAdapter.enabled = !Bluetooth.defaultAdapter.enabled } },
+    screenshot: { name: "Screenshot", icon: () => "󰄀", active: () => false,
+                  run: () => { Panels.ccOpen = false; Quickshell.execDetached(["sh", "-c", "sleep 0.3; exec ~/.local/bin/screenshot"]) } },
+    night: { name: "Night", icon: () => "󰖔", active: () => NightLight.on, run: () => NightLight.toggle() },
+    silent: { name: "Silent", icon: () => Notifs.dnd ? "󰂛" : "󰂚", active: () => Notifs.dnd, run: () => Notifs.toggleDnd() },
+    boost: { name: "Boost", icon: () => "󰓅", active: () => PowerProfiles.profile === PowerProfile.Performance,
+             run: () => PowerProfiles.profile = PowerProfiles.profile === PowerProfile.Performance ? PowerProfile.Balanced : PowerProfile.Performance },
+    awake: { name: "Awake", icon: () => KeepAwake.on ? "󰅶" : "󰛊", active: () => KeepAwake.on, run: () => KeepAwake.on = !KeepAwake.on },
+    record: { name: "Record", icon: () => "󰕧", active: () => Recorder.active, run: () => Recorder.toggle() },
+    mute: { name: "Mute", icon: () => "󰝟", active: () => Pipewire.defaultAudioSink?.audio?.muted ?? false,
+            run: () => { const a = Pipewire.defaultAudioSink?.audio; if (a) a.muted = !a.muted } }
+  })
 
   // a quick toggle, named under its glyph: the glyphs alone do not say which is which
   component Tile: ColumnLayout {
@@ -34,7 +53,7 @@ ColumnLayout {
       anchors { fill: parent; margins: 10 }
       spacing: 12
       ClippingRectangle {
-        width: 46; height: 46; radius: 23
+        width: 46; height: 46
         color: Theme.accent
         T { anchors.centerIn: parent; text: "󰀄"; color: Theme.bg; size: 10 }
         // sourceSize: decode the photo at avatar size, not full size
@@ -122,22 +141,17 @@ ColumnLayout {
       rowSpacing: 8
       columnSpacing: 8
 
-      Tile { name: "Wi-Fi"; icon: "󰖩"; active: Networking.wifiEnabled; onClicked: Networking.wifiEnabled = !Networking.wifiEnabled }
-      Tile {
-        name: "Bluetooth"; icon: "󰂯"
-        active: Bluetooth.defaultAdapter?.enabled ?? false
-        onClicked: if (Bluetooth.defaultAdapter) Bluetooth.defaultAdapter.enabled = !Bluetooth.defaultAdapter.enabled
-      }
-      Tile {
-        name: "Screenshot"; icon: "󰄀"
-        onClicked: { Panels.ccOpen = false; Quickshell.execDetached(["sh", "-c", "sleep 0.3; exec ~/.local/bin/screenshot"]) }
-      }
-      Tile { name: "Night"; icon: "󰖔"; active: NightLight.on; onClicked: NightLight.toggle() }
-      Tile { name: "Silent"; icon: Notifs.dnd ? "󰂛" : "󰂚"; active: Notifs.dnd; onClicked: Notifs.toggleDnd() }
-      Tile {
-        name: "Boost"; icon: "󰓅"
-        active: PowerProfiles.profile === PowerProfile.Performance
-        onClicked: PowerProfiles.profile = active ? PowerProfile.Balanced : PowerProfile.Performance
+      // the toggles Settings > Bar > Control center picks, in its order
+      Repeater {
+        model: Settings.s.homeTiles.filter(id => home.tiles[id] !== undefined)
+        Tile {
+          required property string modelData
+          readonly property var tile: home.tiles[modelData]
+          name: tile.name
+          icon: tile.icon()
+          active: tile.active()
+          onClicked: tile.run()
+        }
       }
     }
   }

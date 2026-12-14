@@ -47,7 +47,7 @@ ColumnLayout {
 
   Loader { Layout.fillWidth: true; source: "../controlcenter/CcSystem.qml" }
 
-  T { text: "Time and name"; font.bold: true; Layout.topMargin: 6 }
+  T { text: "Time and name"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16 }
   Setting {
     label: "Time zone"
     Select { options: page.zones; current: page.zone; onPicked: v => page.run(["timedatectl", "set-timezone", v]) }
@@ -65,23 +65,6 @@ ColumnLayout {
     label: "Language"
     hint: "Set with localectl set-locale after enabling it in /etc/locale.gen (root)"
     T { text: page.locale || "unknown" }
-  }
-
-  T { text: "Clipboard"; font.bold: true; Layout.topMargin: 6 }
-  Setting {
-    label: "Keep clipboard history"
-    hint: "Copied text for Super+Shift+V, in memory only; passwords you copy land here too"
-    Toggle { checked: Settings.s.clipboardHistory; onToggled: c => Settings.s.clipboardHistory = c }
-  }
-  Setting {
-    label: "Forget after"
-    hint: "0 keeps entries until the shell restarts"
-    Range { value: Settings.s.clipboardForgetMinutes; from: 0; to: 120; step: 5; suffix: " min"; onMoved: v => Settings.s.clipboardForgetMinutes = v }
-  }
-  Setting {
-    label: "History"
-    hint: Clipboard.history.length + " entries"
-    Button { text: "Clear"; enabled: Clipboard.history.length > 0; onClicked: Clipboard.wipe() }
   }
 
   // what can go: old package versions, packages nothing needs, the trash, yay's build cache
@@ -113,7 +96,57 @@ ColumnLayout {
     cleaner.exec(cmd)
   }
 
-  T { text: "Clean up"; font.bold: true; Layout.topMargin: 6 }
+  T { text: "Backup"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16 }
+  QtObject {
+    id: backup
+    property string path: "~/loom-settings.json"
+    property string status: ""
+  }
+  Setting {
+    label: "Settings file"
+    hint: backup.status || "Every setting on this page and the others, as one file to keep or carry to another machine"
+    RowLayout {
+      spacing: 6
+      Field { id: backupPath; text: backup.path; placeholder: "~/loom-settings.json"; onAccepted: t => backup.path = t.trim() }
+      Button {
+        text: "Export"
+        onClicked: {
+          backup.path = backupPath.value.trim() || backup.path
+          exporter.exec(["sh", "-c", 'cp "$1" "$2"', "sh", Settings.home("~/.local/state/loom-shell/settings.json"), Settings.home(backup.path)])
+        }
+      }
+      Button {
+        text: "Import"
+        onClicked: {
+          backup.path = backupPath.value.trim() || backup.path
+          importer.exec(["cat", Settings.home(backup.path)])
+        }
+      }
+    }
+  }
+  Process { id: exporter; onExited: code => backup.status = code === 0 ? "Saved to " + backup.path : "Could not write " + backup.path }
+  Process {
+    id: importer
+    stdout: StdioCollector {
+      onStreamFinished: {
+        if (text === "") return
+        let j = null
+        try { j = JSON.parse(text) } catch (e) {}
+        // only a settings file: a JSON object carrying settings keys, never just any file
+        if (j === null || typeof j !== "object" || Array.isArray(j) || !("wallpaper" in j && "barHeight" in j)) {
+          backup.status = "Not a Loom settings file: nothing changed"
+          return
+        }
+        // the shell watches settings.json and loads it at once
+        restorer.exec(["sh", "-c", 'printf "%s\\n" "$1" > "$2"', "sh", JSON.stringify(j, null, 2), Settings.home("~/.local/state/loom-shell/settings.json")])
+        backup.status = "Loaded from " + backup.path
+      }
+    }
+    onExited: code => { if (code !== 0) backup.status = "Could not read " + backup.path }
+  }
+  Process { id: restorer }
+
+  T { text: "Clean up"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16 }
   Setting {
     label: "Package cache"
     hint: clean.sizes[0] ? "Old versions of installed packages and every uninstalled one: " + clean.sizes[0] + " to free (paccache)" : "Nothing to free"
@@ -145,7 +178,7 @@ ColumnLayout {
 
   RowLayout {
     Layout.topMargin: 6
-    T { text: "Health"; font.bold: true; Layout.fillWidth: true }
+    T { text: "Health"; font.bold: true; color: Theme.accent; size: 1; Layout.fillWidth: true }
     Button { text: Health.running ? "Checking…" : "Check again"; enabled: !Health.running; onClicked: Health.refresh() }
   }
   Repeater {
