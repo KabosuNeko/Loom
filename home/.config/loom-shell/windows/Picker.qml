@@ -7,6 +7,7 @@ import "../lib/dwm.js" as Parse
 import "../lib/rank.js" as Rank
 import "../lib/calc.js" as Calc
 import "../lib/emoji.js" as Emoji
+import "../lib/link.js" as Link
 import qs.components
 import qs.services
 
@@ -19,6 +20,8 @@ PanelWindow {
   onModeChanged: { search.text = ""; list.currentIndex = 0; fetch() }
   // lines from the mode's command (keybinds, repos, tmux, windows, emoji, files)
   property var lines: []
+  property bool anpan: false
+  Process { running: true; command: ["sh", "-c", "command -v anpan"]; onExited: code => win.anpan = code === 0 }
   readonly property var grab: what => () => Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/loom-grab"].concat(what))
   // run from the apps list, ranked by use like the apps
   readonly property var tools: [
@@ -26,7 +29,10 @@ PanelWindow {
     { name: "Scan QR code", sub: "Pick a region with a QR code: its text goes to the clipboard", glyph: "󰐲", key: "loom:qr", run: grab(["qr"]) },
     { name: "Show clipboard as QR code", sub: "For a phone to scan", glyph: "󰐳", key: "loom:qrshow",
       run: () => Panels.qr = { title: "Clipboard", text: Quickshell.clipboardText, hint: "Scan with a phone camera to open or copy it there" } },
-    { name: "Download video from clipboard link", sub: "yt-dlp into ~/Downloads", glyph: "󰕧", key: "loom:video", run: grab(["video"]) },
+    // the key stays loom:video: it holds the entry's use count
+    { name: "Download from clipboard link", sub: "Video, audio, magnet or .torrent in anpan (yt-dlp when anpan is missing), like Super+Shift+Y",
+      glyph: "󰕧", key: "loom:video", run: grab(["link"]) },
+    // anpan offers audio in its own quality list: this one is for a machine without it
     { name: "Download audio from clipboard link", sub: "yt-dlp, as mp3, into ~/Downloads", glyph: "󰎆", key: "loom:audio", run: grab(["audio"]) },
     { name: "Send files", sub: "To another computer with croc; Shift+Enter in Files sends the file picked there", glyph: "󰒖", key: "loom:send", run: grab(["send"]) }
   ].concat([100, 90, 80, 70, 60].map(n => ({ name: "Window opacity " + n + "%", sub: "Every window of the focused app (Settings > Windows)",
@@ -37,7 +43,7 @@ PanelWindow {
       return DesktopEntries.applications.values.filter(a => !a.noDisplay)
         .sort((a, b) => a.name.localeCompare(b.name))
         .map(a => ({ name: a.name, sub: a.comment || a.genericName, keywords: a.keywords.join(" "), icon: a.icon, key: a.id,
-          run: () => a.execute() })).concat(tools)
+          run: () => a.execute() })).concat(tools.filter(t => !(t.key === "loom:audio" && win.anpan)))
     if (mode === "clipboard")
       return Clipboard.history.map(h => ({ name: h.text.split("\n")[0], glyph: "󰅍", run: () => Quickshell.clipboardText = h.text }))
     if (mode === "keybinds")
@@ -71,8 +77,20 @@ PanelWindow {
   // "12*7" in the apps list: the answer first, Enter copies it
   readonly property var answer: mode === "apps" && Calc.looksLikeMath(search.text) ? Calc.calc(search.text) : null
   // files come from plocate already matched: ranking them again by name would drop matches on the folder
+  // a typed or pasted link: open it, or download it like Super+Shift+Y
+  readonly property string link: mode === "apps" ? Link.link(search.text) : ""
+  readonly property var linkItems: link === "" ? [] : (link.startsWith("magnet:") ? [] : [
+    { name: "Open in browser", sub: link, glyph: "󰖟", run: () => Quickshell.execDetached(["xdg-open", link]) }
+  ]).concat([{ name: "Download with anpan", sub: link + (anpan ? "" : "   (yt-dlp: anpan is not installed)"), glyph: "󰇚", run: grab(["link", link]) }])
+  // "?words" searches the web, nothing else listed; text that matches nothing offers it too
+  readonly property bool asked: mode === "apps" && search.text.startsWith("?")
+  readonly property string query: (asked ? search.text.slice(1) : search.text).trim()
+  readonly property var ranked: asked ? [] : mode === "files" ? all : Rank.rank(all, search.text, Settings.s.appUses)
+  readonly property var webItems: mode === "apps" && answer === null && link === "" && query !== "" && ranked.length === 0
+    ? [{ name: "Search the web for \"" + query + "\"", sub: "Firefox's search engine", glyph: "󰖟",
+         run: () => Quickshell.execDetached(["firefox", "--search", query]) }] : []
   readonly property var items: (answer === null ? [] : [{ name: "= " + Calc.show(answer), sub: "Enter copies it", glyph: "󰃬",
-    run: () => Quickshell.clipboardText = Calc.show(answer) }]).concat(mode === "files" ? all : Rank.rank(all, search.text, Settings.s.appUses))
+    run: () => Quickshell.clipboardText = Calc.show(answer) }]).concat(linkItems, ranked, webItems)
   readonly property string empty: ({ clipboard: Settings.s.clipboardHistory ? "Clipboard history is empty" : "Clipboard history is off (Settings > System)", repos: "No folders in ~/Projects",
                                      tmux: "No tmux sessions", files: search.text.trim().length < 2 ? "Type a file name" : "Nothing found",
                                      emoji: lines.length === 0 ? "Install unicode-emoji for the list" : "Nothing found" })[mode] ?? "Nothing found"
@@ -160,14 +178,14 @@ PanelWindow {
 
   MouseArea { anchors.fill: parent; onClicked: Panels.picker = "" }
 
-  // a strip of wallpaper on the left, a prompt-style header and list on the right
+  // a prompt-style header over the list
   Rectangle {
     id: panel
     transform: Appear { target: panel }
     x: Math.round((parent.width - width) / 2)
     y: Math.round((parent.height - height) / 2)
     // one width for every mode: a mode switch must not make the panel jump
-    width: 940
+    width: 820
     height: 400
     color: Theme.panel
     radius: Theme.radius
@@ -175,40 +193,20 @@ PanelWindow {
 
     MouseArea { anchors.fill: parent }
 
-    ClippingRectangle {
-      id: art
-      anchors { top: parent.top; bottom: parent.bottom; left: parent.left; margins: 10 }
-      // a strip only: the list needs the width for names and descriptions
-      width: 120
-      radius: Theme.radius
-      color: Theme.surface
-      Image {
-        anchors.fill: parent
-        source: Wallpaper.current === "" ? "" : "file://" + Wallpaper.current
-        sourceSize: Qt.size(240, 760)
-        fillMode: Image.PreserveAspectCrop
-        asynchronous: true
-      }
-    }
-
     Item {
-      anchors { top: parent.top; bottom: parent.bottom; left: art.right; right: parent.right; margins: 14 }
+      anchors { fill: parent; margins: 14 }
 
-      // user, modes and count in one row that never outgrows the panel: only the current mode shows its name,
-      // a hovered one names itself where the count is
+      // modes and count in one row that never outgrows the panel: when the names do not all fit, only the current
+      // mode shows its name and a hovered one names itself where the count is
       RowLayout {
         id: header
         property string hoveredName: ""
         width: parent.width
         spacing: 6
 
-        Rectangle {
-          implicitWidth: who.implicitWidth + 14
-          implicitHeight: 22
-          radius: 3
-          color: Theme.accent
-          T { id: who; anchors.centerIn: parent; text: "󰣇 " + Quickshell.env("USER"); color: Theme.bg; font.bold: true }
-        }
+        // every mode named when the names fit (a larger font may not let them)
+        T { id: allNames; visible: false; font.bold: true; text: win.modes.map(m => m.glyph + " " + m.name).join("") }
+        readonly property bool named: allNames.implicitWidth + win.modes.length * 20 + 60 <= width
         Repeater {
           model: win.modes
           Rectangle {
@@ -216,13 +214,15 @@ PanelWindow {
             required property var modelData
             readonly property bool current: modelData.id === win.mode
             implicitWidth: tabText.implicitWidth + 14
+            // named tabs share the row evenly, no gap left before the count
+            Layout.fillWidth: header.named
             implicitHeight: 22
             radius: 3
             color: current ? Theme.surface2 : tabHover.hovered ? Theme.surface : "transparent"
             T {
               id: tabText
               anchors.centerIn: parent
-              text: tab.current ? tab.modelData.glyph + " " + tab.modelData.name : tab.modelData.glyph
+              text: tab.current || header.named ? tab.modelData.glyph + " " + tab.modelData.name : tab.modelData.glyph
               color: tab.current ? Theme.accent : tabHover.hovered ? Theme.fg : Theme.dim
               font.bold: tab.current
             }
@@ -234,7 +234,7 @@ PanelWindow {
             TapHandler { onTapped: Panels.picker = tab.modelData.id }
           }
         }
-        Item { Layout.fillWidth: true }
+        Item { Layout.fillWidth: !header.named }
         T { text: header.hoveredName || win.items.length + "/" + win.all.length; color: Theme.dim; size: -1 }
       }
 
@@ -272,7 +272,7 @@ PanelWindow {
           T {
             anchors.verticalCenter: parent.verticalCenter
             visible: search.text === ""
-            text: ({ apps: "launch application, or 12*7…", windows: "switch window…", clipboard: "paste from history…",
+            text: ({ apps: "launch application, 12*7, ?search the web…", windows: "switch window…", clipboard: "paste from history…",
                      files: "find a file in ~…", emoji: "copy an emoji…",
                      repos: "open project…", tmux: "attach session…", keybinds: "find a key…" })[win.mode] ?? ""
             color: Theme.dim

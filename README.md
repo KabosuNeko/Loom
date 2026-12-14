@@ -108,7 +108,7 @@ slock, drawn by Loom: the wallpaper blurred, time and date, a dot per key, Caps 
 
 - **Launcher**: <kbd>Tab</kbd> switches mode (apps, windows, files, clipboard, emoji, repos, tmux sessions, keybinds).
   Fuzzy matching, app keywords too ("browser" finds Firefox); what you use often and lately comes first. Type `12*7`
-  to calculate. Tools: text or a QR code from the screen, the clipboard as a QR code, video or audio from a copied
+  to calculate; type or paste a link to open or download it; start with `?` to search the web (offered too when nothing matches). Tools: text or a QR code from the screen, the clipboard as a QR code, video or audio from a copied
   link, files to another computer with croc (<kbd>Shift</kbd> <kbd>Enter</kbd> in Files), window opacity per app.
 - **Settings**: network (DNS, IP, saved networks, Wi-Fi as a QR code), Bluetooth, audio, displays (brightness,
   scale, night light), wallpaper and theme, notifications (position, sound, per app), power (lid, power button,

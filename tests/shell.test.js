@@ -4,7 +4,7 @@ const src = f => fs.readFileSync(__dirname + "/../home/.config/loom-shell/" + f,
 const lib = f => src("lib/" + f)
 const Qt = { Key_Up: 1, Key_Down: 2, Key_Left: 3, Key_Right: 4, Key_Tab: 5, Key_Backtab: 6, Key_Return: 7, Key_Enter: 8,
              Key_Escape: 9, Key_Space: 10, ShiftModifier: 0x02000000 }
-eval(lib("palette.js") + lib("xrandr.js") + lib("mimeapps.js") + lib("rank.js") + lib("nav.js") + lib("nmcli.js") + lib("calc.js") + lib("emoji.js"))
+eval(lib("palette.js") + lib("xrandr.js") + lib("mimeapps.js") + lib("rank.js") + lib("nav.js") + lib("nmcli.js") + lib("calc.js") + lib("emoji.js") + lib("link.js"))
 
 // pywal16's output for a dark, muted wallpaper
 const wal = ["#161009", "#4F5532", "#3D4944", "#495651", "#55676A", "#616960", "#6A7B86", "#c4c3c1",
@@ -56,6 +56,15 @@ assert.strictEqual(calc("(1"), null)
 assert.strictEqual(calc("alert(1)"), null)
 assert(looksLikeMath("12 * 7") && looksLikeMath("(1+2)/3") && !looksLikeMath("42") && !looksLikeMath("firefox") && !looksLikeMath("x1+1"))
 console.log("calc.js: ok")
+
+assert.strictEqual(link("https://youtu.be/x?t=1"), "https://youtu.be/x?t=1")
+assert.strictEqual(link("  github.com/KabosuNeko/Loom "), "https://github.com/KabosuNeko/Loom")
+assert.strictEqual(link("magnet:?xt=urn:btih:abc"), "magnet:?xt=urn:btih:abc")
+assert.strictEqual(link("localhost:3000"), "")
+assert.strictEqual(link("firefox"), "")
+assert.strictEqual(link("how to exit vim"), "")
+assert.strictEqual(link("1.5"), "")
+console.log("link.js: ok")
 
 assert.deepStrictEqual(parseEmoji("# group: Smileys\n1F600 ; fully-qualified # 😀 E1.0 grinning face\n263A ; unqualified # ☺ E0.6 smiling face\n"
   + "1F44B 1F3FB ; fully-qualified # 👋🏻 E1.0 waving hand: light skin tone"),

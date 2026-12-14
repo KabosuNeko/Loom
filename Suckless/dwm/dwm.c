@@ -1196,6 +1196,9 @@ manage(Window w, XWindowAttributes *wa)
 	if (!strcmp(c->name, scratchpadname)) {
 		c->mon->tagset[c->mon->seltags] |= c->tags = scratchtag;
 		c->isfloating = True;
+		/* sized here: a window of an already running kitty opens at that kitty's size */
+		c->w = c->mon->ww * 3 / 5;
+		c->h = c->mon->wh * 3 / 5;
 		c->x = c->mon->wx + (c->mon->ww / 2 - WIDTH(c) / 2);
 		c->y = c->mon->wy + (c->mon->wh / 2 - HEIGHT(c) / 2);
 	}

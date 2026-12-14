@@ -78,13 +78,13 @@ static const Layout layouts[] = {
 #define LOOM(target, fn) SHCMD("qs ipc -p ~/.config/loom-shell call " target " " fn)
 
 /* commands */
-/* -1: every terminal is a window of one kitty process (one GPU cache, ~15 MB each instead of ~70);
- * the scratchpad keeps its own, since -o sizes only apply when a kitty starts */
+/* -1: every terminal is a window of one kitty process (one GPU cache, ~15 MB each instead of ~70),
+ * so a new one opens at once; the scratchpad too, dwm sizes it (-o would only apply to a new kitty) */
 static const char *termcmd[]    = { "kitty", "-1", NULL };
 static const char *filescmd[]   = { "thunar", NULL };
 static const char *firefoxcmd[] = { "firefox", NULL };
 static const char scratchpadname[] = "scratchpad";
-static const char *scratchpadcmd[] = { "kitty", "--title", scratchpadname, "-o", "initial_window_width=120c", "-o", "initial_window_height=34c", NULL };
+static const char *scratchpadcmd[] = { "kitty", "-1", "--title", scratchpadname, NULL };
 
 static const Key keys[] = {
 	/* modifier                     key        function        argument */
