@@ -71,9 +71,11 @@ ColumnLayout {
   }
   function add(name, cmd) {
     const file = name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".desktop"
+    if (page.entries.some(e => e.file === file)) return false
     change.command = ["sh", "-c", 'u="${XDG_CONFIG_HOME:-$HOME/.config}/autostart"; mkdir -p "$u"; '
       + '[ -e "$u/$1" ] && exit 1; printf "[Desktop Entry]\\nType=Application\\nName=%s\\nExec=%s\\n" "$2" "$3" > "$u/$1"', "sh", file, name, cmd]
     change.running = true
+    return true
   }
 
   T { Layout.fillWidth: true; text: "Run at login by loom-autostart (picom is started by .xinitrc)"; color: Theme.dim; size: -2 }
@@ -98,7 +100,8 @@ ColumnLayout {
       onClicked: {
         const n = newName.value.trim(), c = newCmd.value.trim()
         if (n === "" || c === "") return
-        page.add(n, c)
+        // a name already listed: keep what was typed, so it can be renamed
+        if (!page.add(n, c)) return
         newName.clear()
         newCmd.clear()
       }
