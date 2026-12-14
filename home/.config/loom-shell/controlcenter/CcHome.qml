@@ -11,6 +11,17 @@ import qs.services
 ColumnLayout {
   spacing: 8
 
+  // a quick toggle, named under its glyph: the glyphs alone do not say which is which
+  component Tile: ColumnLayout {
+    property alias icon: button.icon
+    property alias active: button.active
+    property string name
+    signal clicked()
+    spacing: 3
+    IconButton { id: button; size: 48; Layout.alignment: Qt.AlignHCenter; onClicked: parent.clicked() }
+    T { text: parent.name; size: -2; color: Theme.dim; Layout.alignment: Qt.AlignHCenter }
+  }
+
   SystemClock { id: clock; precision: SystemClock.Minutes }
 
   Rectangle {
@@ -80,8 +91,10 @@ ColumnLayout {
         Press { onActivated: Panels.ccPage = "media" }
       }
 
+      // the day and the weather; the time is on the bar already
       Rectangle {
         Layout.fillWidth: true
+        Layout.fillHeight: true
         implicitHeight: 56
         radius: Theme.radius
         color: Theme.card
@@ -89,10 +102,10 @@ ColumnLayout {
         Row {
           anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
           spacing: 12
-          T { text: Qt.formatDateTime(clock.date, "hh:mm"); size: 12; font.bold: true }
           Column {
             anchors.verticalCenter: parent.verticalCenter
-            T { text: Qt.formatDateTime(clock.date, "dddd, dd/MM/yyyy"); size: -1 }
+            spacing: 2
+            T { text: Qt.formatDateTime(clock.date, "dddd, d MMMM"); size: 2; font.bold: true }
             T {
               text: Weather.current ? Weather.icon(Weather.current.weatherCode) + " " + Weather.deg(Weather.current, "temp_") + Settings.s.weatherUnit + " · " + Weather.current.weatherDesc[0].value : Weather.error
               color: Theme.dim
@@ -109,20 +122,20 @@ ColumnLayout {
       rowSpacing: 8
       columnSpacing: 8
 
-      IconButton { size: 48; icon: "󰖩"; active: Networking.wifiEnabled; onClicked: Networking.wifiEnabled = !Networking.wifiEnabled }
-      IconButton {
-        size: 48; icon: "󰂯"
+      Tile { name: "Wi-Fi"; icon: "󰖩"; active: Networking.wifiEnabled; onClicked: Networking.wifiEnabled = !Networking.wifiEnabled }
+      Tile {
+        name: "Bluetooth"; icon: "󰂯"
         active: Bluetooth.defaultAdapter?.enabled ?? false
         onClicked: if (Bluetooth.defaultAdapter) Bluetooth.defaultAdapter.enabled = !Bluetooth.defaultAdapter.enabled
       }
-      IconButton {
-        size: 48; icon: "󰄀"
+      Tile {
+        name: "Screenshot"; icon: "󰄀"
         onClicked: { Panels.ccOpen = false; Quickshell.execDetached(["sh", "-c", "sleep 0.3; exec ~/.local/bin/screenshot"]) }
       }
-      IconButton { size: 48; icon: "󰖔"; active: NightLight.on; onClicked: NightLight.toggle() }
-      IconButton { size: 48; icon: Notifs.dnd ? "󰂛" : "󰂚"; active: Notifs.dnd; onClicked: Notifs.toggleDnd() }
-      IconButton {
-        size: 48; icon: "󰓅"
+      Tile { name: "Night"; icon: "󰖔"; active: NightLight.on; onClicked: NightLight.toggle() }
+      Tile { name: "Silent"; icon: Notifs.dnd ? "󰂛" : "󰂚"; active: Notifs.dnd; onClicked: Notifs.toggleDnd() }
+      Tile {
+        name: "Boost"; icon: "󰓅"
         active: PowerProfiles.profile === PowerProfile.Performance
         onClicked: PowerProfiles.profile = active ? PowerProfile.Balanced : PowerProfile.Performance
       }

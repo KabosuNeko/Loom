@@ -160,7 +160,7 @@ PanelWindow {
 
   MouseArea { anchors.fill: parent; onClicked: Panels.picker = "" }
 
-  // wallpaper on the left, a prompt-style header and list on the right
+  // a strip of wallpaper on the left, a prompt-style header and list on the right
   Rectangle {
     id: panel
     transform: Appear { target: panel }
@@ -178,13 +178,14 @@ PanelWindow {
     ClippingRectangle {
       id: art
       anchors { top: parent.top; bottom: parent.bottom; left: parent.left; margins: 10 }
-      width: 280
+      // a strip only: the list needs the width for names and descriptions
+      width: 120
       radius: Theme.radius
       color: Theme.surface
       Image {
         anchors.fill: parent
         source: Wallpaper.current === "" ? "" : "file://" + Wallpaper.current
-        sourceSize: Qt.size(560, 760)
+        sourceSize: Qt.size(240, 760)
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
       }
@@ -193,9 +194,11 @@ PanelWindow {
     Item {
       anchors { top: parent.top; bottom: parent.bottom; left: art.right; right: parent.right; margins: 14 }
 
-      // user, modes and count in one row that never outgrows the panel: only the current mode shows its name
+      // user, modes and count in one row that never outgrows the panel: only the current mode shows its name,
+      // a hovered one names itself where the count is
       RowLayout {
         id: header
+        property string hoveredName: ""
         width: parent.width
         spacing: 6
 
@@ -223,12 +226,16 @@ PanelWindow {
               color: tab.current ? Theme.accent : tabHover.hovered ? Theme.fg : Theme.dim
               font.bold: tab.current
             }
-            HoverHandler { id: tabHover; cursorShape: Qt.PointingHandCursor }
+            HoverHandler {
+              id: tabHover
+              cursorShape: Qt.PointingHandCursor
+              onHoveredChanged: header.hoveredName = hovered ? tab.modelData.name : header.hoveredName === tab.modelData.name ? "" : header.hoveredName
+            }
             TapHandler { onTapped: Panels.picker = tab.modelData.id }
           }
         }
         Item { Layout.fillWidth: true }
-        T { text: win.items.length + "/" + win.all.length; color: Theme.dim; size: -1 }
+        T { text: header.hoveredName || win.items.length + "/" + win.all.length; color: Theme.dim; size: -1 }
       }
 
       Item {

@@ -163,14 +163,13 @@ ColumnLayout {
     visible: Osd.brightnessLevel >= 0
     label: "Brightness"
     hint: "The built-in screen (brightnessctl)"
-    Slider {
-      implicitWidth: 220
-      value: Osd.brightnessLevel
+    // from 1, never fully dark: a black screen hides the slider that would bring it back
+    Range {
+      value: Math.round(Osd.brightnessLevel * 100)
+      from: 1; to: 100; suffix: "%"
       onMoved: v => {
-        // never fully dark: a black screen hides the slider that would bring it back
-        const p = Math.max(1, Math.round(v * 100))
-        Osd.brightnessLevel = p / 100
-        Quickshell.execDetached(["brightnessctl", "-q", "set", p + "%"])
+        Osd.brightnessLevel = v / 100
+        Quickshell.execDetached(["brightnessctl", "-q", "set", v + "%"])
       }
     }
   }

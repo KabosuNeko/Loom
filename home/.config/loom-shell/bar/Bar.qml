@@ -249,6 +249,22 @@ PanelWindow {
             onRunningChanged: if (!running) title.x = 0
           }
         }
+
+        // scrolling letters fade out at both ends instead of being cut mid-glyph
+        Repeater {
+          model: title.overflow ? [0, 1] : []
+          Rectangle {
+            required property int modelData
+            x: modelData === 0 ? 0 : parent.width - width
+            width: 14
+            height: parent.height
+            gradient: Gradient {
+              orientation: Gradient.Horizontal
+              GradientStop { position: 0; color: modelData === 0 ? Theme.panel : Qt.rgba(Theme.panel.r, Theme.panel.g, Theme.panel.b, 0) }
+              GradientStop { position: 1; color: modelData === 0 ? Qt.rgba(Theme.panel.r, Theme.panel.g, Theme.panel.b, 0) : Theme.panel }
+            }
+          }
+        }
       }
     }
   }
@@ -317,6 +333,10 @@ PanelWindow {
         icon: "󰅍"
         onClicked: Panels.picker = "clipboard"
       }
+    }
+
+    // the machine's state, apart from what is waiting for you above
+    Pill {
       Label {
         visible: Settings.shown("network")
         readonly property real signal: bar.netDevice?.networks?.values.find(n => n.connected)?.signalStrength ?? 1

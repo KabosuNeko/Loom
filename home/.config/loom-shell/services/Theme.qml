@@ -19,7 +19,8 @@ Singleton {
   readonly property color danger: "#e5484d"
   readonly property color surface: Qt.lighter(bg, 1.6)
   readonly property color surface2: Qt.lighter(bg, 2.2)
-  readonly property color dim: Qt.darker(fg, 1.8)
+  // secondary text: 1.25 keeps every built-in theme at 4.5:1 or more on its background (WCAG AA)
+  readonly property color dim: Qt.darker(fg, 1.25)
   // every floating surface (bar islands, panels, popups, toasts) shares one translucency and edge
   readonly property color panel: Qt.rgba(bg.r, bg.g, bg.b, Settings.s.panelOpacity)
   readonly property color edge: Qt.rgba(accent.r, accent.g, accent.b, 0.5)

@@ -98,7 +98,8 @@ FloatingWindow {
             // each page settles in, shorter than the panel's own entrance: stepping through pages stays quick
             transform: Appear { id: pageIn; target: loader; from: 6; duration: 100 }
             onLoaded: pageIn.replay()
-            width: flick.width - 8
+            // a reading width: on a wide window a label and its control stay within one glance
+            width: Math.min(flick.width - 8, 680)
             height: flick.contentHeight
             source: "../settings/Set" + win.page.name + ".qml"
             onSourceChanged: flick.contentY = 0
