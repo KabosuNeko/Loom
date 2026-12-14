@@ -1,14 +1,16 @@
 #!/bin/sh
 # recorder: starts a recording, or stops (and saves) the one running. gpu-screen-recorder encodes on the GPU.
 # Settings > Capture decides the folder, name, what to record, audio, frame rate, quality, codecs and cursor.
-# The shell's Recorder.qml shows a recording while /tmp/recpid exists.
+# The shell's Recorder.qml shows a recording while $XDG_RUNTIME_DIR/loom-recpid exists.
 set -u
-pidfile=/tmp/recpid
+pidfile=${XDG_RUNTIME_DIR:-/tmp}/loom-recpid
 log=${XDG_RUNTIME_DIR:-/tmp}/loom-recorder.log
 
 if [ -f "$pidfile" ]; then
-    # SIGINT makes gpu-screen-recorder finish the file
-    kill -INT "$(cat "$pidfile")" 2>/dev/null
+    # SIGINT makes gpu-screen-recorder finish the file; a recorder that died left its pid, maybe reused by now
+    pid=$(cat "$pidfile")
+    # comm holds the first 15 characters of the name
+    [ "$(cat "/proc/$pid/comm" 2>/dev/null)" = gpu-screen-reco ] && kill -INT "$pid"
     rm -f "$pidfile"
     notify-send -t 2000 "Recording saved" "$(cat "$log.file" 2>/dev/null)"
     exit 0

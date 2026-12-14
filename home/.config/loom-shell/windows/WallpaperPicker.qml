@@ -14,10 +14,16 @@ PanelWindow {
   // the path painted as a preview, "" while the saved wallpaper shows
   property string previewing: ""
 
-  function close(keep) {
-    if (!keep && previewing !== "") Wallpaper.repaint()
-    Scheme.preview = ""
-    Panels.wallpaperOpen = false
+  function close() { Panels.wallpaperOpen = false }
+  // every way out (Esc, a click outside, Super+Ctrl+W again) puts a picture that was only previewed back
+  Connections {
+    target: Panels
+    function onWallpaperOpenChanged() {
+      if (Panels.wallpaperOpen) return
+      if (win.previewing !== "") Wallpaper.repaint()
+      win.previewing = ""
+      Scheme.preview = ""
+    }
   }
   function choose() {
     if (strip.currentIndex < 0) return
@@ -26,7 +32,7 @@ PanelWindow {
     const shown = Scheme.preview === p
     Wallpaper.apply(p)
     previewing = ""
-    close(true)
+    close()
     if (shown) Scheme.update()
   }
 
@@ -37,7 +43,7 @@ PanelWindow {
 
   Component.onCompleted: Wallpaper.makeThumbs()
 
-  MouseArea { anchors.fill: parent; onClicked: win.close(false) }
+  MouseArea { anchors.fill: parent; onClicked: win.close() }
 
   FolderListModel {
     id: folder
@@ -93,7 +99,7 @@ PanelWindow {
         highlightMoveDuration: Settings.s.reduceMotion ? 0 : 180
         onCurrentIndexChanged: preview.restart()
 
-        Keys.onEscapePressed: win.close(false)
+        Keys.onEscapePressed: win.close()
         Keys.onReturnPressed: win.choose()
         Keys.onEnterPressed: win.choose()
         Keys.onPressed: event => {

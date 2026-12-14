@@ -608,8 +608,13 @@ main(int argc, char **argv) {
 
 	if (!(dpy = XOpenDisplay(NULL)))
 		die("slock: cannot open display\n");
+	/* fonts and colours as the user: fontconfig reads the caller's config and writes caches, never as root */
+	if (seteuid(getuid()) < 0)
+		die("slock: seteuid: %s\n", strerror(errno));
 	loadcolors(dpy);
 	loadclock(dpy);
+	if (seteuid(0) < 0)
+		die("slock: seteuid: %s\n", strerror(errno));
 
 	/* drop privileges */
 	if (setgroups(0, NULL) < 0)

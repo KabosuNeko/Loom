@@ -12,7 +12,24 @@ if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
 	exit 1
 fi
 
+# config.h is what dwm and slock build from; one still equal to config.def.h follows it, one changed by hand is left
+same=""
+for t in dwm slock; do cmp -s "Suckless/$t/config.h" "Suckless/$t/config.def.h" && same="$same $t"; done
+
 git pull --ff-only
+
+for t in dwm slock; do
+	case " $same " in
+	*" $t "*) cp "Suckless/$t/config.def.h" "Suckless/$t/config.h" ;;
+	*) cmp -s "Suckless/$t/config.h" "Suckless/$t/config.def.h" || [ ! -e "Suckless/$t/config.h" ] ||
+		echo "Suckless/$t/config.h has changes of its own: merge new defaults with diff Suckless/$t/config.h Suckless/$t/config.def.h" >&2 ;;
+	esac
+done
+# pkg.txt may have gained packages that new features need
+# shellcheck disable=SC2046
+missing=$(pacman -T $(grep -v -e '^#' -e '^$' pkg.txt)) || true
+# shellcheck disable=SC2086 # one package a line, printed on one
+[ -z "$missing" ] || echo "New packages Loom needs: yay -S --needed" $missing >&2
 stow --restow --no-folding -t "$HOME" home
 # the shell as one folder link (stow ignores it), so files added to the repo show up without a restow;
 # an older install's folder of per-file links is cleared first, anything else in it is left alone

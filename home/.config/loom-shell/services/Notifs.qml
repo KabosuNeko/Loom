@@ -33,6 +33,8 @@ Singleton {
     imageSupported: true
     onNotification: n => {
       n.tracked = true
+      // the history keeps the newest 100: a chat app notifying all day would otherwise grow it for the whole session
+      if (root.history.length > 100) root.history[0].dismiss()
       n.closed.connect(() => root.hidePopup(n))
       // kept across a shell reload: already shown once, stays in the history only
       if (n.lastGeneration) return

@@ -3,7 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// ~/.local/bin/recorder records while /tmp/recpid exists; its keybind and the bar call refresh()
+// ~/.local/bin/recorder records while $XDG_RUNTIME_DIR/loom-recpid exists; its keybind and the bar call refresh()
 Singleton {
   id: root
 
@@ -14,6 +14,6 @@ Singleton {
 
   Component.onCompleted: refresh()
 
-  Process { id: check; command: ["test", "-f", "/tmp/recpid"]; onExited: code => root.active = code === 0 }
+  Process { id: check; command: ["test", "-f", (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/loom-recpid"]; onExited: code => root.active = code === 0 }
   Process { id: run; command: ["sh", "-c", "exec ~/.local/bin/recorder"]; onExited: root.refresh() }
 }
