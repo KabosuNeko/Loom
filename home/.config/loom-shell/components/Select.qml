@@ -94,15 +94,21 @@ Rectangle {
           width: ListView.view.width
           height: 26
           radius: Theme.radius
-          color: modelData.value === root.current ? Theme.surface2 : rowHover.hovered ? Theme.surface : "transparent"
+          color: modelData.value === root.current ? Theme.surface2 : rowArea.containsMouse ? Theme.surface : "transparent"
           border.width: ListView.isCurrentItem ? 1 : 0
           border.color: Theme.accent
           T {
             anchors { left: parent.left; right: parent.right; leftMargin: 8; rightMargin: 8; verticalCenter: parent.verticalCenter }
             text: parent.modelData.label
           }
-          HoverHandler { id: rowHover; cursorShape: Qt.PointingHandCursor }
-          TapHandler { onTapped: { root.picked(parent.modelData.value); popup.close() } }
+          // a MouseArea, not a TapHandler: it keeps the click, which would otherwise also open the dropdown under it
+          MouseArea {
+            id: rowArea
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: { root.picked(parent.modelData.value); popup.close() }
+          }
         }
       }
     }
