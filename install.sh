@@ -48,6 +48,8 @@ fi
 # Install yay (AUR helper)
 if ask "Install $AUR_HELPER (AUR helper)?" n; then
     sudo pacman -S --needed --noconfirm git base-devel
+    # a failed build leaves its clone behind, and git clone refuses an existing folder
+    rm -rf /tmp/yay
     if ! git clone "https://aur.archlinux.org/$AUR_HELPER.git" /tmp/yay; then
         echo "XXX [ERROR] Failed to clone $AUR_HELPER repository." >&2
         exit 1
@@ -205,16 +207,15 @@ if ask "Install Maple Mono NF (Unhinted) from GitHub?" y; then
     DOWNLOAD_URL=$(curl -s https://api.github.com/repos/subframe7536/Maple-font/releases/latest | jq -r '.assets[] | select(.name == "MapleMono-NF-unhinted.zip") | .browser_download_url')
 
     if [ -n "$DOWNLOAD_URL" ] && [ "$DOWNLOAD_URL" != "null" ]; then
-        echo ":: Downloading MapleMono-NF-unhinted.zip..."
-        curl -L "$DOWNLOAD_URL" -o /tmp/MapleMono.zip
-
-        echo ":: Extracting to $FONT_DIR..."
-        unzip -o -q /tmp/MapleMono.zip -d "$FONT_DIR"
-        rm /tmp/MapleMono.zip
-
-        echo ":: Rebuilding font cache..."
-        fc-cache -f
-        echo ":: Maple Mono Unhinted installed successfully."
+        echo ":: Downloading MapleMono-NF-unhinted.zip into $FONT_DIR..."
+        # a failed download must not end the script under set -e: dwm and slock are built below
+        if curl -fL "$DOWNLOAD_URL" -o /tmp/MapleMono.zip && unzip -o -q /tmp/MapleMono.zip -d "$FONT_DIR"; then
+            fc-cache -f
+            echo ":: Maple Mono Unhinted installed successfully."
+        else
+            echo "XXX [ERROR] Maple Mono download failed: run this again later, the rest goes on." >&2
+        fi
+        rm -f /tmp/MapleMono.zip
     else
         echo "XXX [ERROR] Failed to find the download link. Please check GitHub API." >&2
     fi

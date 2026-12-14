@@ -1,3 +1,5 @@
+//@ pragma UseQApplication
+// tray menus (right click) are platform menus: they need a QApplication
 import QtQuick
 import Quickshell
 import Quickshell.Io

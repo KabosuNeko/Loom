@@ -26,7 +26,7 @@ Singleton {
         command -v "$t" >/dev/null 2>&1 || miss="$miss $t"
       done
       [ -n "$miss" ] && row warn "Missing tools" "$miss" || row ok "Tools" "all present"
-      for p in picom xss-lock fcitx5 redshift; do
+      for p in "$@"; do
         pgrep -x "$p" >/dev/null && row ok "$p" "running" || row warn "$p" "not running"
       done
       pgrep -f 'polkit-(gnome-authentication-agent|kde-authentication-agent|mate-authentication-agent)|lxqt-policykit-agent' >/dev/null \\
@@ -40,7 +40,7 @@ Singleton {
       top=$(journalctl -p 3 -b -q --no-pager -o short-iso 2>/dev/null | awk '/^[0-9][0-9][0-9][0-9]-/ { i = $3; sub(/\\[.*/, "", i); sub(/:$/, "", i); if (i != "") c[i]++ }
         END { for (k in c) printf "%d %s\\n", c[k], k }' | sort -rn | head -n 4 | awk '{ printf "%s%s %s", (NR > 1 ? ", " : ""), $2, $1 }')
       [ -n "$top" ] && row ok "Journal" "errors this boot from $top (journalctl -p 3 -b)" || row ok "Journal" "no errors this boot"
-    `]
+    `, "sh", "picom", "xss-lock", "fcitx5"].concat(Settings.s.nightLight ? ["redshift"] : [])  // redshift runs only while the night light is on
     stdout: StdioCollector {
       onStreamFinished: root.rows = text.split("\n").map(l => l.split("\t")).filter(f => f.length === 3)
         .map(f => ({ level: f[0], name: f[1], detail: f[2].trim() }))
