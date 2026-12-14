@@ -54,7 +54,7 @@ control center, launcher, notifications and Settings.<br/>
 <td width="50%" valign="top">
 
 #### Launcher
-<img src="https://github.com/user-attachments/assets/2b40721c-5c48-4c4e-97af-5bc01bae58d5" alt="Launcher" width="100%" />
+<img src="https://github.com/user-attachments/assets/3ee652f1-92bc-40ab-a530-88b47cf725d4" alt="Launcher" width="100%" />
 
 <kbd>Super</kbd> <kbd>D</kbd>: apps, windows, files, clipboard, emoji, keybinds and tools; a calculator too.
 
