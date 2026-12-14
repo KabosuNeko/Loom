@@ -67,8 +67,6 @@ FloatingWindow {
         current: win.page.id
         // names, not only icons: Settings has too many pages to tell apart by icon
         labels: true
-        // the System group at the bottom: a tiled window is often taller than the list
-        pinned: 3
         active: panel.activeFocus
         onPicked: id => { Panels.settingsPage = id; panel.forceActiveFocus() }
       }
