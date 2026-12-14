@@ -165,3 +165,30 @@ console.log("rank.js: ok")
   assert(press(Qt.Key_Escape) && closed, "Esc on the pages closes")
 }
 console.log("nav.js: ok")
+
+// the scripts Settings > Power runs as root, against a fake /etc and /sys
+{
+  const { execFileSync } = require("child_process")
+  const power = src("settings/SetPower.qml")
+  const script = name => eval(power.match(new RegExp("property string " + name + ": ('[^\\n]*'(?:\\n\\s*\\+ '[^\\n]*')*)"))[1])
+  const root = fs.mkdtempSync(require("os").tmpdir() + "/loom-root-")
+  const fake = s => s.replaceAll("/etc/", root + "/etc/").replaceAll("/sys/", root + "/sys/").replace("systemctl reload", "true")
+  const run = (name, ...args) => { try { execFileSync("sh", ["-c", fake(script(name)), "sh", ...args]); return 0 } catch (e) { return e.status } }
+  const read = f => fs.readFileSync(root + f, "utf8")
+  fs.mkdirSync(root + "/sys/class/power_supply/BAT0", { recursive: true })
+  fs.mkdirSync(root + "/etc/udev/rules.d", { recursive: true })
+  const limit = "/sys/class/power_supply/BAT0/charge_control_end_threshold", rule = "/etc/udev/rules.d/99-loom-charge-limit.rules"
+  fs.writeFileSync(root + limit, "100\n")
+  assert.strictEqual(run("chargeScript", "80"), 0)
+  assert.strictEqual(read(limit), "80\n")
+  assert.strictEqual(read(rule), 'ACTION=="add", SUBSYSTEM=="power_supply", KERNEL=="BAT[0-9]*", ATTR{charge_control_end_threshold}="80"\n')
+  assert.strictEqual(run("chargeScript", "100"), 0)
+  assert(!fs.existsSync(root + rule), "100 leaves no rule")
+  assert.strictEqual(run("chargeScript", "80; rm -rf /"), 2, "a limit that is not a number is refused")
+  assert.strictEqual(read(limit), "100\n")
+  assert.strictEqual(run("logindScript", "suspend", "lock", "poweroff"), 0)
+  assert.strictEqual(read("/etc/systemd/logind.conf.d/50-loom.conf"),
+    "[Login]\nHandleLidSwitch=suspend\nHandleLidSwitchExternalPower=lock\nHandlePowerKey=poweroff\n")
+  fs.rmSync(root, { recursive: true })
+}
+console.log("power scripts: ok")

@@ -94,7 +94,7 @@ fi
 if [ "$is_asus" = y ] && ask "ASUS laptop: install asusctl (keyboard backlight, fan curves, charge limit; from the AUR, builds for a while)?" y; then
     if yay -S --needed --noconfirm asusctl && sudo systemctl enable --now asusd.service; then
         # asusd restores its own limit on boot, over a udev rule: it keeps this one
-        [ -z "${charge_limit:-}" ] || { asusctl -c "$charge_limit" && charge_limit=; }
+        [ -z "${charge_limit:-}" ] || { asusctl battery limit "$charge_limit" && charge_limit=; }
         echo ":: asusctl ready: asusctl --help; its daemon is asusd."
     else
         echo "XXX [ERROR] asusctl failed to install; the rest goes on." >&2

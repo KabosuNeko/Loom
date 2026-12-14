@@ -17,8 +17,7 @@ ColumnLayout {
   function setLogind(i, v) {
     const l = logind.slice()
     l[i] = v
-    write.command = ["pkexec", "sh", "-c", 'mkdir -p /etc/systemd/logind.conf.d && printf "[Login]\\nHandleLidSwitch=%s\\nHandleLidSwitchExternalPower=%s\\nHandlePowerKey=%s\\n" "$1" "$2" "$3" '
-      + '> /etc/systemd/logind.conf.d/50-loom.conf && systemctl reload systemd-logind', "sh", l[0], l[1] || l[0], l[2]]
+    write.command = ["pkexec", "sh", "-c", logindScript, "sh", l[0], l[1] || l[0], l[2]]
     write.running = true
   }
   Process {
@@ -28,22 +27,34 @@ ColumnLayout {
       "HandleLidSwitch", "HandleLidSwitchExternalPower", "HandlePowerKey"]
     stdout: StdioCollector { onStreamFinished: page.logind = text.trim().split("\n").map(l => l.replace(/^s "(.*)"$/, "$1")) }
   }
-  // the kernel's charge limit (charge_control_end_threshold), "" where the laptop has none; written as root with a
-  // udev rule that sets it again at every boot (firmware forgets it), no rule for 100
+  // the kernel's charge limit (charge_control_end_threshold), "" where the laptop has none. An ASUS laptop's asusd (when it answers)
+  // sets it again at every boot over anything else, so there asusctl changes it; elsewhere it is written as root,
+  // with install.sh's udev rule that sets it again at boot (firmware forgets it), no rule for 100
   property string chargeLimit: ""
+  property bool asus: false
   Process {
     id: readLimit
     running: true
-    command: ["sh", "-c", 'cat /sys/class/power_supply/BAT*/charge_control_end_threshold 2>/dev/null | head -n1']
-    stdout: StdioCollector { onStreamFinished: page.chargeLimit = text.trim() }
+    command: ["sh", "-c", 'asusctl battery info >/dev/null 2>&1 && echo asus; cat /sys/class/power_supply/BAT*/charge_control_end_threshold 2>/dev/null | head -n1']
+    stdout: StdioCollector {
+      onStreamFinished: {
+        const l = text.trim().split("\n")
+        page.asus = l[0] === "asus"
+        page.chargeLimit = l[l.length - 1] === "asus" ? "" : l[l.length - 1]
+      }
+    }
   }
   Process { id: writeLimit; onExited: readLimit.running = true }
+  readonly property string chargeScript: 'case $1 in [0-9]|[0-9][0-9]|100) ;; *) exit 2 ;; esac; '
+    + 'for b in /sys/class/power_supply/BAT*/charge_control_end_threshold; do echo "$1" > "$b"; done; r=/etc/udev/rules.d/99-loom-charge-limit.rules; '
+    + 'if [ "$1" = 100 ]; then rm -f "$r"; else printf \'ACTION=="add", SUBSYSTEM=="power_supply", KERNEL=="BAT[0-9]*", ATTR{charge_control_end_threshold}="%s"\\n\' "$1" > "$r"; fi'
   function setChargeLimit(v) {
-    writeLimit.command = ["pkexec", "sh", "-c", 'case $1 in [0-9]|[0-9][0-9]|100) ;; *) exit 2 ;; esac; '
-      + 'for b in /sys/class/power_supply/BAT*/charge_control_end_threshold; do echo "$1" > "$b"; done; r=/etc/udev/rules.d/99-loom-charge.rules; '
-      + 'if [ "$1" = 100 ]; then rm -f "$r"; else printf \'SUBSYSTEM=="power_supply", KERNEL=="BAT*", ATTR{charge_control_end_threshold}="%s"\\n\' "$1" > "$r"; fi', "sh", String(v)]
+    writeLimit.command = asus ? ["asusctl", "battery", "limit", String(v)] : ["pkexec", "sh", "-c", chargeScript, "sh", String(v)]
     writeLimit.running = true
   }
+  // tests/shell.test.js runs this and chargeScript against a fake /etc and /sys
+  readonly property string logindScript: 'mkdir -p /etc/systemd/logind.conf.d && printf "[Login]\\nHandleLidSwitch=%s\\nHandleLidSwitchExternalPower=%s\\nHandlePowerKey=%s\\n" "$1" "$2" "$3" '
+    + '> /etc/systemd/logind.conf.d/50-loom.conf && systemctl reload systemd-logind'
   // logind takes a moment to reread: read back after it
   Process { id: write; onExited: reread.restart() }
   Timer { id: reread; interval: 500; onTriggered: read.running = true }
@@ -135,9 +146,11 @@ ColumnLayout {
   Setting {
     visible: page.chargeLimit !== ""
     label: "Stop charging at"
-    hint: "A battery kept below full lasts longer; asks for the admin password"
+    hint: "A battery kept below full lasts longer" + (page.asus ? "; asusd keeps it" : "; asks for the admin password")
     Select {
-      options: [60, 70, 80, 90, 100].map(n => ({ value: String(n), label: n + "%" }))
+      // a limit set elsewhere (install.sh, asusctl) is listed too
+      options: [...new Set([60, 70, 80, 90, 100, Number(page.chargeLimit) || 100])].sort((a, b) => a - b)
+        .map(n => ({ value: String(n), label: n + "%" }))
       current: page.chargeLimit
       onPicked: v => page.setChargeLimit(v)
     }

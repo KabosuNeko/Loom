@@ -4,7 +4,8 @@
 set -u
 
 term=$(cat "$HOME/.local/state/loom-shell/terminal" 2>/dev/null) || term=
-command -v "${term:-kitty}" >/dev/null 2>&1 || term=kitty
+# one it has no flags for, or that is not installed, gives kitty
+case $term in alacritty | wezterm | st | xterm) command -v "$term" >/dev/null 2>&1 || term=kitty ;; *) term=kitty ;; esac
 title='' class=''
 while [ $# -gt 0 ]; do
   case $1 in
@@ -14,7 +15,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-case ${term:-kitty} in
+case $term in
   kitty)
     # -1: one kitty process for every window, so a new one opens at once; a class of its own needs its own process
     set -- ${class:+--class "$class"} ${title:+--title "$title"} "$@"
@@ -33,7 +34,4 @@ case ${term:-kitty} in
   xterm)
     [ $# -eq 0 ] || set -- -e "$@"
     exec xterm ${class:+-class "$class"} ${title:+-T "$title"} "$@" ;;
-  *)
-    echo "loom-term: unknown terminal '$term'" >&2
-    exit 2 ;;
 esac
