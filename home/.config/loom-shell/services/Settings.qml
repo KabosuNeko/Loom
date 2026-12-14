@@ -11,9 +11,11 @@ Singleton {
   readonly property alias s: adapter
   property bool loaded: false
 
-  Timer { id: save; interval: 300; onTriggered: file.writeAdapter() }
+  // only a file that parsed: one that does not (a comma typed by hand) still "loads", with every value left at its
+  // default, and saving then would overwrite every setting with the defaults
+  Timer { id: save; interval: 300; onTriggered: if (root.loaded) file.writeAdapter() }
   // a change still waiting when the shell quits is written now
-  Component.onDestruction: if (save.running) file.writeAdapter()
+  Component.onDestruction: if (save.running && root.loaded) file.writeAdapter()
 
   FileView {
     id: file
@@ -22,7 +24,13 @@ Singleton {
     onFileChanged: reload()
     // a slider drag changes the adapter many times a second: write once it settles
     onAdapterUpdated: save.restart()
-    onLoaded: root.loaded = true
+    onLoaded: {
+      let ok = true
+      try { JSON.parse(text()) } catch (e) { ok = false }
+      root.loaded = ok
+      if (!ok) Quickshell.execDetached(["notify-send", "-u", "critical", "Settings not loaded",
+        path + " has an error: Settings shows the defaults and saves nothing until it is fixed"])
+    }
     // first run: no file yet, write the defaults
     onLoadFailed: err => { if (err === FileViewError.FileNotFound) writeAdapter(); root.loaded = true }
 

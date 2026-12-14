@@ -7,7 +7,8 @@ import Quickshell.Io
 Singleton {
   id: root
 
-  readonly property string dir: Settings.home(Settings.s.wallpaperDir)
+  // no trailing slash: thumbnails are named by the md5 of "<dir>/<file>", as the grid and the shell must both spell it
+  readonly property string dir: Settings.home(Settings.s.wallpaperDir).replace(/(.)\/+$/, "$1")
   readonly property string current: Settings.s.wallpaper
   readonly property var fits: ["fill", "max", "scale", "center", "tile"]
   property bool busy: paint.running

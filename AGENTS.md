@@ -59,6 +59,7 @@ node tests/dwm.test.js        # dwm.js, battery.js, layouts in sync with config.
 sh tests/patches.test.sh      # Suckless patches still match the tree
 sh tests/autostart.test.sh
 sh tests/term.test.sh         # loom-term's flags per terminal
+sh tests/settings.test.sh     # a settings.json that does not parse is never overwritten (runs qs offscreen)
 shellcheck <changed shell scripts>
 ```
 

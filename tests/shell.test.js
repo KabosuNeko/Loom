@@ -192,3 +192,20 @@ console.log("nav.js: ok")
   fs.rmSync(root, { recursive: true })
 }
 console.log("power scripts: ok")
+
+// the saved display layout replays only while every output it names is connected
+{
+  const { execFileSync } = require("child_process")
+  const session = src("services/Session.qml")
+  const script = eval(session.match(/property string replayDisplay: ('[^\n]*'(?:\n\s*\+ '[^\n]*')*)/)[1])
+  const bin = fs.mkdtempSync(require("os").tmpdir() + "/loom-xrandr-")
+  fs.writeFileSync(bin + "/xrandr", '#!/bin/sh\nif [ "$1" = --query ]; then printf "eDP-1 connected primary 1920x1080+0+0\\nHDMI-1 disconnected\\n"; else echo "set $*"; fi\n', { mode: 0o755 })
+  const run = (...args) => execFileSync("sh", ["-c", script, "sh", ...args], { env: { PATH: bin + ":/usr/bin:/bin" } }).toString()
+  assert.strictEqual(run("--output", "eDP-1", "--mode", "1920x1080"), "set --output eDP-1 --mode 1920x1080\n")
+  assert.strictEqual(run("--output", "HDMI-1", "--auto", "--output", "eDP-1", "--off"), "", "an unplugged output skips the layout")
+  assert.strictEqual(run("--output", "eDP-1", "--rate", "144", "--output", "HDMI-1", "--off"), "set --output eDP-1 --rate 144 --output HDMI-1 --off\n",
+    "an unplugged output the layout turns off is no reason to skip it")
+  assert.strictEqual(run("--output", "eDP-1", "--auto", "--output", "HDMI-1"), "", "an unplugged output named last skips it too")
+  fs.rmSync(bin, { recursive: true })
+}
+console.log("display replay: ok")

@@ -10,9 +10,12 @@ if [ -f "$pidfile" ]; then
     # SIGINT makes gpu-screen-recorder finish the file; a recorder that died left its pid, maybe reused by now
     pid=$(cat "$pidfile")
     # comm holds the first 15 characters of the name
-    [ "$(cat "/proc/$pid/comm" 2>/dev/null)" = gpu-screen-reco ] && kill -INT "$pid"
     rm -f "$pidfile"
-    notify-send -t 2000 "Recording saved" "$(cat "$log.file" 2>/dev/null)"
+    if [ "$(cat "/proc/$pid/comm" 2>/dev/null)" = gpu-screen-reco ] && kill -INT "$pid"; then
+        notify-send -t 2000 "Recording saved" "$(cat "$log.file" 2>/dev/null)"
+    else
+        notify-send -u critical "Recording had stopped" "$(tail -n 3 "$log")"
+    fi
     exit 0
 fi
 

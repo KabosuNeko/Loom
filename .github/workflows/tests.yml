@@ -10,7 +10,7 @@ jobs:
     # Arch, like the machines Loom runs on: qmllint sits in /usr/lib/qt6/bin as tests/lint-shell.sh expects
     container: archlinux:latest
     steps:
-      - run: pacman -Syu --noconfirm --needed git nodejs make gcc patch diffutils qt6-declarative libx11 libxft libxinerama libxrandr
+      - run: pacman -Syu --noconfirm --needed git nodejs make gcc patch diffutils qt6-declarative quickshell libx11 libxft libxinerama libxrandr
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0 # patches.test.sh rebuilds dwm from upstream commit 5c30898
@@ -21,5 +21,6 @@ jobs:
       - run: sh tests/patches.test.sh
       - run: sh tests/autostart.test.sh
       - run: sh tests/term.test.sh
+      - run: sh tests/settings.test.sh
       - run: make -C Suckless/dwm
       - run: make -C Suckless/slock

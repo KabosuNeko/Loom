@@ -110,7 +110,14 @@ Singleton {
     }
   }
 
-  function applyDisplay() { if (s.displayArgs.length > 0) Quickshell.execDetached(["xrandr"].concat(s.displayArgs)) }
+  // the saved layout only while every output it turns on is plugged in: one saved docked, with the laptop panel off,
+  // would otherwise leave no screen on at an undocked login. An output it turns off may be missing.
+  // tests/shell.test.js runs it with a fake xrandr
+  readonly property string replayDisplay: 'q=$(xrandr --query) || exit 0; on() { printf "%s\\n" "$q" | grep -q "^$1 connected"; }; n=; o=; for a; do '
+    + 'if [ -n "$o" ]; then [ "$a" = --off ] || on "$o" || exit 0; o=; fi; '
+    + '[ -n "$n" ] && o=$a; [ "$a" = --output ] && n=1 || n=; done; '
+    + '[ -z "$o" ] || on "$o" || exit 0; exec xrandr "$@"'
+  function applyDisplay() { if (s.displayArgs.length > 0) sh(replayDisplay, ...s.displayArgs) }
 
   // ~/.local/bin/screenshot and recorder are started by dwm, not the shell: they read this file,
   // key=value a line, matched by name, so nothing in it is ever run
