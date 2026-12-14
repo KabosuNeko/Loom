@@ -135,6 +135,16 @@ else
     echo ":: Skipping dotfiles deployment."
 fi
 
+# Default apps: the packages above, so a fresh install does not open pictures and music in the browser;
+# the same ~/.config/mimeapps.list Settings > Apps edits, and an app that is not installed is skipped
+if ask "Open pictures with feh, video and music with mpv, archives with File Roller, PDFs and mail links with Firefox?" y; then
+    set_default() { [ ! -f "/usr/share/applications/$1" ] || xdg-mime default "$@"; }
+    set_default feh.desktop image/png image/jpeg image/gif image/webp
+    set_default mpv.desktop video/mp4 video/x-matroska video/webm audio/mpeg audio/flac audio/ogg
+    set_default org.gnome.FileRoller.desktop application/zip application/x-7z-compressed application/x-tar
+    set_default firefox.desktop application/pdf x-scheme-handler/mailto
+fi
+
 # Wallpapers
 if ask "Download my Wallpapers collections?" n; then
     echo "==> Fetching Wallpapers..."
@@ -155,9 +165,14 @@ else
     echo ":: Skipping Wallpapers clone."
 fi
 
+# Firefox settings: YuzuFox (privacy, speed, uBlock) for every profile, system-wide; Loom adds only its look below
+if command -v yay >/dev/null 2>&1 && ask "Install YuzuFox (Firefox settings for every profile, from the AUR)?" n; then
+    yay -S --needed --noconfirm yuzufox-git || echo "XXX [ERROR] YuzuFox failed to install; the rest goes on." >&2
+fi
+
 # Firefox colours (pywalfox)
 # pywalfox registers its native host under ~/.mozilla; a Firefox using XDG dirs reads ~/.config/mozilla
-if command -v pywalfox &>/dev/null; then
+if command -v pywalfox &>/dev/null && ask "Let pywalfox recolour Firefox with the wallpaper (registers its native host)?" y; then
     pywalfox install >/dev/null
     mkdir -p "$HOME/.config/mozilla/native-messaging-hosts"
     ln -sfn "$HOME/.mozilla/native-messaging-hosts/pywalfox.json" "$HOME/.config/mozilla/native-messaging-hosts/pywalfox.json"
@@ -167,35 +182,37 @@ fi
 # Firefox theme (userChrome.css)
 # linked into every profile Firefox has made (start it once first); a profile's own files are kept as .bak,
 # and a user.js of its own is left alone
-linked=0
-for base in "$HOME/.config/mozilla/firefox" "$HOME/.mozilla/firefox"; do
-    [ -f "$base/profiles.ini" ] || continue
-    while IFS= read -r p; do
-        case $p in /*) prof=$p ;; *) prof=$base/$p ;; esac
-        [ -d "$prof" ] || continue
-        mkdir -p "$prof/chrome"
-        for f in userChrome.css userContent.css; do
-            [ ! -e "$prof/chrome/$f" ] || [ -L "$prof/chrome/$f" ] || mv "$prof/chrome/$f" "$prof/chrome/$f.bak"
-            ln -sfn "$DOTDIR/firefox/chrome/$f" "$prof/chrome/$f"
-        done
-        if [ -e "$prof/user.js" ] && [ ! -L "$prof/user.js" ]; then
-            echo ":: $prof has its own user.js: add the prefs from $DOTDIR/firefox/user.js to it."
-        else
-            ln -sfn "$DOTDIR/firefox/user.js" "$prof/user.js"
-        fi
-        linked=$((linked + 1))
-    done < <(sed -n 's/^Path=//p' "$base/profiles.ini")
-done
-if [ "$linked" -gt 0 ]; then
-    echo ":: Firefox theme linked into $linked profile(s): restart Firefox."
-else
-    echo ":: No Firefox profile yet: start Firefox once, then run this script again for its theme."
+if ask "Link Loom's Firefox theme (userChrome.css, userContent.css, user.js) into your Firefox profiles?" n; then
+    linked=0
+    for base in "$HOME/.config/mozilla/firefox" "$HOME/.mozilla/firefox"; do
+        [ -f "$base/profiles.ini" ] || continue
+        while IFS= read -r p; do
+            case $p in /*) prof=$p ;; *) prof=$base/$p ;; esac
+            [ -d "$prof" ] || continue
+            mkdir -p "$prof/chrome"
+            for f in userChrome.css userContent.css; do
+                [ ! -e "$prof/chrome/$f" ] || [ -L "$prof/chrome/$f" ] || mv "$prof/chrome/$f" "$prof/chrome/$f.bak"
+                ln -sfn "$DOTDIR/firefox/chrome/$f" "$prof/chrome/$f"
+            done
+            if [ -e "$prof/user.js" ] && [ ! -L "$prof/user.js" ]; then
+                echo ":: $prof has its own user.js: add the prefs from $DOTDIR/firefox/user.js to it."
+            else
+                ln -sfn "$DOTDIR/firefox/user.js" "$prof/user.js"
+            fi
+            linked=$((linked + 1))
+        done < <(sed -n 's/^Path=//p' "$base/profiles.ini")
+    done
+    if [ "$linked" -gt 0 ]; then
+        echo ":: Firefox theme linked into $linked profile(s): restart Firefox."
+    else
+        echo ":: No Firefox profile yet: start Firefox once, then run this script again for its theme."
+    fi
 fi
 
 # Install Custom Fonts (Maple Mono NF Unhinted)
 # the shell draws every bar, panel and launcher icon with this Nerd Font
 echo "===> Maple Mono NF draws loom-shell's icons; without it (or another Nerd Font set in Settings) they show as boxes."
-if ask "Install Maple Mono NF (Unhinted) from GitHub?" y; then
+if ask "Install Maple Mono NF (Unhinted) from GitHub (pacman also installs unzip and jq for it)?" y; then
     echo "==> Downloading and installing Maple Mono NF Unhinted..."
 
     sudo pacman -S --needed --noconfirm unzip jq
@@ -253,9 +270,11 @@ else
     echo ":: Skipping suckless tools build."
 fi
 
-gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
-# audio: pipewire's user services (socket-activated, so this only makes sure they are on)
-systemctl --user enable --now pipewire.service pipewire-pulse.service wireplumber.service
+if ask "Prefer dark GTK apps and turn on PipeWire audio (user services)?" y; then
+    gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
+    # audio: pipewire's user services (socket-activated, so this only makes sure they are on)
+    systemctl --user enable --now pipewire.service pipewire-pulse.service wireplumber.service
+fi
 
 echo ""
 echo "==> All done!"

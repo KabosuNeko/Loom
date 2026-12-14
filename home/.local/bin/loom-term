@@ -5,7 +5,7 @@ set -u
 
 term=$(cat "$HOME/.local/state/loom-shell/terminal" 2>/dev/null) || term=
 # one it has no flags for, or that is not installed, gives kitty
-case $term in alacritty | wezterm | st | xterm) command -v "$term" >/dev/null 2>&1 || term=kitty ;; *) term=kitty ;; esac
+case $term in alacritty | wezterm | xterm) command -v "$term" >/dev/null 2>&1 || term=kitty ;; *) term=kitty ;; esac
 title='' class=''
 while [ $# -gt 0 ]; do
   case $1 in
@@ -28,9 +28,6 @@ case $term in
     # wezterm takes no title on the command line
     [ $# -eq 0 ] || set -- -- "$@"
     exec wezterm start ${class:+--class "$class"} "$@" ;;
-  st)
-    [ $# -eq 0 ] || set -- -e "$@"
-    exec st ${class:+-c "$class"} ${title:+-t "$title"} "$@" ;;
   xterm)
     [ $# -eq 0 ] || set -- -e "$@"
     exec xterm ${class:+-class "$class"} ${title:+-T "$title"} "$@" ;;

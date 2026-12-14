@@ -89,7 +89,7 @@ Singleton {
       property int lockDim: 45
       property bool lockClock: true
       property string lockMessage: ""
-      // the terminal Super+Return, the scratchpad and the shell open (loom-term): kitty, alacritty, wezterm, st, xterm
+      // the terminal Super+Return, the scratchpad and the shell open (loom-term): kitty, alacritty, wezterm, xterm
       property string terminal: "kitty"
       // control center Home: its toggles, in this order
       property var homeTiles: ["wifi", "bluetooth", "screenshot", "night", "silent", "boost"]

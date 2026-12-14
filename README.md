@@ -92,7 +92,7 @@ Notifications with actions and history; volume and brightness take the centre of
 #### Firefox
 <img src="https://github.com/user-attachments/assets/d4585deb-848f-4e64-93b3-173daf0a5d64" alt="Firefox following the wallpaper" width="100%" />
 
-A compact, translucent theme in <code>firefox/</code>; pywalfox recolours it with every wallpaper.
+A compact, translucent theme in <code>firefox/</code>; pywalfox recolours it with every wallpaper. Its settings can come from <a href="https://github.com/KabosuNeko/YuzuFox">YuzuFox</a>, which install.sh offers.
 
 </td>
 <td width="50%" valign="top">
@@ -132,8 +132,9 @@ cd ~/Loom && ./install.sh
 ```
 
 `install.sh` asks before each step: the XLibre repo and the packages in [`pkg.txt`](pkg.txt), laptop extras
-(gestures, 80% charge limit, asusctl), dotfiles via GNU Stow, wallpapers, Maple Mono NF and the Bibata cursor, then
-builds dwm into `~/.local/bin` and slock (setuid root, needs sudo). Log in on a TTY and run `startx`.
+(gestures, 80% charge limit, asusctl), dotfiles via GNU Stow, default apps, wallpapers, YuzuFox, pywalfox and the Firefox theme,
+Maple Mono NF and the Bibata cursor, building dwm into `~/.local/bin` and slock (setuid root, needs sudo), dark mode
+and PipeWire. Nothing is installed without a yes. Log in on a TTY and run `startx`.
 
 > [!TIP]
 > Update later with `loom-update` (pull, restow, rebuild), or from the Updates page in Settings.

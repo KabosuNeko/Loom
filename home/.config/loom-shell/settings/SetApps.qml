@@ -23,27 +23,55 @@ ColumnLayout {
     Select {
       id: terms
       property var found: []
-      options: ["kitty", "alacritty", "wezterm", "st", "xterm"].filter(t => found.includes(t) || t === Settings.s.terminal)
+      options: ["kitty", "alacritty", "wezterm", "xterm"].filter(t => found.includes(t) || t === Settings.s.terminal)
       current: Settings.s.terminal
       onPicked: v => Settings.s.terminal = v
     }
   }
   Process {
     running: true
-    command: ["sh", "-c", 'for t in kitty alacritty wezterm st xterm; do command -v "$t" >/dev/null && echo "$t"; done']
+    command: ["sh", "-c", 'for t in kitty alacritty wezterm xterm; do command -v "$t" >/dev/null && echo "$t"; done']
     stdout: StdioCollector { onStreamFinished: terms.found = text.split("\n").filter(t => t !== "") }
   }
   FileView {
     id: list
     path: Quickshell.env("HOME") + "/.config/mimeapps.list"
     watchChanges: true
-    onFileChanged: reload()
+    onFileChanged: { reload(); resolved.running = true }
+    onSaved: resolved.running = true
     printErrors: false
+  }
+  // what xdg-open really uses: ~/.config/mimeapps.list may say nothing while another list (the distribution's,
+  // ~/.local/share/applications) or the desktop cache picks an app; a choice here goes in front of them all
+  // and the apps each type lists as able to open it: one hidden from menus (NoDisplay, like feh) is still offered
+  // on the rows it handles, never on the others
+  property var actual: ({})
+  property var handlers: ({})
+  function optionsFor(mime) {
+    const own = handlers[mime] ?? []
+    // DesktopEntries.applications leaves hidden ones out: byId still finds them
+    const hidden = own.filter(id => !apps.some(a => a.value === id)).map(id => ({ value: id, label: DesktopEntries.byId(id.replace(/\.desktop$/, ""))?.name ?? id }))
+    return apps.concat(hidden).sort((a, b) => a.label.localeCompare(b.label))
+  }
+  Process {
+    id: resolved
+    running: true
+    command: ["sh", "-c", 'for m; do printf "%s\\t%s\\t%s\\n" "$m" "$(xdg-mime query default "$m" 2>/dev/null)" '
+      + '"$(grep -lsE "^MimeType=(.*;)?$m(;|$)" "$HOME/.local/share/applications"/*.desktop /usr/share/applications/*.desktop | sed "s|.*/||" | tr "\\n" " ")"; done', "sh",
+      "x-scheme-handler/https", "inode/directory", "text/plain", "image/png", "video/mp4", "audio/mpeg", "application/pdf",
+      "application/zip", "x-scheme-handler/mailto"]
+    stdout: StdioCollector {
+      onStreamFinished: {
+        const rows = text.split("\n").filter(l => l.includes("\t")).map(l => l.split("\t"))
+        page.actual = rows.reduce((o, r) => (o[r[0]] = r[1], o), {})
+        page.handlers = rows.reduce((o, r) => (o[r[0]] = (r[2] ?? "").split(" ").filter(id => id !== ""), o), {})
+      }
+    }
   }
 
   Repeater {
     model: [
-      { name: "Web browser", mimes: ["x-scheme-handler/http", "x-scheme-handler/https", "text/html"] },
+      { name: "Web browser", mimes: ["x-scheme-handler/https", "x-scheme-handler/http", "text/html"] },
       { name: "File manager", mimes: ["inode/directory"] },
       { name: "Text editor", mimes: ["text/plain"] },
       { name: "Images", mimes: ["image/png", "image/jpeg", "image/gif", "image/webp"] },
@@ -58,8 +86,9 @@ ColumnLayout {
       required property var modelData
       label: modelData.name
       Select {
-        options: page.apps
-        current: Mime.defaultFor(list.text(), row.modelData.mimes[0])
+        options: page.optionsFor(row.modelData.mimes[0])
+        // xdg-mime's answer: it skips a choice in mimeapps.list whose app is gone
+        current: page.actual[row.modelData.mimes[0]] || Mime.defaultFor(list.text(), row.modelData.mimes[0])
         placeholder: "Not set"
         onPicked: v => list.setText(Mime.setDefaults(list.text(), row.modelData.mimes, v))
       }
