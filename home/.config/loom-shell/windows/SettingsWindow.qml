@@ -5,48 +5,42 @@ import "../lib/nav.js" as Nav
 import qs.components
 import qs.services
 
-// Settings: a sidebar of named sections, one page loaded at a time, scrolling when long
-PanelWindow {
+// Settings: a sidebar of named sections, one page loaded at a time, scrolling when long.
+// A window of its own: dwm tiles, moves, resizes and tags it like any app
+FloatingWindow {
   id: win
 
-  // most used first
+  // grouped, the rail names each group above its first page
   readonly property var pages: [
-    { id: "network", icon: "󰖩", name: "Network" },
-    { id: "bluetooth", icon: "󰂯", name: "Bluetooth" },
-    { id: "audio", icon: "󰕾", name: "Audio" },
-    { id: "display", icon: "󰍹", name: "Display" },
-    { id: "appearance", icon: "󰏘", name: "Appearance" },
-    { id: "notifications", icon: "󰂚", name: "Notifications" },
-    { id: "power", icon: "󰂄", name: "Power" },
-    { id: "bar", icon: "󰍜", name: "Bar" },
-    { id: "input", icon: "󰌌", name: "Input" },
-    { id: "windows", icon: "󰕰", name: "Windows" },
-    { id: "apps", icon: "󰀻", name: "Apps" },
-    { id: "capture", icon: "󰄀", name: "Capture" },
-    { id: "account", icon: "󰀄", name: "Account" },
-    { id: "updates", icon: "󰚰", name: "Updates" },
-    { id: "system", icon: "󰌢", name: "System" }
+    { id: "network", icon: "󰖩", name: "Network", group: "Connections" },
+    { id: "bluetooth", icon: "󰂯", name: "Bluetooth", group: "Connections" },
+    { id: "audio", icon: "󰕾", name: "Audio", group: "Devices" },
+    { id: "display", icon: "󰍹", name: "Display", group: "Devices" },
+    { id: "input", icon: "󰌌", name: "Input", group: "Devices" },
+    { id: "power", icon: "󰂄", name: "Power", group: "Devices" },
+    { id: "appearance", icon: "󰏘", name: "Appearance", group: "Desktop" },
+    { id: "bar", icon: "󰍜", name: "Bar", group: "Desktop" },
+    { id: "windows", icon: "󰕰", name: "Windows", group: "Desktop" },
+    { id: "notifications", icon: "󰂚", name: "Notifications", group: "Desktop" },
+    { id: "apps", icon: "󰀻", name: "Apps", group: "Apps" },
+    { id: "capture", icon: "󰄀", name: "Capture", group: "Apps" },
+    { id: "account", icon: "󰀄", name: "Account", group: "System" },
+    { id: "updates", icon: "󰚰", name: "Updates", group: "System" },
+    { id: "system", icon: "󰌢", name: "System", group: "System" }
   ]
   readonly property var page: pages.find(p => p.id === Panels.settingsPage) ?? pages[0]
   function step(d) { Panels.settingsPage = pages[(pages.indexOf(page) + d + pages.length) % pages.length].id }
 
-  anchors { top: true; bottom: true; left: true; right: true }
-  exclusionMode: ExclusionMode.Ignore
-  color: "transparent"
-  focusable: true
+  title: "Loom Settings"
+  implicitWidth: 920
+  implicitHeight: 650
+  color: Theme.panel
+  // closed by dwm (its kill key) as well as by Esc and the close button
+  onVisibleChanged: if (!visible) Panels.settingsOpen = false
 
-  MouseArea { anchors.fill: parent; onClicked: Panels.settingsOpen = false }
-
-  Rectangle {
+  Item {
     id: panel
-    transform: Appear { target: panel; shown: Panels.settingsOpen }
-    x: Math.round((parent.width - width) / 2)
-    y: Math.round((parent.height - height) / 2)
-    width: 920
-    height: 650
-    color: Theme.panel
-    radius: Theme.radius
-    border.color: Theme.edge
+    anchors.fill: parent
     focus: true
     Keys.onPressed: e => e.accepted = Nav.key(e.key, e.modifiers, panel, loader, Window.activeFocusItem, win.step, () => Panels.settingsOpen = false)
     // a control reached by the keyboard scrolls into view
@@ -61,8 +55,6 @@ PanelWindow {
         flick.contentY = Math.min(flick.contentHeight - flick.height, y + focused.height - flick.height + 8)
     }
 
-    MouseArea { anchors.fill: parent }
-
     RowLayout {
       anchors.fill: parent
       anchors.margins: 12
@@ -75,6 +67,8 @@ PanelWindow {
         current: win.page.id
         // names, not only icons: Settings has too many pages to tell apart by icon
         labels: true
+        // the System group at the bottom: a tiled window is often taller than the list
+        pinned: 3
         active: panel.activeFocus
         onPicked: id => { Panels.settingsPage = id; panel.forceActiveFocus() }
       }

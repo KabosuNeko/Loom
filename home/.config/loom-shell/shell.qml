@@ -80,9 +80,9 @@ ShellRoot {
     Picker { screen: root.focusedScreen }
   }
 
-  PanelLoader {
-    open: Panels.settingsOpen
-    SettingsWindow { screen: root.focusedScreen }
+  LazyLoader {
+    active: Panels.settingsOpen
+    SettingsWindow {}
   }
 
   LazyLoader {
