@@ -1,0 +1,17 @@
+#!/bin/sh
+# sh tests/capture.test.sh: a file name without a time in it never overwrites an earlier screenshot or recording
+set -eu
+t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
+mkdir -p "$t/home/.local/state/loom-shell" "$t/bin"
+printf 'shot_name=same\nshot_clipboard=false\nrec_name=same\n' > "$t/home/.local/state/loom-shell/capture"
+# both write the file named last
+for c in maim gpu-screen-recorder; do printf '#!/bin/sh\nfor f; do :; done\necho "$$" > "$f"\n' > "$t/bin/$c"; done
+for c in xclip notify-send; do printf '#!/bin/sh\n' > "$t/bin/$c"; done
+chmod +x "$t"/bin/*
+run() { script=$1; shift; HOME="$t/home" XDG_RUNTIME_DIR="$t" PATH="$t/bin:$PATH" sh "home/.local/bin/$script" "$@" >/dev/null 2>&1 || true; }
+
+run screenshot full; run screenshot full; run screenshot full
+run recorder; run recorder
+[ "$(cd "$t/home/Pictures/Screenshots" && echo *)" = "same-2.png same-3.png same.png" ] || { echo "capture: a screenshot was overwritten"; exit 1; }
+[ "$(cd "$t/home/Videos" && echo *)" = "same-2.mp4 same.mp4" ] || { echo "capture: a recording was overwritten"; exit 1; }
+echo "capture: ok"

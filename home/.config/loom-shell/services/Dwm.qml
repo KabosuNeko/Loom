@@ -58,6 +58,15 @@ Singleton {
     Quickshell.execDetached(["xprop", "-root", "-f", "_DWM_ACTIVATE", "32c", "-set", "_DWM_ACTIVATE", String(window)])
   }
 
+  // asks a window to close, then waits up to 2 s for it to go: an app may ask about unsaved work and stay
+  signal closed()
+  function close(window) {
+    closer.exec(["sh", "-c", 'xprop -root -f _DWM_CLOSE 32c -set _DWM_CLOSE "$1"; i=0; '
+      + 'while [ "$i" -lt 20 ] && xprop -root _NET_CLIENT_LIST | grep -qw "$2"; do sleep 0.1; i=$((i + 1)); done',
+      "sh", String(window), "0x" + window.toString(16)])
+  }
+  Process { id: closer; onExited: root.closed() }
+
   Process {
     running: true
     command: ["xprop", "-root", "-spy", "_DWM_MONITORS"]

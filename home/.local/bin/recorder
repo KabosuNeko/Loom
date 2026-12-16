@@ -38,7 +38,11 @@ done < "$HOME/.local/state/loom-shell/capture" 2>/dev/null || true
 # shellcheck disable=SC2088 # a literal "~/" typed in Settings
 case $dir in "") dir="$HOME/Videos" ;; "~/"*) dir="$HOME/${dir#\~/}" ;; esac
 mkdir -p "$dir"
-file="$dir/$(date +"${name:-screencast_%F_%H-%M-%S}").mp4"
+base="$dir/$(date +"${name:-screencast_%F_%H-%M-%S}")"
+file="$base.mp4"
+# a name without a time in it gives the same file every time: number it, never overwrite
+n=2
+while [ -e "$file" ]; do file="$base-$n.mp4"; n=$((n + 1)); done
 
 case $what in
     region)

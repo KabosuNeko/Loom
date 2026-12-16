@@ -28,7 +28,11 @@ case $dir in "") dir="$HOME/Pictures/Screenshots" ;; "~/"*) dir="$HOME/${dir#\~/
 case $format in png | jpg) ;; *) format=png ;; esac
 case $delay in '' | *[!0-9]*) delay=0 ;; esac
 mkdir -p "$dir"
-file="$dir/$(date +"${name:-%Y%m%d_%H%M%S}").$format"
+base="$dir/$(date +"${name:-%Y%m%d_%H%M%S}")"
+file="$base.$format"
+# a name without a time in it gives the same file every time: number it, never overwrite
+n=2
+while [ -e "$file" ]; do file="$base-$n.$format"; n=$((n + 1)); done
 
 set -- -f "$format"
 [ "$cursor" = true ] || set -- "$@" -u

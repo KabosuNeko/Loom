@@ -151,11 +151,8 @@ ShellRoot {
   }
 
   IpcHandler {
-    target: "clipboard"
-    function wipe(): void {
-      Clipboard.wipe()
-      Quickshell.execDetached(["notify-send", "-i", "edit-clear", "Clipboard", "History cleared"])
-    }
+    target: "notifications"
+    function hide(): void { if (Notifs.popups.length > 0) Notifs.closePopup(Notifs.popups[Notifs.popups.length - 1]) }
   }
 
   IpcHandler {

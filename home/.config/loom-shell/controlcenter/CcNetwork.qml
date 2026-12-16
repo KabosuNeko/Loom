@@ -11,6 +11,9 @@ ColumnLayout {
   readonly property var networks: wifi ? wifi.networks.values.slice().sort((a, b) => (b.connected - a.connected) || (b.signalStrength - a.signalStrength)) : []
   // the network whose password is being typed
   property var asking: null
+  // held still while a password is typed: a new order rebuilds the rows and would empty the field
+  property var rows: []
+  Binding { target: page; property: "rows"; value: page.networks; when: page.asking === null; restoreMode: Binding.RestoreNone }
   spacing: 8
 
   // scan only while the page is open
@@ -33,7 +36,7 @@ ColumnLayout {
     Layout.fillHeight: true
     clip: true
     spacing: 4
-    model: page.networks
+    model: page.rows
 
     delegate: Rectangle {
       required property var modelData
@@ -55,9 +58,10 @@ ColumnLayout {
       Press {
         onActivated: {
           const n = parent.modelData
-          if (n.connected) n.disconnect()
-          else if (n.known || !parent.secured) n.connect()
-          else page.asking = n
+          if (!n.connected && !n.known && parent.secured) { page.asking = n; return }
+          // a password being typed for another network is given up
+          page.asking = null
+          n.connected ? n.disconnect() : n.connect()
         }
       }
 
@@ -76,7 +80,7 @@ ColumnLayout {
           font.family: Theme.font
           font.pixelSize: Theme.fontSize
           focus: parent.visible
-          onAccepted: { page.asking.connectWithPsk(text); page.asking = null }
+          onAccepted: { page.asking?.connectWithPsk(text); page.asking = null }
           Keys.onEscapePressed: page.asking = null
         }
         T {

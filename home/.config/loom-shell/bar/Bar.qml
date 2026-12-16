@@ -223,7 +223,7 @@ PanelWindow {
       TapHandler { onTapped: Panels.toggle("media") }
     }
 
-    // the track, scrolling when it does not fit
+    // the track; one that does not fit scrolls under the pointer only: moving text redraws the screen at its full rate
     Pill {
       id: track
       readonly property string text: {
@@ -233,6 +233,7 @@ PanelWindow {
       }
       visible: text !== "" && Settings.shown("media")
       implicitWidth: 180
+      HoverHandler { id: over }
 
       Item {
         anchors.verticalCenter: parent.verticalCenter
@@ -251,7 +252,8 @@ PanelWindow {
           onClicked: mouse => mouse.button === Qt.RightButton ? Panels.toggle("media") : bar.player.togglePlaying()
 
           NumberAnimation on x {
-            running: title.overflow && (bar.player?.isPlaying ?? false) && track.visible && !Settings.s.reduceMotion
+            id: scroll
+            running: title.overflow && over.hovered && track.visible && !Settings.s.reduceMotion
             from: 0
             to: -lap.advanceWidth
             duration: Math.max(4000, track.text.length * 250)
@@ -260,9 +262,9 @@ PanelWindow {
           }
         }
 
-        // scrolling letters fade out at both ends instead of being cut mid-glyph
+        // letters fade out at the ends instead of being cut mid-glyph
         Repeater {
-          model: title.overflow ? [0, 1] : []
+          model: !title.overflow ? [] : scroll.running ? [0, 1] : [1]
           Rectangle {
             required property int modelData
             x: modelData === 0 ? 0 : parent.width - width

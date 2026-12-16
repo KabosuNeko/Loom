@@ -22,6 +22,7 @@ const k = parseKeys([
   '\t{ MODKEY,                       XK_j,      focusstack,     {.i = +1 } },',
   '\t{ MODKEY|ShiftMask,             XK_e,      setlayout,      {.v = &layouts[10]} },',
   '\t{ ClkClientWin,         MODKEY,         Button1,        movemouse,      {0} },',
+  '\t{ MODKEY,                       XK_w,      spawn,          LOOM("picker", "open windows") }, /* Open windows */',
   '\tTAGKEYS(                        XK_1,                      0)',
 ].join("\n"))
 assert.deepStrictEqual(k, [
@@ -31,6 +32,7 @@ assert.deepStrictEqual(k, [
   { keys: "Super+Q", action: "killclient" },
   { keys: "Super+J", action: "focusstack +1" },
   { keys: "Super+Shift+E", action: "setlayout layouts[10]" },
+  { keys: "Super+W", action: "Open windows" },
 ])
 console.log("parseKeys: ok")
 

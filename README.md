@@ -179,7 +179,7 @@ A Firefox profile's own `userChrome.css` was kept as `.bak` next to it; rename i
 1. **Settings live outside the repo**, in `~/.local/state/loom-shell/settings.json`: pull updates without conflicts.
 2. **<kbd>Super</kbd> <kbd>Escape</kbd> applies dwm changes**: it rebuilds from `config.h`, installs to `~/.local/bin` and
    restarts dwm in place. Windows keep their tags.
-3. **<kbd>Super</kbd> <kbd>/</kbd> lists every key**, read from dwm's `config.h`, so it is never out of date.
+3. **<kbd>Super</kbd> <kbd>/</kbd> lists every key**, read from dwm's `config.h` (the comment after a key is its description).
 4. **Updates**: the bar checks pacman, the AUR and this repo every 3 hours; `loom-update` pulls, restows and rebuilds.
 5. **Colours**: pick a wallpaper and everything recolours, or choose a preset theme in Settings > Appearance.
 
@@ -217,10 +217,11 @@ and loom-shell draws the bar and every panel from that. The trade is a Qt stack,
 | <kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>S</kbd> | Settings | <kbd>Ctrl</kbd> <kbd>Print</kbd> | Screenshot all screens |
 | <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>P</kbd> | Power menu | <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>R</kbd> | Start / stop recording |
 | <kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>W</kbd> | Wallpaper picker | <kbd>Super</kbd> <kbd>Escape</kbd> | Rebuild and restart dwm |
-| <kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>W</kbd> | Random wallpaper | <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>Q</kbd> | Quit dwm |
-| <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>V</kbd> / <kbd>C</kbd> | Clipboard / wipe it | <kbd>Alt</kbd> <kbd>Tab</kbd> | Previous window (hold Alt, Tab on) |
+| <kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>W</kbd> | Random wallpaper | <kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Q</kbd> | Quit dwm (ends the session) |
+| <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>V</kbd> | Clipboard history | <kbd>Alt</kbd> <kbd>Tab</kbd> | Previous window (hold Alt, Tab on) |
 | <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>F</kbd> | Find a file | <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>T</kbd> | Copy text from the screen (OCR) |
 | <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>U</kbd> | Emoji or any character by name (fcitx5) | <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>X</kbd> | Scan a QR code on the screen |
+| <kbd>Super</kbd> <kbd>Backspace</kbd> | Close the newest notification popup | <kbd>Ctrl</kbd> <kbd>W</kbd> in Open windows | Close the picked window |
 | <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>U</kbd> | Send files (croc) | <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>Y</kbd> | Download the copied link ([anpan](https://github.com/KabosuNeko/anpan), else yt-dlp) |
 
 ## dwm and slock

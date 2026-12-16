@@ -14,7 +14,10 @@ ColumnLayout {
   property var outputs: []      // parsed, as found
   property var edits: ({})      // name -> chosen state
   property var previous: []     // arguments that restore what was there before Apply
+  property var applied: []      // the arguments Apply ran: what Keep saves, whatever was picked since
   property int countdown: 0
+  // the page left before Keep: nothing would count down any more
+  Component.onDestruction: if (countdown > 0) Quickshell.execDetached(["xrandr"].concat(previous))
   spacing: 10
 
   function stateOf(o) {
@@ -32,11 +35,12 @@ ColumnLayout {
   function apply() {
     const connected = outputs.filter(o => o.connected)
     previous = argsFor(connected.map(stateOf))
-    Quickshell.execDetached(["xrandr"].concat(argsFor(connected.map(o => edits[o.name]))))
+    applied = argsFor(connected.map(o => edits[o.name]))
+    Quickshell.execDetached(["xrandr"].concat(applied))
     countdown = 15
   }
   function keep() {
-    Settings.s.displayArgs = argsFor(outputs.filter(o => o.connected).map(o => edits[o.name]))
+    Settings.s.displayArgs = applied
     countdown = 0
     query.running = true
   }

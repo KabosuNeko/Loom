@@ -23,7 +23,7 @@ function stepTag(mask, dir, n) {
 function parseKeys(src) {
   const mods = { MODKEY: "Super", ShiftMask: "Shift", ControlMask: "Ctrl", Mod1Mask: "Alt" }
   const out = []
-  const re = /^\s*\{\s*([\w|]+)\s*,\s*(\w+)\s*,\s*(\w+)\s*,\s*(.*?)\s*\},?\s*$/
+  const re = /^\s*\{\s*([\w|]+)\s*,\s*(\w+)\s*,\s*(\w+)\s*,\s*(.*?)\s*\},?\s*(?:\/\*\s*(.*?)\s*\*\/)?\s*$/
   for (const line of src.split("\n")) {
     const m = line.match(re)
     if (!m || !/^(XK_|XF86XK_)/.test(m[2])) continue
@@ -34,7 +34,7 @@ function parseKeys(src) {
     const v = m[4].match(/^\{\s*\.v\s*=\s*(\w+)\s*\}$/)
     const arg = m[4].replace(/[{}&]|\.\w+\s*=/g, "").trim()
     const action = loom ? loom[1] + " " + loom[2] : sh ? sh[1].replace(/\\"/g, '"') : arg === "0" ? m[3] : m[3] + " " + arg
-    out.push({ keys: keys.join("+"), action: action })
+    out.push({ keys: keys.join("+"), action: m[5] || action })
   }
   return out
 }

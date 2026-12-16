@@ -119,12 +119,7 @@ if ask "Deploy dotfiles via GNU Stow (symlinks)?" n; then
     echo ":: Deploying configs and scripts to \$HOME via stow..."
     cd "$DOTDIR"
     if stow --restow --no-folding -t "$HOME" home; then
-        # the shell as one folder link (stow ignores it), so files added to the repo show up without a restow;
-        # an older install's folder of per-file links is cleared first, anything else in it is left alone
-        s="$HOME/.config/loom-shell"
-        if [ -d "$s" ] && [ ! -L "$s" ]; then find "$s" -type l -delete; find "$s" -depth -type d -empty -delete; fi
-        if [ -e "$s" ] && [ ! -L "$s" ]; then echo "$s holds files of its own: move them, then run this again." >&2; exit 1; fi
-        ln -sfn "$(realpath --relative-to="$HOME/.config" "$DOTDIR/home/.config/loom-shell")" "$s"
+        "$DOTDIR/home/.local/bin/loom-link"
         echo ":: Stow deployment complete."
     else
         echo "XXX [ERROR] Stow deployment failed." >&2
@@ -153,11 +148,14 @@ if ask "Download my Wallpapers collections?" n; then
 
     if [ -d "$WALLPAPER_DIR/.git" ]; then
         echo ":: Wallpapers repository already exists. Pulling latest changes..."
-        git -C "$WALLPAPER_DIR" pull
+        git -C "$WALLPAPER_DIR" pull || echo "XXX [ERROR] Wallpapers pull failed; the rest goes on." >&2
     elif [ ! -d "$WALLPAPER_DIR" ] || [ -z "$(ls -A "$WALLPAPER_DIR" 2>/dev/null)" ]; then
         echo ":: Cloning from https://github.com/KabosuNeko/Wallpapers.git..."
-        git clone --depth 1 https://github.com/KabosuNeko/Wallpapers.git "$WALLPAPER_DIR"
-        rm -rf "$WALLPAPER_DIR/.git" "$WALLPAPER_DIR/README.md"
+        if git clone --depth 1 https://github.com/KabosuNeko/Wallpapers.git "$WALLPAPER_DIR"; then
+            rm -rf "$WALLPAPER_DIR/.git" "$WALLPAPER_DIR/README.md"
+        else
+            echo "XXX [ERROR] Wallpapers download failed: run this again later, the rest goes on." >&2
+        fi
     else
         echo ":: Directory $WALLPAPER_DIR already exists and is not empty. Skipping clone."
     fi
@@ -173,10 +171,13 @@ fi
 # Firefox colours (pywalfox)
 # pywalfox registers its native host under ~/.mozilla; a Firefox using XDG dirs reads ~/.config/mozilla
 if command -v pywalfox &>/dev/null && ask "Let pywalfox recolour Firefox with the wallpaper (registers its native host)?" y; then
-    pywalfox install >/dev/null
-    mkdir -p "$HOME/.config/mozilla/native-messaging-hosts"
-    ln -sfn "$HOME/.mozilla/native-messaging-hosts/pywalfox.json" "$HOME/.config/mozilla/native-messaging-hosts/pywalfox.json"
-    echo ":: pywalfox registered: install the Pywalfox add-on in Firefox, then restart Firefox once."
+    if pywalfox install >/dev/null; then
+        mkdir -p "$HOME/.config/mozilla/native-messaging-hosts"
+        ln -sfn "$HOME/.mozilla/native-messaging-hosts/pywalfox.json" "$HOME/.config/mozilla/native-messaging-hosts/pywalfox.json"
+        echo ":: pywalfox registered: install the Pywalfox add-on in Firefox, then restart Firefox once."
+    else
+        echo "XXX [ERROR] pywalfox could not register; the rest goes on." >&2
+    fi
 fi
 
 # Firefox theme (userChrome.css)
@@ -221,7 +222,8 @@ if ask "Install Maple Mono NF (Unhinted) from GitHub (pacman also installs unzip
     mkdir -p "$FONT_DIR"
 
     echo ":: Fetching latest release link..."
-    DOWNLOAD_URL=$(curl -s https://api.github.com/repos/subframe7536/Maple-font/releases/latest | jq -r '.assets[] | select(.name == "MapleMono-NF-unhinted.zip") | .browser_download_url')
+    # an answer without assets (rate limit) or none at all leaves this empty: the error below, not the end of the script
+    DOWNLOAD_URL=$(curl -s https://api.github.com/repos/subframe7536/Maple-font/releases/latest | jq -r '.assets[]? | select(.name == "MapleMono-NF-unhinted.zip") | .browser_download_url') || true
 
     if [ -n "$DOWNLOAD_URL" ] && [ "$DOWNLOAD_URL" != "null" ]; then
         echo ":: Downloading MapleMono-NF-unhinted.zip into $FONT_DIR..."

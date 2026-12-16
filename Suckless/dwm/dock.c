@@ -10,8 +10,8 @@
  *   order: x, y, w, h, viewed tags, occupied tags, urgent tags, focused, layouts[] index.
  *   It is rewritten only when it changes, so `xprop -spy` sees real updates.
  * - A _NET_CURRENT_DESKTOP client message on the root views that tag index on
- *   the selected monitor (`xdotool set_desktop N`); _DWM_VIEW, _DWM_ACTIVATE and _DWM_SETLAYOUT root
- *   properties do the same without a ClientMessage tool (see dockrootproperty).
+ *   the selected monitor (`xdotool set_desktop N`); _DWM_VIEW, _DWM_ACTIVATE, _DWM_CLOSE and
+ *   _DWM_SETLAYOUT root properties are commands that need no ClientMessage tool (see dockrootproperty).
  */
 
 #define MAXDOCKS 64
@@ -35,7 +35,7 @@ static Window docks[MAXDOCKS];
 /* the dock holding the keyboard: pointer crossings must not take it back */
 static Window dockkeyboard;
 static int ndocks;
-static Atom atomdock, atomstrut, atomstrutpartial, atommonitors, atomview, atomactivate, atomsetlayout;
+static Atom atomdock, atomstrut, atomstrutpartial, atommonitors, atomview, atomactivate, atomclose, atomsetlayout;
 
 static int
 isdocktype(Window w)
@@ -282,6 +282,7 @@ docksetup(void)
 	atommonitors = XInternAtom(dpy, "_DWM_MONITORS", False);
 	atomview = XInternAtom(dpy, "_DWM_VIEW", False);
 	atomactivate = XInternAtom(dpy, "_DWM_ACTIVATE", False);
+	atomclose = XInternAtom(dpy, "_DWM_CLOSE", False);
 	atomsetlayout = XInternAtom(dpy, "_DWM_SETLAYOUT", False);
 	XChangeProperty(dpy, root, netatom[NetNumberOfDesktops], XA_CARDINAL, 32,
 		PropModeReplace, (unsigned char *)&ntags, 1);
@@ -324,7 +325,7 @@ dockrootproperty(Atom prop)
 	long v;
 	Client *c;
 
-	if (prop != atomview && prop != atomactivate && prop != atomsetlayout)
+	if (prop != atomview && prop != atomactivate && prop != atomclose && prop != atomsetlayout)
 		return 0;
 	if (XGetWindowProperty(dpy, root, prop, 0L, 1L, False, AnyPropertyType,
 		&da, &di, &n, &dl, &p) != Success || !p || n != 1) {
@@ -341,7 +342,9 @@ dockrootproperty(Atom prop)
 		/* the same layout again would make setlayout swap back to the previous one */
 		if (v >= 0 && v < (long)LENGTH(layouts) - 1 && &layouts[v] != selmon->lt[selmon->sellt])
 			setlayout(&(Arg){ .v = &layouts[v] });
-	} else if ((c = wintoclient((Window)v))) {
+	} else if ((c = wintoclient((Window)v)) && prop == atomclose) {
+		sendevent(c, wmatom[WMDelete]);
+	} else if (c) {
 		if (c->mon != selmon) {
 			unfocus(selmon->sel, 0);
 			selmon = c->mon;

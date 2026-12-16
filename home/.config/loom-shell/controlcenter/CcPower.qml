@@ -23,7 +23,7 @@ ColumnLayout {
   Repeater {
     model: [
       [
-        { id: "lock", icon: "󰌾", name: "Lock", cmd: ["loom-lock"] },
+        { id: "lock", icon: "󰌾", name: "Lock", cmd: [Quickshell.env("HOME") + "/.local/bin/loom-lock"] },
         { id: "suspend", icon: "󰤄", name: "Suspend", cmd: ["systemctl", "suspend"] }
       ],
       [

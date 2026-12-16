@@ -49,6 +49,7 @@ ColumnLayout {
         }
         T { Layout.fillWidth: true; text: row.last.summary; font.bold: true }
         T { Layout.fillWidth: true; visible: text !== ""; text: row.last.body; wrapMode: Text.Wrap; maximumLineCount: 3; textFormat: Text.PlainText; size: -1 }
+        NoteActions { Layout.fillWidth: true; Layout.topMargin: 4; note: row.last }
       }
     }
   }

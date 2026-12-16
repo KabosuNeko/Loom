@@ -39,6 +39,7 @@ Singleton {
   }
 
   function applyPower() {
+    if (KeepAwake.on) return  // it calls this when turned off
     const blank = s.blankMinutes * 60, off = s.screenOffMinutes * 60
     // blanking is what xss-lock locks on
     sh(blank > 0 ? 'xset s "$1" "$1"' : "xset s off", blank)

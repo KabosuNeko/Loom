@@ -20,7 +20,8 @@ PanelWindow {
     spacing: 6
 
     Repeater {
-      model: Notifs.popups.slice().reverse()
+      // by identity: a plain array would rebuild every toast, and restart its time, with each new one
+      model: ScriptModel { values: Notifs.popups.slice().reverse() }
 
       Rectangle {
         id: toast
@@ -45,20 +46,32 @@ PanelWindow {
             maximumLineCount: 4
             textFormat: Text.PlainText
           }
+          NoteActions { id: actions; width: parent.width; topPadding: 4; note: toast.modelData; onInvoked: Notifs.closePopup(toast.modelData) }
         }
 
-        // critical ones stay until clicked
+        HoverHandler { id: hover }
+        // critical ones stay until clicked, the one under the pointer until it leaves
         Timer {
-          running: toast.modelData.urgency !== NotificationUrgency.Critical
+          id: expiry
+          running: toast.modelData.urgency !== NotificationUrgency.Critical && !hover.hovered
           interval: Settings.s.popupSeconds * 1000
           onTriggered: Notifs.hidePopup(toast.modelData)
         }
 
+        // new text starts the time again
+        Connections {
+          target: toast.modelData
+          function onSummaryChanged() { if (expiry.running) expiry.restart() }
+          function onBodyChanged() { if (expiry.running) expiry.restart() }
+        }
+
         TapHandler {
-          onTapped: {
+          onTapped: point => {
+            // a button under the same press has done its own action
+            if (actions.visible && actions.contains(actions.mapFromItem(toast, point.position))) return
             const def = toast.modelData.actions.find(a => a.identifier === "default")
             if (def) def.invoke()
-            Notifs.hidePopup(toast.modelData)
+            Notifs.closePopup(toast.modelData)
           }
         }
       }

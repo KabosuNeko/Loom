@@ -56,7 +56,7 @@ PanelWindow {
     if (mode === "windows")
       // most recently focused first: the one before the current is second, where Alt+Tab starts
       return Parse.parseWindows(lines.join("\n")).sort((a, b) => recent(a.id) - recent(b.id)).map(w => ({ name: w.title || w.cls, detail: (w.tag >= 0 ? (w.tag + 1) + "  " : "") + w.cls,
-        icon: DesktopEntries.heuristicLookup(w.cls)?.icon ?? "", run: () => Dwm.activate(w.id) }))
+        icon: DesktopEntries.heuristicLookup(w.cls)?.icon ?? "", run: () => Dwm.activate(w.id), close: () => Dwm.close(w.id) }))
     if (mode === "tmux")
       // reuse a tmux client already open in kitty, else open one
       return lines.map(n => ({ name: n, glyph: "", run: () => Quickshell.execDetached(["sh", "-c",
@@ -100,6 +100,7 @@ PanelWindow {
     if (Panels.altTab !== 0 && items.length > 0) list.currentIndex = ((Panels.altTab % items.length) + items.length) % items.length
   }
   onItemsChanged: syncAltTab()
+  Connections { target: Dwm; function onClosed() { if (win.mode === "windows") win.runList("windows", win.listCommand("windows")) } }
   Connections { target: Panels; function onAltTabChanged() { win.syncAltTab() } }
 
   function step(d) {
@@ -169,7 +170,11 @@ PanelWindow {
     stdout: StdioCollector {
       onStreamFinished: {
         const l = text.split("\n")
-        if (l[0] === "#" + win.mode) win.lines = l.slice(1).filter(x => x !== "")
+        if (l[0] !== "#" + win.mode) return
+        const at = list.currentIndex
+        win.lines = l.slice(1).filter(x => x !== "")
+        // after Ctrl+W the list is read again: stay at the same place in it
+        if (win.mode === "windows" && Panels.altTab === 0) list.currentIndex = Math.max(0, Math.min(at, win.items.length - 1))
       }
     }
   }
@@ -254,6 +259,11 @@ PanelWindow {
           Keys.onEscapePressed: Panels.picker = ""
           Keys.onUpPressed: list.decrementCurrentIndex()
           Keys.onDownPressed: list.incrementCurrentIndex()
+          Keys.onPressed: e => {
+            if (e.key !== Qt.Key_W || !(e.modifiers & Qt.ControlModifier)) return
+            win.items[list.currentIndex]?.close?.()
+            e.accepted = true
+          }
           // Shift+Enter on a file sends it with croc
           Keys.onReturnPressed: e => {
             const it = win.items[list.currentIndex]
@@ -269,7 +279,7 @@ PanelWindow {
           T {
             anchors.verticalCenter: parent.verticalCenter
             visible: search.text === ""
-            text: ({ apps: "launch application, 12*7, ?search the web…", windows: "switch window…", clipboard: "paste from history…",
+            text: ({ apps: "launch application, 12*7, ?search the web…", windows: "switch window…", clipboard: "copy from history, then paste it yourself…",
                      files: "find a file in ~…",
                      repos: "open project…", tmux: "attach session…", keybinds: "find a key…" })[win.mode] ?? ""
             color: Theme.dim
@@ -344,7 +354,7 @@ PanelWindow {
       T {
         id: keys
         anchors { bottom: parent.bottom; right: parent.right }
-        text: (win.mode === "files" ? "⇧↵ send   " : "") + "↵ open   ⇥ mode   ↑↓ move   esc close"
+        text: ({ files: "⇧↵ send   ↵ open", windows: "^W close window   ↵ go to", clipboard: "↵ copy", keybinds: "" }[win.mode] ?? "↵ open") + "   ⇥ mode   ↑↓ move   esc close"
         color: Theme.dim
         size: -2
       }
