@@ -246,6 +246,11 @@ password and Caps Lock warnings, in the palette's colours.
 Read [AGENTS.md](AGENTS.md) first: layout, where each kind of change goes, checks, and how not to break a running
 session. The tests in `tests/` run on every push and pull request.
 
+## License
+
+[MIT](LICENSE). dwm and slock keep their own MIT/X licenses ([dwm](Suckless/dwm/LICENSE), [slock](Suckless/slock/LICENSE)),
+and `done.fish` the MIT notice at its top.
+
 <div align="center">
 
 <br/>
