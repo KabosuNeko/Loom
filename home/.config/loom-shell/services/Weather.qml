@@ -19,6 +19,7 @@ Singleton {
   readonly property var current: forecast?.current ?? null
   readonly property var kind: current ? Wmo.wmo(current.weather_code) : null
   property string error: ""
+  property bool offline: false
 
   onCityChanged: refresh()
 
@@ -29,7 +30,8 @@ Singleton {
     const req = new XMLHttpRequest()
     req.onreadystatechange = () => {
       if (req.readyState !== XMLHttpRequest.DONE) return
-      if (req.status === 200) done(JSON.parse(req.responseText))
+      root.offline = req.status !== 200
+      if (!root.offline) done(JSON.parse(req.responseText))
       else root.error = "Weather unavailable (" + (req.status || "offline") + ")"
     }
     req.open("GET", url)
@@ -38,7 +40,7 @@ Singleton {
 
   function refresh() {
     const wanted = city
-    if (wanted === "") return
+    if (wanted === "") { error = "No city set (Settings > Bar)"; return }
     if (wanted === found) { fetchForecast(); return }
     get("https://geocoding-api.open-meteo.com/v1/search?count=1&name=" + encodeURIComponent(wanted), j => {
       if (wanted !== city) return
@@ -78,7 +80,7 @@ Singleton {
   Timer {
     running: true
     repeat: true
-    interval: (root.error !== "" ? 1 : Math.max(10, Settings.s.weatherMinutes)) * 60000
+    interval: (root.offline ? 1 : Math.max(10, Settings.s.weatherMinutes)) * 60000
     onTriggered: root.refresh()
   }
   Component.onCompleted: refresh()

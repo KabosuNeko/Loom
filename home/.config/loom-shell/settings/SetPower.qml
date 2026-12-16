@@ -84,7 +84,7 @@ ColumnLayout {
   }
 
   Section { text: "Lock screen" }
-  T { Layout.fillWidth: true; text: "From the next lock; needs Loom's slock (sudo make -C ~/Loom/Suckless/slock install)"; color: Theme.dim; size: -2 }
+  T { Layout.fillWidth: true; text: "From the next lock; needs Loom's slock, which loom-update installs"; color: Theme.dim; size: -2 }
   Setting {
     label: "Blur"
     Range { value: s.lockBlur; from: 0; to: 60; suffix: " px"; onMoved: v => s.lockBlur = v }
