@@ -27,7 +27,7 @@ ColumnLayout {
     }
   }
 
-  T { text: "Input device"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16; visible: sources.length > 0 }
+  Section { text: "Input device"; visible: sources.length > 0 }
   Repeater {
     model: sources
     Rectangle {
@@ -45,7 +45,7 @@ ColumnLayout {
     }
   }
 
-  T { text: "Applications"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16 }
+  Section { text: "Applications" }
   T { visible: streams.length === 0; text: "Nothing is playing"; color: Theme.dim }
   Repeater {
     model: streams

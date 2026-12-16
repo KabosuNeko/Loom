@@ -47,7 +47,7 @@ ColumnLayout {
 
   Loader { Layout.fillWidth: true; source: "../controlcenter/CcSystem.qml" }
 
-  T { text: "Time and name"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16 }
+  Section { text: "Time and name" }
   Setting {
     label: "Time zone"
     Select { options: page.zones; current: page.zone; onPicked: v => page.run(["timedatectl", "set-timezone", v]) }
@@ -96,7 +96,7 @@ ColumnLayout {
     cleaner.exec(cmd)
   }
 
-  T { text: "Backup"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16 }
+  Section { text: "Backup" }
   QtObject {
     id: backup
     property string path: "~/loom-settings.json"
@@ -146,7 +146,7 @@ ColumnLayout {
   }
   Process { id: restorer }
 
-  T { text: "Clean up"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16 }
+  Section { text: "Clean up" }
   Setting {
     label: "Package cache"
     hint: clean.sizes[0] ? "Old versions of installed packages and every uninstalled one: " + clean.sizes[0] + " to free (paccache)" : "Nothing to free"
@@ -178,7 +178,7 @@ ColumnLayout {
 
   RowLayout {
     Layout.topMargin: 6
-    T { text: "Health"; font.bold: true; color: Theme.accent; size: 1; Layout.fillWidth: true }
+    Section { text: "Health"; Layout.fillWidth: true }
     Button { text: Health.running ? "Checking…" : "Check again"; enabled: !Health.running; onClicked: Health.refresh() }
   }
   Repeater {

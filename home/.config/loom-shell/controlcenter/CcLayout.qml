@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import qs.components
 import qs.services
 
-// dwm's layout for the focused monitor, and the master/gap values also on Settings > Layout
+// dwm's layout for the focused monitor, and the master/gap values also on Settings > Windows
 // Arrows move the keyboard selection, Enter applies it
 ColumnLayout {
   id: page

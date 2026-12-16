@@ -8,6 +8,7 @@ Singleton {
   id: root
 
   property var info: ({})
+  property string gpu: ""
   readonly property string user: Quickshell.env("USER")
 
   function uptimeText() {
@@ -21,7 +22,10 @@ Singleton {
 
   Process {
     id: proc
-    command: ["sh", "-c", ". /etc/os-release; echo \"os=$PRETTY_NAME\"; echo \"host=$(cat /etc/hostname)\"; echo \"kernel=$(uname -r)\"; echo \"cpu=$(sed -n 's/^model name[[:space:]]*: //p' /proc/cpuinfo | head -1)\"; echo \"cores=$(nproc)\"; echo \"mem=$(awk '/MemTotal/{print $2}' /proc/meminfo)\"; echo \"uptime=$(cut -d' ' -f1 /proc/uptime)\"; echo \"shell=${SHELL##*/}\"; echo \"gpu=$(lspci 2>/dev/null | sed -n 's/^.*\\(VGA compatible\\|3D\\|Display\\) controller: //p' | sed 's/ (rev .*//' | paste -sd ',' | sed 's/,/, /g')\"; echo \"loom=$(git -C \"$(readlink -f \"$HOME/.config/loom-shell\")\" log -1 --format='%h, %cs' 2>/dev/null)\""]
+    command: ["sh", "-c", '. /etc/os-release; echo "os=$PRETTY_NAME"; echo "host=$(cat /etc/hostname)"; echo "kernel=$(uname -r)"; '
+      + 'echo "cpu=$(sed -n "s/^model name[[:space:]]*: //p" /proc/cpuinfo | head -n1)"; echo "cores=$(nproc)"; '
+      + 'echo "mem=$(sed -n "s/^MemTotal: *\\([0-9]*\\).*/\\1/p" /proc/meminfo)"; echo "uptime=$(cut -d" " -f1 /proc/uptime)"; echo "shell=${SHELL##*/}"; '
+      + 'echo "loom=$(git -C "$(readlink -f "$HOME/.config/loom-shell")" log -1 --format="%h, %cs" 2>/dev/null)"']
     stdout: StdioCollector {
       onStreamFinished: {
         const out = {}
@@ -32,6 +36,13 @@ Singleton {
         root.info = out
       }
     }
+  }
+
+  // once, apart from the rest: lspci wakes a sleeping NVIDIA card, which takes about 2 s
+  Process {
+    running: true
+    command: ["sh", "-c", 'lspci 2>/dev/null | sed -n "s/^.*\\(VGA compatible\\|3D\\|Display\\) controller: //p" | sed "s/ (rev .*//" | paste -sd "," | sed "s/,/, /g"']
+    stdout: StdioCollector { onStreamFinished: root.gpu = text.trim() }
   }
 
   Component.onCompleted: refresh()

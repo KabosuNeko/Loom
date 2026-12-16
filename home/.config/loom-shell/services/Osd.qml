@@ -23,10 +23,14 @@ Singleton {
     hide.restart()
   }
 
+  function volumeGlyph(audio) {
+    return audio?.muted ? "󰝟" : audio?.volume < 0.34 ? "󰕿" : audio?.volume < 0.67 ? "󰖀" : "󰕾"
+  }
+
   function showVolume() {
     if (!armed || !sink?.audio) return
     const a = sink.audio
-    show(a.muted ? "󰝟" : a.volume < 0.34 ? "󰕿" : a.volume < 0.67 ? "󰖀" : "󰕾", a.muted ? 0 : a.volume)
+    show(volumeGlyph(a), a.muted ? 0 : a.volume)
   }
 
   // -1 until brightnessctl has answered (or with no backlight); the bar shows it

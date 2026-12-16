@@ -121,18 +121,20 @@ ColumnLayout {
         Row {
           anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
           spacing: 12
+          z: 1  // above the card's Press, so the weather line opens its own page
           Column {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 2
             T { text: Qt.formatDateTime(clock.date, "dddd, d MMMM"); size: 2; font.bold: true }
             T {
-              text: Weather.current ? Weather.icon(Weather.current.weatherCode) + " " + Weather.deg(Weather.current, "temp_") + Settings.s.weatherUnit + " · " + Weather.current.weatherDesc[0].value : Weather.error
+              text: Weather.current ? Weather.kind.icon + " " + Weather.temp(Weather.current.temperature_2m) + Settings.s.weatherUnit + " · " + Weather.kind.text : Weather.error
               color: Theme.dim
               size: -1
+              Press { onActivated: Panels.ccPage = "weather" }
             }
           }
         }
-        Press { onActivated: Panels.ccPage = "today" }
+        Press { onActivated: Panels.ccPage = "calendar" }
       }
     }
 
@@ -141,7 +143,7 @@ ColumnLayout {
       rowSpacing: 8
       columnSpacing: 8
 
-      // the toggles Settings > Bar > Control center picks, in its order
+      // the toggles Settings > Panels picks, in its order
       Repeater {
         model: Settings.s.homeTiles.filter(id => home.tiles[id] !== undefined)
         Tile {

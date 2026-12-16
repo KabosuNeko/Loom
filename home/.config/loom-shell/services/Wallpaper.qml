@@ -11,7 +11,7 @@ Singleton {
   readonly property string dir: Settings.home(Settings.s.wallpaperDir).replace(/(.)\/+$/, "$1")
   readonly property string current: Settings.s.wallpaper
   readonly property var fits: ["fill", "max", "scale", "center", "tile"]
-  property bool busy: paint.running
+  readonly property bool busy: paint.running
   property string error: ""
 
   function apply(path) { Settings.s.wallpaper = path }

@@ -1,50 +1,85 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Io
+import "../lib/weather.js" as Wmo
 
-// wttr.in for one place (or where the IP says), refreshed every Settings.s.weatherMinutes
+// Open-Meteo's weather for the city in Settings, else the one this computer's timezone is named after
 Singleton {
   id: root
 
-  readonly property string location: Settings.s.weatherLocation
-  onLocationChanged: refresh()
-  property var current: null
-  property var days: []
-  // "lat:lon" of the place wttr.in resolved, for the night light
+  property string zoneCity: ""
+  readonly property string city: Settings.s.weatherLocation || zoneCity
+  // the city last found: its name and "lat:lon" (the night light follows it)
+  property string found: ""
+  property string place: ""
   property string latlon: ""
+  // Open-Meteo's answer as it comes; kept when a later refresh fails
+  property var forecast: null
+  readonly property var current: forecast?.current ?? null
+  readonly property var kind: current ? Wmo.wmo(current.weather_code) : null
   property string error: ""
 
-  // a wttr.in temperature (key "temp_", "FeelsLike", "mintemp", "maxtemp") in the chosen unit
-  function deg(o, key) { return o ? o[key + (Settings.s.weatherUnit === "F" ? "F" : "C")] + "°" : "" }
+  onCityChanged: refresh()
 
-  function icon(code) {
-    const c = Number(code)
-    if (c === 113) return "󰖙"
-    if (c === 116) return "󰖕"
-    if (c === 119 || c === 122) return "󰖐"
-    if ([143, 248, 260].includes(c)) return "󰖑"
-    if ([200, 386, 389, 392, 395].includes(c)) return "󰖓"
-    if ([179, 227, 230, 323, 326, 329, 332, 335, 338, 368, 371].includes(c)) return "󰖘"
-    return "󰖗"
-  }
+  // Open-Meteo answers in Celsius
+  function temp(c) { return Math.round(Settings.s.weatherUnit === "F" ? c * 9 / 5 + 32 : c) + "°" }
 
-  function refresh() {
+  function get(url, done) {
     const req = new XMLHttpRequest()
     req.onreadystatechange = () => {
       if (req.readyState !== XMLHttpRequest.DONE) return
-      try {
-        const j = JSON.parse(req.responseText)
-        root.current = j.current_condition[0]
-        root.days = j.weather
-        root.latlon = j.nearest_area[0].latitude + ":" + j.nearest_area[0].longitude
-        root.error = ""
-      } catch (e) {
-        root.error = "weather unavailable (" + (req.status || "offline") + ")"
-      }
+      if (req.status === 200) done(JSON.parse(req.responseText))
+      else root.error = "Weather unavailable (" + (req.status || "offline") + ")"
     }
-    req.open("GET", "https://wttr.in/" + encodeURIComponent(location) + "?format=j1")
+    req.open("GET", url)
     req.send()
   }
 
-  Timer { running: true; repeat: true; triggeredOnStart: true; interval: Math.max(10, Settings.s.weatherMinutes) * 60000; onTriggered: root.refresh() }
+  function refresh() {
+    const wanted = city
+    if (wanted === "") return
+    if (wanted === found) { fetchForecast(); return }
+    get("https://geocoding-api.open-meteo.com/v1/search?count=1&name=" + encodeURIComponent(wanted), j => {
+      if (wanted !== city) return
+      const r = j.results?.[0]
+      if (!r) { error = "No city named " + wanted; return }
+      found = wanted
+      place = [r.name, r.country].filter(Boolean).join(", ")
+      latlon = r.latitude + ":" + r.longitude
+      fetchForecast()
+    })
+  }
+
+  function fetchForecast() {
+    const at = latlon, [lat, lon] = at.split(":")
+    get("https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon + "&timezone=auto&forecast_days=6"
+      + "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,uv_index"
+      + "&hourly=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset", j => {
+      if (at !== latlon) return
+      forecast = j
+      error = ""
+    })
+  }
+
+  // ".../zoneinfo/Asia/Ho_Chi_Minh" -> "Ho Chi Minh"; UTC and the like name no city
+  Process {
+    running: true
+    command: ["readlink", "/etc/localtime"]
+    stdout: StdioCollector {
+      onStreamFinished: {
+        const zone = text.trim().split("/zoneinfo/")[1] ?? ""
+        if (zone.includes("/") && !zone.startsWith("Etc/")) root.zoneCity = zone.split("/").pop().replace(/_/g, " ")
+      }
+    }
+  }
+
+  // sooner after a failure: the network is often not up yet at login
+  Timer {
+    running: true
+    repeat: true
+    interval: (root.error !== "" ? 1 : Math.max(10, Settings.s.weatherMinutes)) * 60000
+    onTriggered: root.refresh()
+  }
+  Component.onCompleted: refresh()
 }

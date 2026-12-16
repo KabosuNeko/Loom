@@ -12,7 +12,6 @@ Singleton {
   property var repo: []
   property var aur: []
   property int loomBehind: 0
-  property string error: ""
   property date checked
   readonly property bool checking: check.running
   readonly property int count: repo.length + aur.length + (loomBehind > 0 ? 1 : 0)

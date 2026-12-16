@@ -56,7 +56,7 @@ control center, launcher, notifications and Settings.<br/>
 #### Launcher
 <img src="https://github.com/user-attachments/assets/3ee652f1-92bc-40ab-a530-88b47cf725d4" alt="Launcher" width="100%" />
 
-<kbd>Super</kbd> <kbd>D</kbd>: apps, windows, files, clipboard, emoji, keybinds and tools; a calculator too.
+<kbd>Super</kbd> <kbd>D</kbd>: apps, windows, files, clipboard, keybinds and tools; a calculator too.
 
 </td>
 <td width="50%" valign="top">
@@ -106,7 +106,7 @@ slock, drawn by Loom: the wallpaper blurred, time and date, a dot per key, Caps 
 </tr>
 </table>
 
-- **Launcher**: <kbd>Tab</kbd> switches mode (apps, windows, files, clipboard, emoji, repos, tmux sessions, keybinds).
+- **Launcher**: <kbd>Tab</kbd> switches mode (apps, windows, files, clipboard, repos, tmux sessions, keybinds).
   Fuzzy matching, app keywords too ("browser" finds Firefox); what you use often and lately comes first. Type `12*7`
   to calculate; type or paste a link to open or download it; start with `?` to search the web (offered too when nothing matches). Tools: text or a QR code from the screen, the clipboard as a QR code, video or audio from a copied
   link, files to another computer with croc (<kbd>Shift</kbd> <kbd>Enter</kbd> in Files), window opacity per app.
@@ -193,6 +193,7 @@ A Firefox profile's own `userChrome.css` was kept as `.bak` next to it; rename i
 | **picom** | Compositor: blur, shadows, rounded corners, fading |
 | **pywal16** | Palette from the wallpaper, and templates for GTK, Qt, nvim, btop, vesktop |
 | **kitty** | Terminal, one process for every window |
+| **fish** | Shell, with short commands that expand as you type: `i` install, `r` remove, `s` search, `u` update, `cl` clean up, `gcl` clone, `v` nvim |
 | **fcitx5, touchegg** | Input methods, touchpad gestures |
 
 Memory, measured on a session up for hours: dwm 11 MiB, loom-shell about 290 MiB, picom about 80 MiB.
@@ -219,7 +220,7 @@ and loom-shell draws the bar and every panel from that. The trade is a Qt stack,
 | <kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>W</kbd> | Random wallpaper | <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>Q</kbd> | Quit dwm |
 | <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>V</kbd> / <kbd>C</kbd> | Clipboard / wipe it | <kbd>Alt</kbd> <kbd>Tab</kbd> | Previous window (hold Alt, Tab on) |
 | <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>F</kbd> | Find a file | <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>T</kbd> | Copy text from the screen (OCR) |
-| <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>M</kbd> | Emoji | <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>X</kbd> | Scan a QR code on the screen |
+| <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>U</kbd> | Emoji or any character by name (fcitx5) | <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>X</kbd> | Scan a QR code on the screen |
 | <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>U</kbd> | Send files (croc) | <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>Y</kbd> | Download the copied link ([anpan](https://github.com/KabosuNeko/anpan), else yt-dlp) |
 
 ## dwm and slock

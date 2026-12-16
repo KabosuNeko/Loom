@@ -1,10 +1,10 @@
-// node tests/shell.test.js: the shell's pure JS (palette, xrandr, mimeapps, rank, nav)
+// node tests/shell.test.js: the shell's pure JS (lib/), its pages and IPC, the root scripts in SetPower.qml
 const fs = require("fs"), assert = require("assert")
 const src = f => fs.readFileSync(__dirname + "/../home/.config/loom-shell/" + f, "utf8")
 const lib = f => src("lib/" + f)
 const Qt = { Key_Up: 1, Key_Down: 2, Key_Left: 3, Key_Right: 4, Key_Tab: 5, Key_Backtab: 6, Key_Return: 7, Key_Enter: 8,
              Key_Escape: 9, Key_Space: 10, ShiftModifier: 0x02000000 }
-eval(lib("palette.js") + lib("xrandr.js") + lib("mimeapps.js") + lib("rank.js") + lib("nav.js") + lib("nmcli.js") + lib("calc.js") + lib("emoji.js") + lib("link.js"))
+eval(lib("palette.js") + lib("xrandr.js") + lib("mimeapps.js") + lib("rank.js") + lib("nav.js") + lib("nmcli.js") + lib("calc.js") + lib("link.js") + lib("weather.js"))
 
 // pywal16's output for a dark, muted wallpaper
 const wal = ["#161009", "#4F5532", "#3D4944", "#495651", "#55676A", "#616960", "#6A7B86", "#c4c3c1",
@@ -66,10 +66,15 @@ assert.strictEqual(link("how to exit vim"), "")
 assert.strictEqual(link("1.5"), "")
 console.log("link.js: ok")
 
-assert.deepStrictEqual(parseEmoji("# group: Smileys\n1F600 ; fully-qualified # 😀 E1.0 grinning face\n263A ; unqualified # ☺ E0.6 smiling face\n"
-  + "1F44B 1F3FB ; fully-qualified # 👋🏻 E1.0 waving hand: light skin tone"),
-  [{ char: "😀", name: "grinning face" }, { char: "👋🏻", name: "waving hand: light skin tone" }])
-console.log("emoji.js: ok")
+assert.deepStrictEqual([0, 1, 3, 48, 53, 67, 82, 86, 99].map(c => wmo(c).text),
+  ["Clear", "Clear", "Overcast", "Fog", "Drizzle", "Rain", "Showers", "Snow showers", "Thunderstorm"])
+const hours = { time: ["2026-12-16T22:00", "2026-12-16T23:00", "2026-12-17T00:00", "2026-12-17T01:00"],
+                weather_code: [0, 1, 2, 3], temperature_2m: [10, 11, 12, 13] }
+assert.deepStrictEqual(nextHours(hours, "2026-12-16T22:15", 2, 6),
+  [{ time: "23:00", code: 1, temp: 11 }, { time: "01:00", code: 3, temp: 13 }])
+assert.deepStrictEqual(nextHours(hours, "2026-12-17T01:00", 1, 6), [])
+assert.deepStrictEqual([0, 44, 200, 350].map(compass), ["N", "NE", "S", "N"])
+console.log("weather.js: ok")
 
 const x = parseXrandr([
   "Screen 0: minimum 320 x 200, current 3840 x 1080, maximum 16384 x 16384",
@@ -114,8 +119,10 @@ const qml = fs.readdirSync(dir, { recursive: true }).filter(f => f.endsWith(".qm
 const dwmConf = fs.readFileSync(__dirname + "/../Suckless/dwm/config.def.h", "utf8")
 const pageIds = file => [...src(file).matchAll(/\{ id: "([a-z]+)", icon:/g)].map(m => m[1])
 for (const [win, prefix] of [["ControlCenter", "controlcenter/Cc"], ["SettingsWindow", "settings/Set"]])
-  for (const m of src("windows/" + win + ".qml").matchAll(/\{ id: "[a-z]+", icon: "[^"]*", name: "([^"]+)" \}/g))
+  for (const m of src("windows/" + win + ".qml").matchAll(/\{ id: "[a-z]+", icon: "[^"]*", name: "([^"]+)"/g))
     assert(fs.existsSync(dir + prefix + m[1].replace(/ /g, "") + ".qml"), "no file for the page " + m[1])
+for (const f of fs.readdirSync(dir + "settings"))
+  assert(src("windows/SettingsWindow.qml").includes(`name: "${f.slice(3, -4)}"`), "no way to open settings/" + f)
 const ccPages = pageIds("windows/ControlCenter.qml"), setPages = pageIds("windows/SettingsWindow.qml")
 const used = re => [...(qml + dwmConf).matchAll(re)].map(m => m[1])
 for (const id of used(/(?:Panels\.toggle\("|ccPage = "|LOOM\("cc", "open )([a-z]+)/g)) assert(ccPages.includes(id), "no control center page " + id)

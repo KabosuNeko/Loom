@@ -4,9 +4,13 @@ import qs.components
 import qs.services
 
 ColumnLayout {
+  id: page
   spacing: 10
 
-  T { text: "Size"; font.bold: true; color: Theme.accent; size: 1 }
+  readonly property var clockFormats: ["MMM dd hh:mm", "ddd dd/MM hh:mm", "dd/MM hh:mm", "hh:mm", "hh:mm:ss", "ddd h:mm AP"]
+  property bool customClock: !clockFormats.includes(Settings.s.clockFormat)
+
+  Section { text: "Size" }
   Setting {
     label: "Bar height"
     Range { value: Settings.s.barHeight; from: 26; to: 56; suffix: " px"; onMoved: v => Settings.s.barHeight = v }
@@ -17,7 +21,7 @@ ColumnLayout {
     Range { value: Settings.s.barScale; from: 0.8; to: 1.6; step: 0.1; decimals: 1; suffix: "x"; onMoved: v => Settings.s.barScale = v }
   }
 
-  T { text: "Style"; font.bold: true; color: Theme.accent; size: 1 }
+  Section { text: "Style" }
   Setting {
     label: "Shape"
     Select {
@@ -33,10 +37,21 @@ ColumnLayout {
     Toggle { checked: Settings.s.barOutline; onToggled: c => Settings.s.barOutline = c }
   }
 
-  T { text: "Clock and tags"; font.bold: true; color: Theme.accent; size: 1 }
+  Section { text: "Clock and tags" }
   Setting {
     label: "Clock format"
-    hint: "MMM dd hh:mm, ddd h:mm AP, hh:mm:ss (Qt date format)"
+    hint: "How the bar shows the date and time"
+    Select {
+      // each choice shown as the bar would show it now
+      options: page.clockFormats.map(f => ({ value: f, label: Qt.formatDateTime(new Date(), f).toUpperCase() })).concat([{ value: "custom", label: "Custom" }])
+      current: page.customClock ? "custom" : Settings.s.clockFormat
+      onPicked: v => { page.customClock = v === "custom"; if (v !== "custom") Settings.s.clockFormat = v }
+    }
+  }
+  Setting {
+    visible: page.customClock
+    label: "Custom format"
+    hint: "Qt date format: dd day, MM or MMM month, ddd weekday, hh:mm 24h, h:mm AP 12h, ss seconds; Enter saves"
     Field { text: Settings.s.clockFormat; placeholder: "MMM dd hh:mm"; onAccepted: t => Settings.s.clockFormat = t.trim() || "MMM dd hh:mm" }
   }
   Setting {
@@ -55,11 +70,11 @@ ColumnLayout {
     }
   }
 
-  T { text: "Weather"; font.bold: true; color: Theme.accent; size: 1 }
+  Section { text: "Weather" }
   Setting {
     label: "Location"
-    hint: Weather.latlon !== "" ? "Found at " + Weather.latlon.replace(":", ", ") + " (wttr.in); the night light follows it" : "A city or any place wttr.in knows; empty: by IP"
-    Field { text: Settings.s.weatherLocation; placeholder: "By IP"; onAccepted: t => Settings.s.weatherLocation = t.trim() }
+    hint: "A city, or \"city, country\"; the night light follows it"
+    Field { text: Settings.s.weatherLocation; placeholder: Weather.zoneCity; onAccepted: t => Settings.s.weatherLocation = t.trim() }
   }
   Setting {
     label: "Unit"
@@ -75,16 +90,16 @@ ColumnLayout {
   }
   Setting {
     label: "Now"
-    hint: Weather.error || (Weather.current ? Weather.current.weatherDesc[0].value + ", " + Weather.deg(Weather.current, "temp_") + Settings.s.weatherUnit : "Loading…")
+    hint: Weather.error || (Weather.current ? Weather.place + ": " + Weather.kind.text + ", " + Weather.temp(Weather.current.temperature_2m) + Settings.s.weatherUnit : "Loading…")
     Button { text: "Refresh"; onClicked: Weather.refresh() }
   }
 
-  T { text: "Shown on the bar"; font.bold: true; color: Theme.accent; size: 1 }
+  Section { text: "Shown on the bar" }
   Repeater {
     model: [
       { id: "layout", name: "Layout", hint: "dwm's layout: click to choose, scroll to cycle" },
       { id: "battery", name: "Battery", hint: "Level, time left and percentage" },
-      { id: "weather", name: "Weather", hint: "Now, next to the clock: its place and unit are below" },
+      { id: "weather", name: "Weather", hint: "Now, next to the clock: its place and unit are above" },
       { id: "visualizer", name: "Visualizer", hint: "cava levels while something plays" },
       { id: "media", name: "Track", hint: "The playing title, scrolling when long" },
       { id: "updates", name: "Updates", hint: "A count when packages or Loom can be updated" },

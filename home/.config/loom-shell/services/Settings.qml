@@ -43,7 +43,6 @@ Singleton {
       property string wallpaperFit: "fill"
       property string font: "Maple Mono NF"
       property int fontSize: 12
-      property string gtkTheme: ""
       property string iconTheme: ""
       property string cursorTheme: ""
       property int cursorSize: 24
@@ -107,16 +106,13 @@ Singleton {
       property bool screenshotNotify: true
       // ~/.local/bin/recorder (gpu-screen-recorder): folder ("" for ~/Videos), strftime file name, what to record
       // (screen: every monitor, a monitor name, region, focused), audio (system, mic, both, none or a device name),
-      // frame rate, quality, video codec, container, audio codec, cursor
+      // frame rate, quality, cursor
       property string recordDir: ""
       property string recordName: "screencast_%F_%H-%M-%S"
       property string recordWhat: "screen"
       property string recordAudio: "system"
       property int recordFps: 60
       property string recordQuality: "very_high"
-      property string recordCodec: "h264"
-      property string recordContainer: "mp4"
-      property string recordAudioCodec: "aac"
       property bool recordCursor: true
 
       // notifications
@@ -128,7 +124,7 @@ Singleton {
       // app names (as they send them) whose notifications skip the popup and only land in the history
       property var mutedApps: []
 
-      // night light and weather; an empty location lets wttr.in place you by IP
+      // night light and weather; an empty location means the timezone's city
       property bool nightLight: true
       property int nightTemperature: 4500
       // sun: sunset to sunrise at the weather location; hours: nightStart to nightEnd (HH:MM); always
@@ -137,7 +133,7 @@ Singleton {
       property string nightEnd: "06:30"
       // Xft.dpi for apps started after a change: 96 is 100%
       property int dpi: 96
-      property string weatherLocation: "Ho Chi Minh City"
+      property string weatherLocation: ""
       property string weatherUnit: "C"
       property int weatherMinutes: 60
 

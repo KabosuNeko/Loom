@@ -33,7 +33,7 @@ ColumnLayout {
     }
   }
 
-  T { text: "Screenshots"; font.bold: true; color: Theme.accent; size: 1 }
+  Section { text: "Screenshots" }
   Setting {
     label: "Folder"
     hint: "Super+S or Print: a region, Ctrl+Print: every screen"
@@ -71,7 +71,7 @@ ColumnLayout {
     Toggle { checked: page.s.screenshotNotify; onToggled: c => page.s.screenshotNotify = c }
   }
 
-  T { text: "Screen recording"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16 }
+  Section { text: "Screen recording" }
   Setting {
     label: "Folder"
     hint: "Super+Shift+R, Super+F11 or the bar's record button starts and stops it"

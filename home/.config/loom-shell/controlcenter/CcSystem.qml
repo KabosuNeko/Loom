@@ -19,7 +19,7 @@ GridLayout {
       ["󰅐  Uptime", SysInfo.uptimeText()],
       ["󰻠  CPU", (i.cpu ?? "") + " (" + (i.cores ?? "?") + ")"],
       ["󰍛  Memory", ((i.mem ?? 0) / 1048576).toFixed(1) + " GiB"],
-      ["󰢮  GPU", i.gpu],
+      ["󰢮  GPU", SysInfo.gpu],
       ["  Shell", i.shell],
       ["󰕮  WM", "dwm"],
       ["  Loom", i.loom],

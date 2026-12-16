@@ -52,10 +52,10 @@ Singleton {
     sh('printf "%s\\n" "Xcursor.theme: $1" "Xcursor.size: $2" | xrdb -merge', s.cursorTheme, s.cursorSize)
   }
 
-  // GTK reads settings.ini at start: new apps get the theme, icons and cursor. Only on a change in
+  // GTK reads settings.ini at start: new apps get the icons, cursor and font. Only on a change in
   // Settings, never at startup: until one is picked, the stowed file's own values stand
   function applyGtk() {
-    const keys = { "gtk-theme-name": s.gtkTheme, "gtk-icon-theme-name": s.iconTheme, "gtk-cursor-theme-name": s.cursorTheme,
+    const keys = { "gtk-icon-theme-name": s.iconTheme, "gtk-cursor-theme-name": s.cursorTheme,
                    "gtk-font-name": s.font === "" ? "" : s.font + " " + s.fontSize }
     const pairs = []
     for (const k in keys)
@@ -125,8 +125,7 @@ Singleton {
     shot_dir: s.screenshotDir, shot_name: s.screenshotName, shot_format: s.screenshotFormat, shot_delay: s.screenshotDelay,
     shot_cursor: s.screenshotCursor, shot_clipboard: s.screenshotClipboard, shot_notify: s.screenshotNotify,
     rec_dir: s.recordDir, rec_name: s.recordName, rec_what: s.recordWhat, rec_audio: s.recordAudio, rec_fps: s.recordFps,
-    rec_quality: s.recordQuality, rec_codec: s.recordCodec, rec_container: s.recordContainer,
-    rec_audio_codec: s.recordAudioCodec, rec_cursor: s.recordCursor
+    rec_quality: s.recordQuality, rec_cursor: s.recordCursor
   })
   onCaptureChanged: captureTimer.restart()
   function applyCapture() {
@@ -195,7 +194,6 @@ Singleton {
     function onBorderPxChanged() { layout.restart() }
     function onBlankMinutesChanged() { power.restart() }
     function onScreenOffMinutesChanged() { power.restart() }
-    function onGtkThemeChanged() { look.restart() }
     function onIconThemeChanged() { look.restart() }
     function onCursorThemeChanged() { look.restart() }
     function onCursorSizeChanged() { look.restart() }

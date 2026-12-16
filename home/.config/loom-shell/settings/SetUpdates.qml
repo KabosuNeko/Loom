@@ -37,7 +37,7 @@ ColumnLayout {
     Button { text: "Update Loom"; accent: Updates.loomBehind > 0; onClicked: Updates.updateLoom() }
   }
 
-  T { text: "Pending"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16; visible: Updates.count > 0 }
+  Section { text: "Pending"; visible: Updates.count > 0 }
   Repeater {
     model: Updates.repo.concat(Updates.aur.map(l => l + "  (AUR)"))
     T {

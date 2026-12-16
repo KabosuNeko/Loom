@@ -48,7 +48,7 @@ imagemagick
 # file chooser for the account picture
 zenity
 xclip
-# launcher tools (loom-grab): text and QR codes from the screen, QR codes to show, links to download, files, emoji
+# launcher tools (loom-grab): text and QR codes from the screen, QR codes to show, links to download, files
 tesseract
 tesseract-data-eng
 tesseract-data-vie
@@ -57,7 +57,6 @@ qrencode
 yt-dlp
 plocate
 xdg-utils
-unicode-emoji
 croc
 
 # secrets for apps
@@ -78,6 +77,8 @@ noto-fonts-emoji
 
 # apps (optional: Loom only binds keys to them)
 fish
+eza
+bat
 tmux
 firefox
 thunar
@@ -97,8 +98,3 @@ mpv
 python-pywal16
 python-pywalfox
 qt6ct
-
-# look (optional): the Gruvbox GTK theme (pywal16's GTK colours are written over it) and icons;
-#   the Bibata-Modern-Amber cursor comes from install.sh, one variant instead of the 320 MB package
-gruvbox-gtk-theme-git
-gruvbox-plus-icon-theme

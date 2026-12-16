@@ -64,7 +64,7 @@
    the wallpaper has no red/green/yellow semantics to map them onto. */
 
 /* the surfaces a themed GTK4 application paints with literal colours of
-   its own; same selectors and specificity as Gruvbox-Orange-Dark, and user CSS
+   its own; same selectors and specificity as the theme's, and user CSS
    is loaded with a higher provider priority, so these win --- */
 window.background,
 .background {

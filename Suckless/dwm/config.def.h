@@ -95,7 +95,6 @@ static const Key keys[] = {
 	{ MODKEY|ShiftMask,             XK_v,      spawn,          LOOM("picker", "open clipboard") },
 	{ MODKEY,                       XK_w,      spawn,          LOOM("picker", "open windows") },
 	{ MODKEY|ShiftMask,             XK_f,      spawn,          LOOM("picker", "open files") },
-	{ MODKEY|ShiftMask,             XK_m,      spawn,          LOOM("picker", "open emoji") },
 	{ Mod1Mask,                     XK_Tab,    spawn,          LOOM("picker", "alttab 1") },
 	{ Mod1Mask|ShiftMask,           XK_Tab,    spawn,          LOOM("picker", "alttab -1") },
 	{ MODKEY|ControlMask,           XK_s,      spawn,          LOOM("settings", "toggle") },

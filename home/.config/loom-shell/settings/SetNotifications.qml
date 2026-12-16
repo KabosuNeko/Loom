@@ -46,7 +46,7 @@ ColumnLayout {
     Button { text: "Clear"; enabled: Notifs.history.length > 0; onClicked: Notifs.clear() }
   }
 
-  T { text: "Apps"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16 }
+  Section { text: "Apps" }
   T { Layout.fillWidth: true; text: Notifs.apps.length === 0 ? "Apps show up here once they notify" : "Off: no popup, the notification still lands in the history"; color: Theme.dim; size: -2 }
   Repeater {
     model: Notifs.apps

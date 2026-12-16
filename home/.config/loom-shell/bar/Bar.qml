@@ -77,8 +77,8 @@ PanelWindow {
                                       || bar.battery?.state === UPowerDeviceState.PendingCharge
       readonly property real remaining: charging ? bar.battery?.timeToFull ?? 0 : bar.battery?.timeToEmpty ?? 0
       readonly property bool shown: (bar.battery?.isLaptopBattery ?? false) && Settings.shown("battery")
-      readonly property bool low: level <= 15 && !plugged
-      readonly property bool critical: level <= 5 && !plugged
+      readonly property bool low: level <= Settings.s.batteryLow && !plugged
+      readonly property bool critical: level <= Settings.s.batteryCritical && !plugged
       readonly property color tint: low ? Theme.danger : Theme.accent
       readonly property bool motion: !Settings.s.reduceMotion
       // tenths shown by the glyph: fills up from the level while charging
@@ -189,14 +189,14 @@ PanelWindow {
       Label {
         value: Qt.formatDateTime(clock.date, Settings.s.clockFormat || "MMM dd hh:mm").toUpperCase()
         font.letterSpacing: 1
-        onClicked: Panels.toggle("today")
+        onClicked: Panels.toggle("calendar")
       }
       Label {
         visible: Weather.current !== null && Settings.shown("weather")
-        icon: Weather.icon(Weather.current?.weatherCode)
-        value: Weather.deg(Weather.current, "temp_")
+        icon: Weather.kind?.icon ?? ""
+        value: Weather.current ? Weather.temp(Weather.current.temperature_2m) : ""
         color: Theme.accent
-        onClicked: Panels.toggle("today")
+        onClicked: Panels.toggle("weather")
       }
     }
 
@@ -363,7 +363,7 @@ PanelWindow {
       Label {
         readonly property var audio: bar.sink?.audio ?? null
         visible: audio !== null && Settings.shown("volume")
-        icon: audio?.muted ? "󰝟" : audio?.volume < 0.01 ? "󰕿" : audio?.volume < 0.5 ? "󰖀" : "󰕾"
+        icon: Osd.volumeGlyph(audio)
         value: audio ? Math.round(audio.volume * 100) + "%" : ""
         onClicked: mouse => mouse.button === Qt.RightButton ? Panels.toggle("audio") : audio.muted = !audio.muted
         onWheel: delta => audio.volume = Math.max(0, Math.min(Settings.s.volumeMax / 100, audio.volume + (delta > 0 ? 0.05 : -0.05)))

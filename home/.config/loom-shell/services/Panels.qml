@@ -6,7 +6,7 @@ import Quickshell
 Singleton {
   property bool ccOpen: false
   property string ccPage: "home"
-  // "" or the picker mode: apps, clipboard, keybinds, repos, tmux
+  // "" or the picker mode, one of Picker.qml's modes
   property string picker: ""
   // non-zero while the window list was opened by Alt+Tab: how far it has moved (Shift+Alt+Tab goes back)
   property int altTab: 0

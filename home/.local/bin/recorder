@@ -1,6 +1,6 @@
 #!/bin/sh
 # recorder: starts a recording, or stops (and saves) the one running. gpu-screen-recorder encodes on the GPU.
-# Settings > Capture decides the folder, name, what to record, audio, frame rate, quality, codecs and cursor.
+# Settings > Capture decides the folder, name, what to record, audio, frame rate, quality and cursor.
 # The shell's Recorder.qml shows a recording while $XDG_RUNTIME_DIR/loom-recpid exists.
 set -u
 pidfile=${XDG_RUNTIME_DIR:-/tmp}/loom-recpid
@@ -21,7 +21,7 @@ fi
 
 command -v gpu-screen-recorder >/dev/null || { notify-send -u critical "Recorder" "gpu-screen-recorder is not installed"; exit 1; }
 
-dir="" name="screencast_%F_%H-%M-%S" what=screen audio=system fps=60 quality=very_high codec=h264 container=mp4 acodec=aac cursor=true
+dir="" name="screencast_%F_%H-%M-%S" what=screen audio=system fps=60 quality=very_high cursor=true
 # key=value lines written by the shell; matched by name, never run
 while IFS= read -r line; do
     case ${line%%=*} in
@@ -31,18 +31,14 @@ while IFS= read -r line; do
         rec_audio) audio=${line#*=} ;;
         rec_fps) fps=${line#*=} ;;
         rec_quality) quality=${line#*=} ;;
-        rec_codec) codec=${line#*=} ;;
-        rec_container) container=${line#*=} ;;
-        rec_audio_codec) acodec=${line#*=} ;;
         rec_cursor) cursor=${line#*=} ;;
     esac
 done < "$HOME/.local/state/loom-shell/capture" 2>/dev/null || true
 
 # shellcheck disable=SC2088 # a literal "~/" typed in Settings
 case $dir in "") dir="$HOME/Videos" ;; "~/"*) dir="$HOME/${dir#\~/}" ;; esac
-case $container in mp4 | mkv | webm) ;; *) container=mp4 ;; esac
 mkdir -p "$dir"
-file="$dir/$(date +"${name:-screencast_%F_%H-%M-%S}").$container"
+file="$dir/$(date +"${name:-screencast_%F_%H-%M-%S}").mp4"
 
 case $what in
     region)
@@ -61,7 +57,7 @@ case $audio in
 esac
 [ "$cursor" = true ] && c=yes || c=no
 
-gpu-screen-recorder "$@" -f "$fps" -q "$quality" -k "$codec" -ac "$acodec" -cursor "$c" -o "$file" >"$log" 2>&1 &
+gpu-screen-recorder "$@" -f "$fps" -q "$quality" -k h264 -ac aac -cursor "$c" -o "$file" >"$log" 2>&1 &
 echo $! > "$pidfile"
 echo "${file##*/}" > "$log.file"
 

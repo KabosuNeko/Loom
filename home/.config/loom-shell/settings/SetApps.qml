@@ -16,7 +16,7 @@ ColumnLayout {
   property var entries: []
   spacing: 10
 
-  T { text: "Default apps"; font.bold: true; color: Theme.accent; size: 1 }
+  Section { text: "Default apps" }
   Setting {
     label: "Terminal"
     hint: "Super+Return, the scratchpad, terminal apps from the launcher; installed ones only"
@@ -95,7 +95,7 @@ ColumnLayout {
     }
   }
 
-  T { text: "Startup"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16 }
+  Section { text: "Startup" }
   Process {
     id: listing
     running: true
@@ -135,7 +135,7 @@ ColumnLayout {
     }
   }
 
-  T { text: "Add a command"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16 }
+  Section { text: "Add a command" }
   RowLayout {
     spacing: 8
     Field { id: newName; implicitWidth: 150; placeholder: "Name" }

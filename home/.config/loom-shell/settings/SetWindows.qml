@@ -9,12 +9,12 @@ ColumnLayout {
   readonly property var s: Settings.s
   spacing: 10
 
-  T { text: "Layout"; font.bold: true; color: Theme.accent; size: 1 }
+  Section { text: "Layout" }
   T { Layout.fillWidth: true; text: "For the focused monitor; also from the bar's layout icon"; color: Theme.dim; size: -2 }
   T { visible: Dwm.layout < 0; Layout.fillWidth: true; text: "Needs Loom's dwm build (Super+Escape)"; color: Theme.dim; size: -1 }
   LayoutGrid { Layout.fillWidth: true }
 
-  T { text: "Tiling"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16 }
+  Section { text: "Tiling" }
   T { Layout.fillWidth: true; text: "Applied to every monitor; needs Loom's dwm build"; color: Theme.dim; size: -2 }
   Setting {
     label: "Master area"
@@ -46,7 +46,7 @@ ColumnLayout {
     }
   }
 
-  T { text: "Compositor"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16 }
+  Section { text: "Compositor" }
   Setting {
     label: "Compositor"
     hint: "Off: no transparency, shadows or blur (the bar islands lose their translucency)"
@@ -78,7 +78,7 @@ ColumnLayout {
     Range { value: s.cornerRadius; from: 0; to: 16; suffix: " px"; onMoved: v => s.cornerRadius = v }
   }
 
-  T { text: "App opacity"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16 }
+  Section { text: "App opacity" }
   T {
     Layout.fillWidth: true
     text: "Set from the launcher (Window opacity) on the focused app; over the opacities above"

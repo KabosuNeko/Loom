@@ -158,7 +158,7 @@ ColumnLayout {
     elide: Text.ElideNone
   }
 
-  T { text: "Brightness and scale"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16 }
+  Section { text: "Brightness and scale" }
   Setting {
     visible: Osd.brightnessLevel >= 0
     label: "Brightness"
@@ -183,7 +183,7 @@ ColumnLayout {
     }
   }
 
-  T { text: "Night light"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16 }
+  Section { text: "Night light" }
   Setting {
     label: "Night light"
     hint: "Warmer colours at night (redshift)"

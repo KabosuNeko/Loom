@@ -8,18 +8,17 @@ import qs.services
 ColumnLayout {
   id: page
   readonly property var s: Settings.s
-  property var themes: ({ gtk: [], icons: [], cursors: [] })
+  property var themes: ({ icons: [], cursors: [] })
   spacing: 10
 
-  // installed themes: gtk-3.0 dirs, icon themes (index.theme without being cursor-only), cursor themes
+  // installed themes: icon themes (index.theme without being cursor-only), cursor themes
   Process {
     running: true
-    command: ["sh", "-c", 'for d in /usr/share/themes ~/.themes ~/.local/share/themes; do for t in "$d"/*/gtk-3.0; do [ -d "$t" ] && { t=${t%/gtk-3.0}; echo "gtk	${t##*/}"; }; done; done; '
-      + 'for d in /usr/share/icons ~/.icons ~/.local/share/icons; do for t in "$d"/*/; do t=${t%/}; '
+    command: ["sh", "-c", 'for d in /usr/share/icons ~/.icons ~/.local/share/icons; do for t in "$d"/*/; do t=${t%/}; '
       + '[ -d "$t/cursors" ] && echo "cursors	${t##*/}"; [ -f "$t/index.theme" ] && [ "$(ls "$t" | grep -vxE "cursors|index.theme|cursor.theme" | head -n1)" ] && echo "icons	${t##*/}"; done; done']
     stdout: StdioCollector {
       onStreamFinished: {
-        const t = { gtk: [], icons: [], cursors: [] }
+        const t = { icons: [], cursors: [] }
         for (const l of text.split("\n")) {
           const f = l.split("\t")
           if (f.length === 2 && t[f[0]] && !t[f[0]].includes(f[1]) && f[1] !== "default") t[f[0]].push(f[1])
@@ -30,7 +29,7 @@ ColumnLayout {
     }
   }
 
-  T { text: "Wallpaper"; font.bold: true; color: Theme.accent; size: 1 }
+  Section { text: "Wallpaper" }
   Loader {
     id: wallpapers
     // thumbnails across the whole row (about 300 px each), two rows in view; the grid scrolls for more
@@ -73,7 +72,7 @@ ColumnLayout {
     Range { value: Settings.s.panelOpacity; from: 0.5; to: 1; step: 0.05; decimals: 2; onMoved: v => Settings.s.panelOpacity = v }
   }
 
-  T { text: "Text"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16 }
+  Section { text: "Text" }
   Setting {
     label: "Font"
     hint: "The shell, and GTK apps started after the change"
@@ -84,7 +83,7 @@ ColumnLayout {
     Range { value: page.s.fontSize; from: 9; to: 18; suffix: " px"; onMoved: v => page.s.fontSize = v }
   }
 
-  T { text: "Applications"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16 }
+  Section { text: "Applications" }
   Setting {
     label: "Icon theme"
     Select { options: page.themes.icons; current: page.s.iconTheme; onPicked: v => page.s.iconTheme = v }

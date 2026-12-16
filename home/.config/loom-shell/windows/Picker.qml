@@ -6,19 +6,18 @@ import Quickshell.Widgets
 import "../lib/dwm.js" as Parse
 import "../lib/rank.js" as Rank
 import "../lib/calc.js" as Calc
-import "../lib/emoji.js" as Emoji
 import "../lib/link.js" as Link
 import qs.components
 import qs.services
 
-// One searchable list for apps (and Loom's tools, and a calculator), open windows, files, clipboard history, emoji,
+// One searchable list for apps (and Loom's tools, and a calculator), open windows, files, clipboard history,
 // ~/Projects, tmux sessions and keybinds: type to filter, Up/Down to pick, Enter to run
 PanelWindow {
   id: win
 
   readonly property string mode: Panels.picker
   onModeChanged: { search.text = ""; list.currentIndex = 0; fetch() }
-  // lines from the mode's command (keybinds, repos, tmux, windows, emoji, files)
+  // lines from the mode's command (keybinds, repos, tmux, windows, files)
   property var lines: []
   // the terminal chosen in Settings > Apps
   readonly property string term: Quickshell.env("HOME") + "/.local/bin/loom-term"
@@ -63,8 +62,6 @@ PanelWindow {
       return lines.map(n => ({ name: n, glyph: "", run: () => Quickshell.execDetached(["sh", "-c",
         'c=$(tmux list-clients -F "#{client_tty} #{client_termname}" 2>/dev/null | awk \'$2 ~ /kitty/ { print $1; exit }\'); '
         + 'if [ -n "$c" ]; then tmux switch-client -c "$c" -t "$1"; else exec "$2" tmux attach -t "$1"; fi', "sh", n, win.term]) }))
-    if (mode === "emoji")
-      return Emoji.parseEmoji(lines.join("\n")).map(e => ({ name: e.name, glyph: e.char, run: () => Quickshell.clipboardText = e.char }))
     if (mode === "files")
       return lines.map(f => ({ name: f.slice(f.lastIndexOf("/") + 1), detail: f.slice(0, f.lastIndexOf("/")).replace(Quickshell.env("HOME"), "~"),
         glyph: "󰈔", run: () => Quickshell.execDetached(["xdg-open", f]), send: grab(["send", f]) }))
@@ -74,8 +71,8 @@ PanelWindow {
   readonly property var modes: [
     { id: "apps", glyph: "󰀻", name: "Apps" }, { id: "windows", glyph: "󰖯", name: "Windows" },
     { id: "files", glyph: "󰈔", name: "Files" }, { id: "clipboard", glyph: "󰅍", name: "Clipboard" },
-    { id: "emoji", glyph: "󰞅", name: "Emoji" }, { id: "repos", glyph: "󰉋", name: "Repos" },
-    { id: "tmux", glyph: "", name: "Tmux" }, { id: "keybinds", glyph: "󰌌", name: "Keys" }
+    { id: "repos", glyph: "󰉋", name: "Repos" }, { id: "tmux", glyph: "", name: "Tmux" },
+    { id: "keybinds", glyph: "󰌌", name: "Keys" }
   ]
   // "12*7" in the apps list: the answer first, Enter copies it
   readonly property var answer: mode === "apps" && Calc.looksLikeMath(search.text) ? Calc.calc(search.text) : null
@@ -95,9 +92,8 @@ PanelWindow {
                                             : ["xdg-open", Settings.s.searchUrl.replace("%s", encodeURIComponent(query))]) }] : []
   readonly property var items: (answer === null ? [] : [{ name: "= " + Calc.show(answer), sub: "Enter copies it", glyph: "󰃬",
     run: () => Quickshell.clipboardText = Calc.show(answer) }]).concat(linkItems, ranked, webItems)
-  readonly property string empty: ({ clipboard: Settings.s.clipboardHistory ? "Clipboard history is empty" : "Clipboard history is off (Settings > System)", repos: "No folders in ~/Projects",
-                                     tmux: "No tmux sessions", files: search.text.trim().length < 2 ? "Type a file name" : "Nothing found",
-                                     emoji: lines.length === 0 ? "Install unicode-emoji for the list" : "Nothing found" })[mode] ?? "Nothing found"
+  readonly property string empty: ({ clipboard: Settings.s.clipboardHistory ? "Clipboard history is empty" : "Clipboard history is off (Settings > Panels)", repos: "No folders in ~/Projects",
+                                     tmux: "No tmux sessions", files: search.text.trim().length < 2 ? "Type a file name" : "Nothing found" })[mode] ?? "Nothing found"
 
   // Alt+Tab: the n-th most recent window, Alt's release picks it
   function syncAltTab() {
@@ -126,7 +122,7 @@ PanelWindow {
   Component.onCompleted: fetch()
   function fetch() {
     lines = []
-    if (["keybinds", "repos", "tmux", "windows", "emoji"].includes(mode)) runList(mode, listCommand(mode))
+    if (["keybinds", "repos", "tmux", "windows"].includes(mode)) runList(mode, listCommand(mode))
     if (mode === "files") indexer.running = true
   }
   // files: the system's locate database leaves out a btrfs /home (PRUNE_BIND_MOUNTS), so ~ gets its own,
@@ -153,9 +149,7 @@ PanelWindow {
       ? ["sh", "-c", 'cat "$(readlink -f "$HOME/.config/loom-shell")/../../../Suckless/dwm/config.h"']
       : mode === "repos"
         ? ["sh", "-c", 'for d in "$HOME"/Projects/*/; do [ -d "$d" ] && basename "$d"; done']
-        : mode === "emoji"
-          ? ["grep", "; fully-qualified", "/usr/share/unicode/emoji/emoji-test.txt"]
-          : mode === "windows"
+        : mode === "windows"
           // dwm's _NET_CLIENT_LIST, each with its tag (_NET_WM_DESKTOP), class and title: one xprop a window
           ? ["sh", "-c", 'for w in $(xprop -root _NET_CLIENT_LIST | grep -oE "0x[0-9a-f]+"); do echo "=$w"; '
              + 'xprop -id "$w" _NET_WM_DESKTOP WM_CLASS _NET_WM_NAME WM_NAME; done | awk "$1"', "sh",
@@ -276,7 +270,7 @@ PanelWindow {
             anchors.verticalCenter: parent.verticalCenter
             visible: search.text === ""
             text: ({ apps: "launch application, 12*7, ?search the web…", windows: "switch window…", clipboard: "paste from history…",
-                     files: "find a file in ~…", emoji: "copy an emoji…",
+                     files: "find a file in ~…",
                      repos: "open project…", tmux: "attach session…", keybinds: "find a key…" })[win.mode] ?? ""
             color: Theme.dim
           }

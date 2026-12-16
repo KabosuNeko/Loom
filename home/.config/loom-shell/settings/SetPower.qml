@@ -61,7 +61,7 @@ ColumnLayout {
   readonly property var battery: UPower.displayDevice
   spacing: 10
 
-  T { text: "Screen"; font.bold: true; color: Theme.accent; size: 1 }
+  Section { text: "Screen" }
   Setting {
     label: "Lock after"
     hint: "Idle minutes until the screen blanks and slock locks it (0: never)"
@@ -83,7 +83,7 @@ ColumnLayout {
     Range { value: s.suspendMinutes; from: 0; to: 120; step: 5; suffix: " min"; onMoved: v => s.suspendMinutes = v }
   }
 
-  T { text: "Lock screen"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16 }
+  Section { text: "Lock screen" }
   T { Layout.fillWidth: true; text: "From the next lock; needs Loom's slock (sudo make -C ~/Loom/Suckless/slock install)"; color: Theme.dim; size: -2 }
   Setting {
     label: "Blur"
@@ -104,7 +104,7 @@ ColumnLayout {
     Field { text: s.lockMessage; placeholder: "None"; onAccepted: t => s.lockMessage = t.trim() }
   }
 
-  T { text: "Lid and power button"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16 }
+  Section { text: "Lid and power button" }
   Setting {
     label: "Closing the lid"
     hint: "On battery"
@@ -120,7 +120,7 @@ ColumnLayout {
   }
   T { text: "systemd-logind handles these: changing one asks for the admin password"; color: Theme.dim; size: -2 }
 
-  T { text: "Power profile"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16; visible: PowerProfiles.profile !== undefined }
+  Section { text: "Power profile"; visible: PowerProfiles.profile !== undefined }
   Setting {
     label: "Profile"
     hint: "power-profiles-daemon"
@@ -132,7 +132,7 @@ ColumnLayout {
     }
   }
 
-  T { text: "Battery"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16; visible: battery?.isLaptopBattery ?? false }
+  Section { text: "Battery"; visible: battery?.isLaptopBattery ?? false }
   Setting {
     visible: battery?.isLaptopBattery ?? false
     label: "Charge"

@@ -20,6 +20,7 @@ FloatingWindow {
     { id: "power", icon: "󰂄", name: "Power", group: "Devices" },
     { id: "appearance", icon: "󰏘", name: "Appearance", group: "Desktop" },
     { id: "bar", icon: "󰍜", name: "Bar", group: "Desktop" },
+    { id: "panels", icon: "󰨇", name: "Panels", group: "Desktop" },
     { id: "windows", icon: "󰕰", name: "Windows", group: "Desktop" },
     { id: "notifications", icon: "󰂚", name: "Notifications", group: "Desktop" },
     { id: "apps", icon: "󰀻", name: "Apps", group: "Apps" },

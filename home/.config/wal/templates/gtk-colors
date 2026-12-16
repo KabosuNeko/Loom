@@ -7,9 +7,8 @@
 @define-color wal_fg {foreground};
 @define-color wal_base {color0};
 
-/* The theme's own stylesheet (Gruvbox-Orange-Dark) reads these names, so
-   redefining them here -- user CSS is loaded after the theme -- is what makes
-   GTK3 applications follow the wallpaper and not just the rules below. */
+/* The names GTK3 exports to applications: those that paint with them follow the
+   wallpaper. Adwaita's own rules use literal colours; ../gtk.css recolours Thunar. */
 @define-color theme_bg_color {background};
 @define-color theme_fg_color {foreground};
 @define-color theme_base_color {color0};

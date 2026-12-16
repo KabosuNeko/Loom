@@ -7,13 +7,13 @@ import qs.services
 ColumnLayout {
   spacing: 10
 
-  T { text: "Launcher"; font.bold: true; color: Theme.accent; size: 1 }
+  Section { text: "Launcher" }
   Setting {
     label: "Opens on"
     hint: "The mode Super+D and the three-finger gesture start in"
     Select {
       options: [{ value: "apps", label: "Apps" }, { value: "windows", label: "Windows" }, { value: "files", label: "Files" },
-                { value: "clipboard", label: "Clipboard" }, { value: "emoji", label: "Emoji" }, { value: "repos", label: "Repos" },
+                { value: "clipboard", label: "Clipboard" }, { value: "repos", label: "Repos" },
                 { value: "tmux", label: "Tmux" }, { value: "keybinds", label: "Keys" }]
       current: Settings.s.launcherMode
       onPicked: v => Settings.s.launcherMode = v
@@ -32,8 +32,10 @@ ColumnLayout {
     label: "Web search"
     hint: "What ?words search; a page of your own: its address with %s for the words"
     ColumnLayout {
+      readonly property bool stretches: true
       spacing: 6
       Select {
+        Layout.fillWidth: true
         readonly property var engines: [{ value: "", label: "Firefox's engine" },
           { value: "https://duckduckgo.com/?q=%s", label: "DuckDuckGo" }, { value: "https://www.google.com/search?q=%s", label: "Google" },
           { value: "https://search.brave.com/search?q=%s", label: "Brave" }, { value: "https://www.startpage.com/do/search?q=%s", label: "Startpage" }]
@@ -42,13 +44,14 @@ ColumnLayout {
         onPicked: v => Settings.s.searchUrl = v
       }
       Field {
+        Layout.fillWidth: true
         placeholder: "https://example.org/search?q=%s"
         onAccepted: t => { if (/^https?:\/\/\S+$/.test(t.trim()) && t.includes("%s")) Settings.s.searchUrl = t.trim() }
       }
     }
   }
 
-  T { text: "Clipboard"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16 }
+  Section { text: "Clipboard" }
   Setting {
     label: "Keep clipboard history"
     hint: "Copied text for Super+Shift+V, in memory only; passwords you copy land here too"
@@ -65,7 +68,7 @@ ColumnLayout {
     Button { text: "Clear"; enabled: Clipboard.history.length > 0; onClicked: Clipboard.wipe() }
   }
 
-  T { text: "Control center"; font.bold: true; color: Theme.accent; size: 1; Layout.topMargin: 16 }
+  Section { text: "Control center" }
   T { Layout.fillWidth: true; text: "The toggles on its Home page, in this order"; color: Theme.dim; size: -2 }
   Repeater {
     id: tiles
@@ -99,4 +102,5 @@ ColumnLayout {
       }
     }
   }
+  Item { Layout.fillHeight: true }
 }
