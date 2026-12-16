@@ -9,7 +9,7 @@ ColumnLayout {
   id: page
   // reboot, shutdown and logout ask for a second click
   property string armed: ""
-  spacing: 12
+  spacing: 10
 
   Timer { id: disarm; interval: 3000; onTriggered: page.armed = "" }
 
@@ -19,62 +19,76 @@ ColumnLayout {
     Quickshell.execDetached(a.cmd)
   }
 
-  GridLayout {
-    Layout.fillWidth: true
-    columns: 3
-    rowSpacing: 8
-    columnSpacing: 8
-
-    Repeater {
-      model: [
+  // two that come back on their own, above three that end the session
+  Repeater {
+    model: [
+      [
         { id: "lock", icon: "󰌾", name: "Lock", cmd: ["loom-lock"] },
-        { id: "suspend", icon: "󰤄", name: "Suspend", cmd: ["systemctl", "suspend"] },
+        { id: "suspend", icon: "󰤄", name: "Suspend", cmd: ["systemctl", "suspend"] }
+      ],
+      [
         { id: "logout", icon: "󰍃", name: "Logout", cmd: ["pkill", "-x", "dwm"], confirm: true },
         { id: "reboot", icon: "󰜉", name: "Reboot", cmd: ["systemctl", "reboot"], confirm: true },
         { id: "poweroff", icon: "󰐥", name: "Shutdown", cmd: ["systemctl", "poweroff"], confirm: true }
       ]
-      Rectangle {
-        required property var modelData
-        readonly property bool isArmed: page.armed === modelData.id
-        Layout.fillWidth: true
-        implicitHeight: 70
-        radius: Theme.radius
-        color: isArmed ? Theme.accent : hover.hovered ? Theme.surface2 : Theme.surface
+    ]
+    RowLayout {
+      id: line
+      required property var modelData
+      spacing: 10
+      uniformCellSizes: true
+      Repeater {
+        model: line.modelData
+        Card {
+          id: tile
+          required property var modelData
+          readonly property bool isArmed: page.armed === modelData.id
+          Layout.fillWidth: true
+          Layout.fillHeight: true
+          implicitHeight: 100
+          color: isArmed ? Theme.accent : hover.hovered ? Theme.surface2 : Theme.card
 
-        Column {
-          anchors.centerIn: parent
-          spacing: 4
-          T { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.icon; size: 10; color: isArmed ? Theme.bg : Theme.fg }
-          T { anchors.horizontalCenter: parent.horizontalCenter; text: isArmed ? "Click again" : modelData.name; size: -1; color: isArmed ? Theme.bg : Theme.fg }
+          Column {
+            anchors.centerIn: parent
+            spacing: 4
+            T { anchors.horizontalCenter: parent.horizontalCenter; text: tile.modelData.icon; size: 14; color: tile.isArmed ? Theme.bg : Theme.fg }
+            T { anchors.horizontalCenter: parent.horizontalCenter; text: tile.isArmed ? "Click again" : tile.modelData.name; size: -1; color: tile.isArmed ? Theme.bg : Theme.fg }
+          }
+          HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
+          Press { onActivated: page.run(tile.modelData) }
         }
-        HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
-        Press { onActivated: page.run(modelData) }
       }
     }
   }
 
-  T { text: "Power profile"; font.bold: true; Layout.topMargin: 6 }
-  Row {
-    spacing: 8
-    Repeater {
-      model: [
-        { p: PowerProfile.PowerSaver, name: "󰌪 Saver" },
-        { p: PowerProfile.Balanced, name: "󰗑 Balanced" },
-        { p: PowerProfile.Performance, name: "󰓅 Performance" }
-      ]
-      Rectangle {
-        required property var modelData
-        readonly property bool current: PowerProfiles.profile === modelData.p
-        visible: modelData.p !== PowerProfile.Performance || PowerProfiles.hasPerformanceProfile
-        implicitWidth: label.implicitWidth + 20
-        implicitHeight: 28
-        radius: Theme.radius
-        color: current ? Theme.accent : Theme.surface
-        T { id: label; anchors.centerIn: parent; text: modelData.name; color: parent.current ? Theme.bg : Theme.fg }
-        Press { onActivated: PowerProfiles.profile = modelData.p }
+  Card {
+    Layout.fillWidth: true
+    implicitHeight: profiles.implicitHeight + 24
+
+    ColumnLayout {
+      id: profiles
+      anchors { left: parent.left; right: parent.right; top: parent.top; margins: 12 }
+      spacing: 8
+      T { text: "Power profile"; color: Theme.dim }
+      RowLayout {
+        spacing: 8
+        uniformCellSizes: true
+        Repeater {
+          model: [
+            { p: PowerProfile.PowerSaver, name: "󰌪 Saver" },
+            { p: PowerProfile.Balanced, name: "󰗑 Balanced" },
+            { p: PowerProfile.Performance, name: "󰓅 Performance" }
+          ]
+          Button {
+            required property var modelData
+            visible: modelData.p !== PowerProfile.Performance || PowerProfiles.hasPerformanceProfile
+            Layout.fillWidth: true
+            text: modelData.name
+            accent: PowerProfiles.profile === modelData.p
+            onClicked: PowerProfiles.profile = modelData.p
+          }
+        }
       }
     }
   }
-
-  Item { Layout.fillHeight: true }
 }

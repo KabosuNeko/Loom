@@ -4,7 +4,7 @@ const src = f => fs.readFileSync(__dirname + "/../home/.config/loom-shell/" + f,
 const lib = f => src("lib/" + f)
 const Qt = { Key_Up: 1, Key_Down: 2, Key_Left: 3, Key_Right: 4, Key_Tab: 5, Key_Backtab: 6, Key_Return: 7, Key_Enter: 8,
              Key_Escape: 9, Key_Space: 10, ShiftModifier: 0x02000000 }
-eval(lib("palette.js") + lib("xrandr.js") + lib("mimeapps.js") + lib("rank.js") + lib("nav.js") + lib("nmcli.js") + lib("calc.js") + lib("link.js") + lib("weather.js") + lib("calendar.js"))
+eval(lib("palette.js") + lib("xrandr.js") + lib("mimeapps.js") + lib("rank.js") + lib("nav.js") + lib("nmcli.js") + lib("calc.js") + lib("link.js") + lib("weather.js") + lib("calendar.js") + lib("notify.js"))
 
 // pywal16's output for a dark, muted wallpaper
 const wal = ["#161009", "#4F5532", "#3D4944", "#495651", "#55676A", "#616960", "#6A7B86", "#c4c3c1",
@@ -83,6 +83,10 @@ assert.strictEqual(lunarOf(2025, 7, 25), "1/6 leap")
 assert.strictEqual(lunarOf(2025, 8, 23), "1/7")
 assert.deepStrictEqual([[2026, 12, 16], [2021, 1, 3], [2024, 12, 30]].map(([y, m, d]) => week(new Date(y, m - 1, d))), [51, 53, 1])
 console.log("calendar.js: ok")
+
+const note = (id, summary) => ({ id, appName: "dwm", summary, body: "" })
+assert.deepStrictEqual(groups([note(1, "restarted"), note(2, "failed"), note(3, "restarted")]).map(g => g.all.map(n => n.id)), [[3, 1], [2]])
+console.log("notify.js: ok")
 
 const x = parseXrandr([
   "Screen 0: minimum 320 x 200, current 3840 x 1080, maximum 16384 x 16384",

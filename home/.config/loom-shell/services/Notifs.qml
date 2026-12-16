@@ -13,6 +13,11 @@ Singleton {
   property var popups: []
   readonly property var history: server.trackedNotifications.values
 
+  // notifications carry no time: when each arrived, by id, kept across a shell reload like the history
+  PersistentProperties { id: kept; reloadableId: "notificationTimes"; property string times: "{}" }  // as text: an object cannot cross a reload
+  readonly property var times: JSON.parse(kept.times)
+  function setTime(id, time) { kept.times = JSON.stringify(Object.assign({}, times, { [id]: time })) }
+
   function hidePopup(n) { popups = popups.filter(p => p !== n) }
   function clear() { for (const n of history.slice()) n.dismiss() }
   // apps in the history and muted ones, for Settings > Notifications
@@ -35,9 +40,11 @@ Singleton {
       n.tracked = true
       // the history keeps the newest 100: a chat app notifying all day would otherwise grow it for the whole session
       if (root.history.length > 100) root.history[0].dismiss()
-      n.closed.connect(() => root.hidePopup(n))
+      const id = n.id
+      n.closed.connect(() => { root.hidePopup(n); root.setTime(id, undefined) })
       // kept across a shell reload: already shown once, stays in the history only
       if (n.lastGeneration) return
+      root.setTime(id, Date.now())
       const critical = n.urgency === NotificationUrgency.Critical
       if (critical || (!root.dnd && !Settings.s.mutedApps.includes(n.appName))) {
         root.popups = root.popups.concat([n]).slice(-Settings.s.popupMax)
