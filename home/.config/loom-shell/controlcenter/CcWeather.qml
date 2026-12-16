@@ -27,12 +27,6 @@ ColumnLayout {
     ["󰅐", "Timezone", f.timezone_abbreviation]
   ]
 
-  component Card: Rectangle {
-    radius: Theme.radius
-    color: Theme.card
-    border.color: Theme.surface2
-  }
-
   T { visible: page.c === null; text: Weather.error || "Loading…"; color: Theme.dim }
 
   RowLayout {

@@ -6,6 +6,7 @@ import Quickshell.Networking
 import Quickshell.Bluetooth
 import Quickshell.Services.UPower
 import Quickshell.Services.Pipewire
+import "../lib/weather.js" as Wmo
 import qs.components
 import qs.services
 
@@ -43,11 +44,9 @@ ColumnLayout {
 
   SystemClock { id: clock; precision: SystemClock.Minutes }
 
-  Rectangle {
+  Card {
     Layout.fillWidth: true
     implicitHeight: 66
-    radius: Theme.radius
-    color: Theme.card
 
     Row {
       anchors { fill: parent; margins: 10 }
@@ -77,11 +76,9 @@ ColumnLayout {
       Layout.fillWidth: true
       spacing: 8
 
-      Rectangle {
+      Card {
         Layout.fillWidth: true
         implicitHeight: 76
-        radius: Theme.radius
-        color: Theme.card
 
         Row {
           anchors { fill: parent; margins: 10 }
@@ -110,36 +107,72 @@ ColumnLayout {
         Press { onActivated: Panels.ccPage = "media" }
       }
 
-      // the day and the weather; the time is on the bar already
-      Rectangle {
+      // today, then the weather now and for the next days; the time is on the bar already
+      Card {
         Layout.fillWidth: true
         Layout.fillHeight: true
-        implicitHeight: 56
-        radius: Theme.radius
-        color: Theme.card
+        implicitHeight: 140
 
-        Row {
-          anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
-          spacing: 12
-          z: 1  // above the card's Press, so the weather line opens its own page
-          Column {
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 2
-            T { text: Qt.formatDateTime(clock.date, "dddd, d MMMM"); size: 2; font.bold: true }
-            T {
-              text: Weather.current ? Weather.kind.icon + " " + Weather.temp(Weather.current.temperature_2m) + Settings.s.weatherUnit + " · " + Weather.kind.text : Weather.error
-              color: Theme.dim
-              size: -1
-              Press { onActivated: Panels.ccPage = "weather" }
+        ColumnLayout {
+          anchors { fill: parent; margins: 10 }
+          spacing: 8
+
+          Item {
+            Layout.fillWidth: true
+            implicitHeight: day.implicitHeight
+            RowLayout {
+              id: day
+              anchors.fill: parent
+              spacing: 10
+              T { text: clock.date.getDate(); size: 22; font.bold: true; color: Theme.accent }
+              ColumnLayout {
+                spacing: 0
+                T { text: Qt.formatDate(clock.date, "dddd"); font.bold: true; Layout.fillWidth: true }
+                T { text: Qt.formatDate(clock.date, "MMMM yyyy"); color: Theme.dim; size: -1 }
+              }
             }
+            Press { onActivated: Panels.ccPage = "calendar" }
+          }
+
+          Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.surface2 }
+
+          Item {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            implicitHeight: ahead.implicitHeight
+            ColumnLayout {
+              id: ahead
+              anchors.fill: parent
+              spacing: 6
+              T {
+                Layout.fillWidth: true
+                text: Weather.current ? Weather.kind.icon + "  " + Weather.temp(Weather.current.temperature_2m) + Settings.s.weatherUnit + "  " + Weather.kind.text : Weather.error
+                color: Weather.current ? Theme.fg : Theme.dim
+              }
+              RowLayout {
+                Layout.fillHeight: true
+                uniformCellSizes: true
+                Repeater {
+                  model: Weather.forecast ? [1, 2, 3] : []
+                  ColumnLayout {
+                    required property int modelData
+                    readonly property var daily: Weather.forecast.daily
+                    spacing: 1
+                    T { text: Qt.formatDate(new Date(daily.time[modelData] + "T00:00"), "ddd"); color: Theme.dim; size: -1 }
+                    T { text: Wmo.wmo(daily.weather_code[modelData]).icon + " " + Weather.temp(daily.temperature_2m_max[modelData]); Layout.fillWidth: true }
+                  }
+                }
+              }
+            }
+            Press { onActivated: Panels.ccPage = "weather" }
           }
         }
-        Press { onActivated: Panels.ccPage = "calendar" }
       }
     }
 
     GridLayout {
       columns: 2
+      uniformCellWidths: true
       rowSpacing: 8
       columnSpacing: 8
 
@@ -147,6 +180,7 @@ ColumnLayout {
       Repeater {
         model: Settings.s.homeTiles.filter(id => home.tiles[id] !== undefined)
         Tile {
+          Layout.alignment: Qt.AlignHCenter
           required property string modelData
           readonly property var tile: home.tiles[modelData]
           name: tile.name
