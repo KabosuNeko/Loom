@@ -228,3 +228,29 @@ console.log("power scripts: ok")
   fs.rmSync(bin, { recursive: true })
 }
 console.log("display replay: ok")
+
+// folder icons follow the accent; the theme is written once per colour
+{
+  const { execFileSync } = require("child_process")
+  const sh = folderShades("#c18a74")
+  assert.strictEqual(sh.length, 6)
+  assert.deepStrictEqual(sh.filter((_, i) => i % 2 === 0), folderYellows)
+  for (let i = 1; i < 6; i += 2) assert(Math.abs(toHsl(rgb(sh[i])).h - toHsl(rgb("#c18a74")).h) < 0.02, "accent hue")
+  assert.deepStrictEqual(folderShades(""), [])
+  const script = eval(src("services/Scheme.qml").match(/property string folderScript: ('[^\n]*'(?:\n\s*\+ '[^\n]*')*)/)[1])
+  const home = fs.mkdtempSync(require("os").tmpdir() + "/loom-icons-"), adw = home + "/adw"
+  fs.mkdirSync(adw)
+  fs.writeFileSync(adw + "/folder.svg", '<path fill="#f5aa1e"/><path fill="#FFC841"/>')
+  const run = (...a) => execFileSync("sh", ["-c", script, "sh", adw, ...a], { env: { HOME: home, PATH: "/usr/bin:/bin" } })
+  const out = home + "/.local/share/icons/Reversal-Loom"
+  run(...sh)
+  assert.strictEqual(fs.readFileSync(out + "/scalable/places/folder.svg", "utf8"), `<path fill="${sh[3]}"/><path fill="${sh[1]}"/>`)
+  assert.match(fs.readFileSync(out + "/index.theme", "utf8"), /^Inherits=Reversal-dark/m)
+  const t = fs.statSync(out + "/index.theme").mtimeMs
+  run(...sh)
+  assert.strictEqual(fs.statSync(out + "/index.theme").mtimeMs, t, "same colours: nothing written")
+  run(...folderShades("#e0789f"))
+  assert.notStrictEqual(fs.statSync(out + "/index.theme").mtimeMs, t, "new colours: written again")
+  fs.rmSync(home, { recursive: true })
+}
+console.log("folder icons: ok")

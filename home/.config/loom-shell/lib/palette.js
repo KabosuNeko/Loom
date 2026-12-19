@@ -46,3 +46,12 @@ var themes = {
   "Tokyo Night": preset("#1a1b26", "#c0caf5", "#414868", ["#f7768e", "#9ece6a", "#e0af68", "#7aa2f7", "#bb9af7", "#7dcfff"], "#7aa2f7"),
   "Rose Pine": preset("#191724", "#e0def4", "#403d52", ["#eb6f92", "#31748f", "#f6c177", "#9ccfd8", "#c4a7e7", "#ebbcba"], "#c4a7e7")
 }
+
+// Reversal's folder icons in its own yellows (front, back, fold): pale tones of the accent's hue in their place.
+// Returns ["yellow", "new", ...] pairs for sed, or [] for an accent that is not "#rrggbb".
+var folderYellows = ["#ffc841", "#f5aa1e", "#f08705"]
+function folderShades(accent) {
+  if (!/^#[0-9a-fA-F]{6}$/.test(accent)) return []
+  const a = toHsl(rgb(accent)), s = Math.min(1, a.s * 1.1 + 0.05)
+  return [0.8, 0.7, 0.6].reduce((o, l, i) => o.concat([folderYellows[i], hex(fromHsl(a.h, s, l))]), [])
+}

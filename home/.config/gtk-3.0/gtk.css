@@ -1,8 +1,12 @@
 @import url("../../.cache/wal/gtk-colors");
+/* the shell's own accent (a preset theme or one picked in Settings), which pywal's colours do not carry */
+@import url("../../.cache/loom/gtk-accent.css");
 
+/* Thunar in the shell's style: square, flat, the accent only on what is picked.
+   Text on the accent is the background colour, so it stays readable on light and dark accents. */
 
 .thunar {
-    background-color: alpha(@wal_base, 0.95);
+    background-color: @wal_base;
 }
 
 .thunar .view {
@@ -12,62 +16,82 @@
 
 .thunar headerbar,
 .thunar toolbar {
-    background-color: alpha(@wal_fg, 0.03);
-    padding: 10px 14px;
-    border-bottom: 1px solid alpha(@wal_fg, 0.05);
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    background-color: transparent;
+    padding: 8px 10px;
+    border-bottom: 1px solid alpha(@wal_fg, 0.06);
 }
 
 .thunar toolbar button {
-    border-radius: 99px;
-    padding: 6px 14px;
-    margin: 0 4px;
-    background-color: alpha(@wal_fg, 0.05);
+    border-radius: 0;
+    padding: 6px 10px;
+    margin: 0 2px;
+    background: none;
     color: @wal_fg;
-    border: 1px solid alpha(@wal_fg, 0.02);
-    transition: all 0.2s ease-in-out;
+    border: none;
+    box-shadow: none;
 }
 
 .thunar toolbar button:hover {
-    background-color: @accent_color;
-    color: #282828;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    background-color: alpha(@wal_fg, 0.1);
 }
 
 .thunar toolbar button:checked,
-.thunar toolbar button:active {
+.thunar toolbar button:active,
+.thunar .path-bar-button:checked {
     background-color: @accent_color;
-    color: #282828;
+    color: @wal_base;
+}
+
+.thunar toolbar entry {
+    border-radius: 0;
+    border: 1px solid alpha(@wal_fg, 0.08);
+    background-color: alpha(@wal_fg, 0.05);
+    box-shadow: none;
+}
+
+.thunar toolbar entry:focus {
+    border-color: @accent_color;
 }
 
 .thunar .sidebar {
-    background-color: alpha(@wal_base, 0.6);
-    padding: 10px 8px;
-    border-right: 1px solid alpha(@wal_fg, 0.05);
+    background-color: transparent;
+    padding: 8px 10px;
+    border-right: 1px solid alpha(@wal_fg, 0.06);
 }
 
-.thunar .sidebar treeview row {
-    padding: 6px 8px;
-    min-height: 34px;
+/* tree rows take no min-height or padding in GTK 3: these style properties space them */
+.thunar .sidebar treeview {
+    background-color: transparent;
+    -GtkTreeView-vertical-separator: 18px;
+    -GtkTreeView-horizontal-separator: 12px;
+}
+
+.thunar .sidebar treeview row:hover {
+    background-color: alpha(@wal_fg, 0.08);
 }
 
 .thunar .sidebar treeview row:selected {
     background-color: @accent_color;
-    color: #282828;
-    border-radius: 12px;
+    color: @wal_base;
 }
 
 .thunar .view:selected,
+.thunar .cell:selected,
 .thunar iconview:selected {
     background-color: @accent_color;
-    color: #282828;
-    border-radius: 12px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    color: @wal_base;
+    border-radius: 0;
+}
+
+/* the icon view draws each item as a .cell: Adwaita rounds it */
+.thunar .cell,
+.thunar .cell:selected {
+    border-radius: 0;
 }
 
 .thunar notebook > header {
     background-color: transparent;
-    padding: 8px;
+    padding: 6px 6px 0;
     border: none;
 }
 
@@ -76,31 +100,28 @@
 }
 
 .thunar notebook > header > tabs > tab {
-    padding: 6px 16px;
-    border-radius: 99px;
-    background-color: alpha(@wal_fg, 0.06);
-    margin: 0 4px;
+    padding: 6px 14px;
+    border-radius: 0;
+    background-color: alpha(@wal_fg, 0.05);
+    margin: 0 2px;
     color: alpha(@wal_fg, 0.6);
-    border: 1px solid transparent;
-    transition: all 0.2s ease;
+    border: none;
 }
 
 .thunar notebook > header > tabs > tab:hover {
-    background-color: alpha(@wal_fg, 0.12);
+    background-color: alpha(@wal_fg, 0.1);
     color: @wal_fg;
 }
 
 .thunar notebook > header > tabs > tab:checked {
     background-color: @accent_color;
-    color: #282828;
-    border: 1px solid alpha(@wal_fg, 0.2);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    color: @wal_base;
 }
 
 .thunar statusbar {
     background-color: transparent;
-    padding: 6px 14px;
-    border-top: 1px solid alpha(@wal_fg, 0.05);
+    padding: 4px 12px;
+    border-top: 1px solid alpha(@wal_fg, 0.06);
     color: alpha(@wal_fg, 0.5);
 }
 
@@ -113,29 +134,28 @@
     background-color: transparent;
 }
 
-
 menu,
 .popup {
-    background-color: alpha(@wal_base, 0.98);
-    border: 1px solid alpha(@wal_fg, 0.08);
-    border-radius: 14px;
-    padding: 6px;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+    background-color: @wal_base;
+    border: 1px solid alpha(@wal_fg, 0.12);
+    border-radius: 0;
+    padding: 4px;
+    box-shadow: none;
 }
 
 menu menuitem {
-    border-radius: 8px;
+    border-radius: 0;
     padding: 6px 12px;
     color: @wal_fg;
 }
 
 menu menuitem:hover {
     background-color: @accent_color;
-    color: #282828;
+    color: @wal_base;
 }
 
 menu separator {
-    background-color: alpha(@wal_fg, 0.05);
+    background-color: alpha(@wal_fg, 0.08);
     margin: 4px 8px;
     min-height: 1px;
 }

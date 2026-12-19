@@ -181,7 +181,7 @@ A Firefox profile's own `userChrome.css` was kept as `.bak` next to it; rename i
    restarts dwm in place. Windows keep their tags.
 3. **<kbd>Super</kbd> <kbd>/</kbd> lists every key**, read from dwm's `config.h` (the comment after a key is its description).
 4. **Updates**: the bar checks pacman, the AUR and this repo every 3 hours; `loom-update` pulls, restows and rebuilds.
-5. **Colours**: pick a wallpaper and everything recolours, or choose a preset theme in Settings > Appearance.
+5. **Colours**: pick a wallpaper and everything recolours (Thunar's folder icons too: the icon theme Reversal-Loom is Reversal with its folders recoloured), or choose a preset theme in Settings > Appearance.
 
 ## What's in the box
 
@@ -239,7 +239,7 @@ password and Caps Lock warnings, in the palette's colours.
 
 [suckless](https://suckless.org) for dwm and slock, and the authors of the dwm patches above;
 [Quickshell](https://quickshell.org) for the shell; [pywal16](https://github.com/eylles/pywal16) and
-[pywalfox](https://github.com/Frewacom/pywalfox) for the colours; [XLibre](https://github.com/X11Libre/xserver) for X11.
+[pywalfox](https://github.com/Frewacom/pywalfox) for the colours; [Reversal](https://github.com/yeyushengfan258/Reversal-icon-theme) for the icons; [XLibre](https://github.com/X11Libre/xserver) for X11.
 
 ## Hacking
 

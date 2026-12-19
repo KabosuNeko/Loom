@@ -14,6 +14,7 @@ Rectangle {
   implicitHeight: size
   radius: Theme.radius
   color: active ? Theme.accent : hover.hovered ? Theme.surface2 : Theme.card
+  Behavior on color { enabled: !Settings.s.reduceMotion; ColorAnimation { duration: 100 } }
 
   Text {
     anchors.centerIn: parent

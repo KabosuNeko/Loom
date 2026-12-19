@@ -73,7 +73,7 @@ Singleton {
       property string borderColor: ""
       // launcher: the mode Super+D opens, its width, app icons, and the page `?` searches ("" Firefox's engine)
       property string launcherMode: "apps"
-      property int launcherWidth: 820
+      property int launcherWidth: 640
       property bool launcherIcons: true
       property string searchUrl: ""
       // the loudest the bar and sliders go, in percent (100, or 150 to amplify)

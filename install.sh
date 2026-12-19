@@ -272,6 +272,19 @@ else
     echo ":: Skipping suckless tools build."
 fi
 
+# Thunar as in Loom's screenshots: no menu bar (the ... button has it) or status bar, the path as buttons,
+# plain sidebar icons; gtk.css styles the rest. xfconf needs a session bus, which a tty install does not have
+if command -v thunar &>/dev/null && ask "Set Thunar to Loom's look (no menu bar or status bar, path as buttons)?" y; then
+    thunar_set() {
+        xfconf-query -c thunar -p /last-menubar-visible -n -t bool -s false
+        xfconf-query -c thunar -p /last-statusbar-visible -n -t bool -s false
+        xfconf-query -c thunar -p /misc-symbolic-icons-in-sidepane -n -t bool -s true
+        xfconf-query -c thunar -p /last-location-bar -n -t string -s ThunarLocationButtons
+        xfconf-query -c thunar -p /shortcuts-icon-size -n -t string -s THUNAR_ICON_SIZE_16
+    }
+    if [ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then thunar_set; else export -f thunar_set; dbus-run-session -- bash -c thunar_set; fi
+fi
+
 if ask "Prefer dark GTK apps and turn on PipeWire audio (user services)?" y; then
     gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
     # audio: pipewire's user services (socket-activated, so this only makes sure they are on)

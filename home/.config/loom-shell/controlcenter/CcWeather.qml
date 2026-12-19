@@ -40,7 +40,8 @@ ColumnLayout {
       Card {
         id: now
         Layout.fillWidth: true
-        implicitHeight: 130
+        // the page fits the rail's height, as every page does: taller, it would push Power down
+        implicitHeight: 108
         clip: true
 
         // streaks behind the text while it rains
@@ -61,7 +62,7 @@ ColumnLayout {
         RowLayout {
           anchors { fill: parent; margins: 12 }
           spacing: 12
-          T { text: Weather.kind?.icon ?? ""; size: 56; color: Theme.accent }
+          T { text: Weather.kind?.icon ?? ""; size: 46; color: Theme.accent }
           ColumnLayout {
             Layout.fillWidth: true
             spacing: 2
@@ -79,7 +80,7 @@ ColumnLayout {
         ColumnLayout {
           id: list
           anchors { left: parent.left; right: parent.right; top: parent.top; margins: 10 }
-          spacing: 7
+          spacing: 4
           Repeater {
             model: page.details
             RowLayout {

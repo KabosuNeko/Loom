@@ -9,6 +9,14 @@ ColumnLayout {
   readonly property var adapter: Bluetooth.defaultAdapter
   readonly property var devices: adapter ? adapter.devices.values.slice().sort((a, b) => (b.connected - a.connected) || (b.paired - a.paired)) : []
   spacing: 8
+  // a paired device is unpaired on a second click within 3 s
+  property var forgetting: null
+  Timer { id: disarm; interval: 3000; onTriggered: page.forgetting = null }
+  function forget(d) {
+    if (forgetting !== d) { forgetting = d; disarm.restart(); return }
+    forgetting = null
+    d.forget()
+  }
 
   Component.onDestruction: if (adapter?.discovering) adapter.discovering = false
 
@@ -49,6 +57,8 @@ ColumnLayout {
 
       RowLayout {
         anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
+        // above the row's Press: the forget glyph takes its own clicks
+        z: 1
         T { text: modelData.connected ? "󰂱" : "󰂯" }
         T { Layout.fillWidth: true; text: modelData.name || modelData.address; font.bold: modelData.connected }
         T { visible: modelData.batteryAvailable; text: Math.round(modelData.battery * 100) + "%"; color: Theme.dim }
@@ -56,6 +66,13 @@ ColumnLayout {
           text: modelData.pairing ? "pairing…" : modelData.connected ? "connected" : modelData.paired ? "paired" : ""
           color: Theme.dim
           size: -1
+        }
+        // a paired device: unpair it
+        T {
+          visible: modelData.paired
+          text: page.forgetting === modelData ? "Forget? 󰆴" : "󰆴"
+          color: page.forgetting === modelData ? Theme.accent : Theme.dim
+          MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: page.forget(modelData) }
         }
       }
 

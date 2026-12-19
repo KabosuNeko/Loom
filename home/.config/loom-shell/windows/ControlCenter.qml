@@ -34,13 +34,49 @@ PanelWindow {
   // a click anywhere outside the panel closes it
   MouseArea { anchors.fill: parent; onClicked: Panels.ccOpen = false }
 
+  // the page's name and buttons take the bar's centre (the bar fades its own out), as the launcher's search does
+  Rectangle {
+    id: title
+    transform: Appear { target: title; shown: Panels.ccOpen }
+    x: panel.x
+    y: Math.round((Theme.barHeight - height) / 2)
+    width: panel.width
+    height: Theme.pillHeight
+    color: Theme.panel
+    radius: Theme.radius
+    border.color: Theme.edge
+
+    MouseArea { anchors.fill: parent }
+
+    RowLayout {
+      id: header
+      anchors { fill: parent; leftMargin: 10; rightMargin: 3 }
+      spacing: 3
+      T {
+        // the rail icon under the pointer names itself here
+        text: (win.pages.find(p => p.id === rail.hovered) ?? win.page).name
+        color: rail.hovered !== "" && rail.hovered !== win.page.id ? Theme.dim : Theme.fg
+        font.bold: true
+        Layout.fillWidth: true
+      }
+      // the Settings page of the same name, where there is one
+      IconButton {
+        icon: "󰒓"; size: title.height - 6
+        onClicked: Panels.openSettings(["calendar", "weather"].includes(Panels.ccPage) ? "bar" : ["audio", "network", "bluetooth", "notifications", "power"].includes(Panels.ccPage) ? Panels.ccPage : undefined)
+      }
+      IconButton { icon: "󰅖"; size: title.height - 6; onClicked: Panels.ccOpen = false }
+    }
+  }
+
   Rectangle {
     id: panel
     transform: Appear { target: panel; shown: Panels.ccOpen }
     x: Math.round((parent.width - width) / 2)
     y: Theme.barHeight + 6
     width: 500
-    height: Math.min(560, Math.max(rail.implicitHeight, header.implicitHeight + 10 + (body.item?.implicitHeight ?? 0)) + 20)
+    height: Math.min(560, Math.max(rail.implicitHeight, body.item?.implicitHeight ?? 0) + 20)
+    // a page of another height grows or shrinks to it rather than jumping
+    Behavior on height { enabled: !Settings.s.reduceMotion; NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
     color: Theme.panel
     radius: Theme.radius
     border.color: Theme.edge
@@ -70,25 +106,6 @@ PanelWindow {
         Layout.fillWidth: true
         Layout.fillHeight: true
         spacing: 10
-
-        RowLayout {
-          id: header
-          Layout.fillWidth: true
-          T {
-            // the rail icon under the pointer names itself here
-            text: (win.pages.find(p => p.id === rail.hovered) ?? win.page).name
-            color: rail.hovered !== "" && rail.hovered !== win.page.id ? Theme.dim : Theme.fg
-            size: 2
-            font.bold: true
-            Layout.fillWidth: true
-          }
-          // the Settings page of the same name, where there is one
-          IconButton {
-            icon: "󰒓"; size: 24
-            onClicked: Panels.openSettings(["calendar", "weather"].includes(Panels.ccPage) ? "bar" : ["audio", "network", "bluetooth", "notifications", "power"].includes(Panels.ccPage) ? Panels.ccPage : undefined)
-          }
-          IconButton { icon: "󰅖"; size: 24; onClicked: Panels.ccOpen = false }
-        }
 
         Loader {
           id: body

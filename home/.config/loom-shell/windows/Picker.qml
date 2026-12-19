@@ -181,183 +181,159 @@ PanelWindow {
 
   MouseArea { anchors.fill: parent; onClicked: Panels.picker = "" }
 
-  // a prompt-style header over the list
+  // the search field takes the bar's centre (the bar fades its own out), the list drops under the bar
   Rectangle {
-    id: panel
-    transform: Appear { target: panel }
+    id: field
+    transform: Appear { target: field }
     x: Math.round((parent.width - width) / 2)
-    y: Math.round((parent.height - height) / 2)
+    y: Math.round((Theme.barHeight - height) / 2)
     // one width for every mode: a mode switch must not make the panel jump
     width: Settings.s.launcherWidth
-    height: 400
+    height: Theme.pillHeight
     color: Theme.panel
     radius: Theme.radius
     border.color: Theme.edge
 
     MouseArea { anchors.fill: parent }
 
-    Item {
-      anchors { fill: parent; margins: 14 }
+    RowLayout {
+      anchors { fill: parent; leftMargin: 4; rightMargin: 10 }
+      spacing: 2
 
-      // modes and count in one row that never outgrows the panel: when the names do not all fit, only the current
-      // mode shows its name and a hovered one names itself where the count is
-      RowLayout {
-        id: header
-        property string hoveredName: ""
-        width: parent.width
-        spacing: 6
-
-        // every mode named when the names fit (a larger font may not let them)
-        T { id: allNames; visible: false; font.bold: true; text: win.modes.map(m => m.glyph + " " + m.name).join("") }
-        readonly property bool named: allNames.implicitWidth + win.modes.length * 20 + 60 <= width
-        Repeater {
-          model: win.modes
-          Rectangle {
-            id: tab
-            required property var modelData
-            readonly property bool current: modelData.id === win.mode
-            implicitWidth: tabText.implicitWidth + 14
-            // named tabs share the row evenly, no gap left before the count
-            Layout.fillWidth: header.named
-            implicitHeight: 22
-            color: current ? Theme.surface2 : tabHover.hovered ? Theme.surface : "transparent"
-            T {
-              id: tabText
-              anchors.centerIn: parent
-              text: tab.current || header.named ? tab.modelData.glyph + " " + tab.modelData.name : tab.modelData.glyph
-              color: tab.current ? Theme.accent : tabHover.hovered ? Theme.fg : Theme.dim
-              font.bold: tab.current
-            }
-            HoverHandler {
-              id: tabHover
-              cursorShape: Qt.PointingHandCursor
-              onHoveredChanged: header.hoveredName = hovered ? tab.modelData.name : header.hoveredName === tab.modelData.name ? "" : header.hoveredName
-            }
-            TapHandler { onTapped: Panels.picker = tab.modelData.id }
-          }
-        }
-        Item { Layout.fillWidth: !header.named }
-        T { text: header.hoveredName || win.items.length + "/" + win.all.length; color: Theme.dim; size: -1 }
-      }
-
-      Item {
-        id: field
-        anchors { top: header.bottom; topMargin: 6; left: parent.left; right: parent.right }
-        height: 26
-
-        T { id: prompt; anchors.verticalCenter: parent.verticalCenter; text: "└─❯"; color: Theme.accent; font.bold: true }
-
-        TextInput {
-          id: search
-          anchors { left: prompt.right; leftMargin: 8; right: parent.right; top: parent.top; bottom: parent.bottom }
-          verticalAlignment: TextInput.AlignVCenter
-          color: Theme.fg
-          font.family: Theme.font
-          font.pixelSize: Theme.fontSize + 1
-          focus: true
-          onTextChanged: { list.currentIndex = 0; if (win.mode === "files") locate.restart() }
-          Keys.onEscapePressed: Panels.picker = ""
-          Keys.onUpPressed: list.decrementCurrentIndex()
-          Keys.onDownPressed: list.incrementCurrentIndex()
-          Keys.onPressed: e => {
-            if (e.key !== Qt.Key_W || !(e.modifiers & Qt.ControlModifier)) return
-            win.items[list.currentIndex]?.close?.()
-            e.accepted = true
-          }
-          // Shift+Enter on a file sends it with croc
-          Keys.onReturnPressed: e => {
-            const it = win.items[list.currentIndex]
-            if (!it) return
-            if ((e.modifiers & Qt.ShiftModifier) && it.send) { Panels.picker = ""; it.send() }
-            else win.pick(it)
-          }
-          Keys.onEnterPressed: if (win.items.length > 0) win.pick(win.items[list.currentIndex])
-          Keys.onReleased: e => { if (Panels.altTab !== 0 && e.key === Qt.Key_Alt && win.items.length > 0) win.pick(win.items[list.currentIndex]) }
-          Keys.onTabPressed: win.step(1)
-          Keys.onBacktabPressed: win.step(-1)
-
-          T {
-            anchors.verticalCenter: parent.verticalCenter
-            visible: search.text === ""
-            text: ({ apps: "launch application, 12*7, ?search the web…", windows: "switch window…", clipboard: "copy from history, then paste it yourself…",
-                     files: "find a file in ~…",
-                     repos: "open project…", tmux: "attach session…", keybinds: "find a key…" })[win.mode] ?? ""
-            color: Theme.dim
-          }
+      Repeater {
+        model: win.modes
+        Rectangle {
+          id: tab
+          required property var modelData
+          readonly property bool current: modelData.id === win.mode
+          implicitWidth: field.height - 6
+          implicitHeight: field.height - 6
+          radius: Theme.radius
+          color: current ? Theme.accent : tabHover.hovered ? Theme.surface2 : "transparent"
+          T { anchors.centerIn: parent; text: tab.modelData.glyph; color: tab.current ? Theme.bg : Theme.dim }
+          HoverHandler { id: tabHover; cursorShape: Qt.PointingHandCursor }
+          TapHandler { onTapped: Panels.picker = tab.modelData.id }
         }
       }
+      Rectangle { implicitWidth: 1; implicitHeight: field.height - 12; Layout.leftMargin: 6; Layout.rightMargin: 8; color: Theme.surface2 }
 
-      Rectangle {
-        anchors { top: field.bottom; topMargin: 8; bottom: keys.top; bottomMargin: 8; left: parent.left; right: parent.right }
-        color: Theme.card
-        radius: Theme.radius
-        border.color: Theme.surface2
+      TextInput {
+        id: search
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        verticalAlignment: TextInput.AlignVCenter
+        clip: true
+        color: Theme.fg
+        font.family: Theme.font
+        font.pixelSize: Theme.fontSize
+        focus: true
+        onTextChanged: { list.currentIndex = 0; if (win.mode === "files") locate.restart() }
+        Keys.onEscapePressed: Panels.picker = ""
+        Keys.onUpPressed: list.decrementCurrentIndex()
+        Keys.onDownPressed: list.incrementCurrentIndex()
+        Keys.onPressed: e => {
+          if (e.key !== Qt.Key_W || !(e.modifiers & Qt.ControlModifier)) return
+          win.items[list.currentIndex]?.close?.()
+          e.accepted = true
+        }
+        // Shift+Enter on a file sends it with croc
+        Keys.onReturnPressed: e => {
+          const it = win.items[list.currentIndex]
+          if (!it) return
+          if ((e.modifiers & Qt.ShiftModifier) && it.send) { Panels.picker = ""; it.send() }
+          else win.pick(it)
+        }
+        Keys.onEnterPressed: if (win.items.length > 0) win.pick(win.items[list.currentIndex])
+        Keys.onReleased: e => { if (Panels.altTab !== 0 && e.key === Qt.Key_Alt && win.items.length > 0) win.pick(win.items[list.currentIndex]) }
+        Keys.onTabPressed: win.step(1)
+        Keys.onBacktabPressed: win.step(-1)
 
         T {
-          anchors.centerIn: parent
-          visible: win.items.length === 0
-          text: win.empty
+          anchors.verticalCenter: parent.verticalCenter
+          width: parent.width
+          visible: search.text === ""
+          text: ({ apps: "Launch an app, 12*7, ?search the web", windows: "Switch window", clipboard: "Copy from history, then paste it yourself",
+                   files: "Find a file in ~", repos: "Open a project", tmux: "Attach a session", keybinds: "Find a key" })[win.mode] ?? ""
           color: Theme.dim
         }
+      }
+      T { text: win.items.length + "/" + win.all.length; color: Theme.dim; size: -1 }
+    }
+  }
 
-        ListView {
-          id: list
-          anchors { fill: parent; margins: 6 }
-          clip: true
-          model: win.items
-          highlightMoveDuration: 0
+  Rectangle {
+    id: panel
+    transform: Appear { target: panel }
+    x: field.x
+    y: Theme.barHeight + 6
+    width: field.width
+    // as tall as its rows, up to 9 of them, easing to a new count of rows
+    height: Math.min(9 * 42, Math.max(40, list.contentHeight)) + keys.height + 28
+    Behavior on height { enabled: !Settings.s.reduceMotion; NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+    color: Theme.panel
+    radius: Theme.radius
+    border.color: Theme.edge
 
-          delegate: Rectangle {
-            id: row
-            required property var modelData
-            readonly property bool current: ListView.isCurrentItem
-            width: ListView.view.width
-            height: 28
-            color: current ? Theme.surface : hover.hovered ? Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.5) : "transparent"
+    MouseArea { anchors.fill: parent }
 
-            Rectangle { visible: row.current; width: 2; height: parent.height; color: Theme.accent }
+    T {
+      anchors.centerIn: list
+      visible: win.items.length === 0
+      text: win.empty
+      color: Theme.dim
+    }
 
-            Item {
-              id: lead
-              anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
-              width: 18
-              height: 18
-              // an icon the theme lacks falls back to a glyph, not a missing-image checkerboard
-              readonly property string iconSource: row.modelData.icon && Settings.s.launcherIcons ? Quickshell.iconPath(row.modelData.icon, true) : ""
-              IconImage { anchors.fill: parent; visible: lead.iconSource !== ""; source: lead.iconSource }
-              T {
-                anchors.centerIn: parent
-                visible: lead.iconSource === ""
-                text: row.modelData.glyph ?? "󰣆"
-                color: row.current ? Theme.accent : Theme.dim
-              }
-            }
-            T {
-              id: name
-              anchors { left: lead.right; leftMargin: 10; verticalCenter: parent.verticalCenter }
-              width: row.modelData.detail === undefined ? Math.min(implicitWidth, parent.width - 60) : 220
-              text: row.modelData.name
-              font.bold: row.current
-            }
-            T {
-              anchors { left: name.right; leftMargin: 12; right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
-              text: row.modelData.detail ?? row.modelData.sub ?? ""
-              color: Theme.dim
-              size: -1
-            }
-            HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
-            TapHandler { onTapped: win.pick(row.modelData) }
+    ListView {
+      id: list
+      anchors { left: parent.left; right: parent.right; top: parent.top; bottom: keys.top; margins: 8; bottomMargin: 8 }
+      clip: true
+      spacing: 2
+      model: win.items
+      highlightMoveDuration: 0
+
+      delegate: Rectangle {
+        id: row
+        required property var modelData
+        readonly property bool current: ListView.isCurrentItem
+        readonly property string second: row.modelData.detail ?? row.modelData.sub ?? ""
+        width: ListView.view.width
+        height: 40
+        radius: Theme.radius
+        color: current ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.22) : hover.hovered ? Theme.surface : "transparent"
+        border.color: current ? Theme.accent : "transparent"
+
+        Item {
+          id: lead
+          anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
+          width: 22
+          height: 22
+          // an icon the theme lacks falls back to a glyph, not a missing-image checkerboard
+          readonly property string iconSource: row.modelData.icon && Settings.s.launcherIcons ? Quickshell.iconPath(row.modelData.icon, true) : ""
+          IconImage { anchors.fill: parent; visible: lead.iconSource !== ""; source: lead.iconSource }
+          T {
+            anchors.centerIn: parent
+            visible: lead.iconSource === ""
+            text: row.modelData.glyph ?? "󰣆"
+            size: 2
+            color: row.current ? Theme.accent : Theme.dim
           }
         }
+        Column {
+          anchors { left: lead.right; leftMargin: 12; right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+          T { width: parent.width; text: row.modelData.name; font.bold: row.current }
+          T { width: parent.width; visible: row.second !== ""; text: row.second; color: Theme.dim; size: -3 }
+        }
+        HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
+        TapHandler { onTapped: win.pick(row.modelData) }
       }
+    }
 
-      T {
-        id: keys
-        anchors { bottom: parent.bottom; right: parent.right }
-        text: ({ files: "⇧↵ send   ↵ open", windows: "^W close window   ↵ go to", clipboard: "↵ copy", keybinds: "" }[win.mode] ?? "↵ open") + "   ⇥ mode   ↑↓ move   esc close"
-        color: Theme.dim
-        size: -2
-      }
+    T {
+      id: keys
+      anchors { bottom: parent.bottom; right: parent.right; margins: 10 }
+      text: ({ files: "⇧↵ send   ↵ open", windows: "^W close window   ↵ go to", clipboard: "↵ copy", keybinds: "" }[win.mode] ?? "↵ open") + "   ⇥ mode   ↑↓ move   esc close"
+      color: Theme.dim
+      size: -2
     }
   }
 }

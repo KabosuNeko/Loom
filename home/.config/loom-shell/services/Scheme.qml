@@ -28,6 +28,16 @@ Singleton {
   readonly property string path: preview || Settings.s.wallpaper
   property var scanned: []
   property string scanning: ""
+  // Reversal's folder icons in the accent, as the icon theme "Reversal-Loom" (the rest comes from Reversal-dark);
+  // written again only when the colours change: GTK rescans a theme folder whose time changed.
+  // Without Reversal nothing is written, and GTK falls back to Adwaita
+  readonly property string folderScript: 'a=$1; shift; t="$HOME/.local/share/icons/Reversal-Loom"; s="$*"; '
+    + '[ -d "$a" ] && [ $# -gt 0 ] || exit 0; [ "$(cat "$t/shades" 2>/dev/null)" = "$s" ] && exit 0; e=; '
+    + 'while [ $# -ge 2 ]; do e="$e;s/$1/$2/gi"; shift 2; done; rm -rf "$t/scalable"; mkdir -p "$t/scalable/places"; '
+    + 'for f in "$a"/*.svg; do [ -e "$f" ] && sed "${e#;}" "$f" > "$t/scalable/places/${f##*/}"; done; '
+    + 'printf "%s\\n" "[Icon Theme]" "Name=Reversal-Loom" "Comment=Reversal with folders in the wallpaper colours" "Inherits=Reversal-dark,Reversal,Adwaita,hicolor" '
+    + '"Directories=scalable/places" "" "[scalable/places]" "Context=Places" "Size=128" "MinSize=8" "MaxSize=512" "Type=Scalable" > "$t/index.theme"; '
+    + 'echo "$s" > "$t/shades"; touch "$t"'
   onPathChanged: scan.next()
   Component.onCompleted: scan.next()
   Process {
@@ -73,6 +83,7 @@ Singleton {
                                + 'mkdir -p ~/.cache/wal && printf "%s\\n" "$1" > ~/.cache/wal/colors.json && pywalfox update', "sh", wal])
       return
     }
+    Quickshell.execDetached(["sh", "-c", folderScript, "sh", "/usr/share/icons/Reversal/places/scalable"].concat(Lib.folderShades(accent)))
     const res = p.map((c, i) => "*color" + i + ": " + c).concat(["*background: " + p[0], "*foreground: " + p[7],
                                                                 "slock.init: " + p[0], "slock.input: " + accent, "slock.text: " + p[7],
                                                                 // always written: a merge never drops an older value
@@ -84,7 +95,7 @@ Singleton {
     // xrdb only when it lacks one of these lines: every merge makes dwm reload its colours (and refocus)
     Quickshell.execDetached(["sh", "-c", 'mkdir -p ~/.cache/loom; x="$HOME/.cache/loom/xrdb"; printf "%s\\n" "$1" > "$x"; '
                              + '[ "$(xrdb -query | sed "s/:\t/: /" | grep -cxFf "$x")" = "$(wc -l < "$x")" ] || xrdb -merge "$x"; '
-                             + 'printf "%s\\n" "$2" > ~/.cache/loom/colors.fish; '
+                             + 'printf "%s\\n" "$2" > ~/.cache/loom/colors.fish; printf "@define-color accent_color %s;\\n" "$5" > ~/.cache/loom/gtk-accent.css; '
                              + 'k="$HOME/.config/kitty/loom-colors.conf"; if [ "$(cat "$k" 2>/dev/null)" != "$3" ]; then '
                              + 'mkdir -p "${k%/*}" && printf "%s\\n" "$3" > "$k" && pkill -USR1 -x kitty; fi; '
                              + 'w="$HOME/.cache/loom/wal.json"; if [ "$(cat "$w" 2>/dev/null)" != "$4" ]; then printf "%s\n" "$4" > "$w"; '
@@ -93,6 +104,6 @@ Singleton {
                              + 'for l in vesktop/themes/pywal-vencord.theme.css btop/themes/btopwal.theme; do d="$HOME/.config/${l%/*}"; '
                              + '[ ! -d "${d%/*}" ] || { mkdir -p "$d" && ln -sf ~/.cache/wal/"${l##*/}" "$d/"; }; done; else mkdir -p ~/.cache/wal && cp "$w" ~/.cache/wal/colors.json; fi; '
                              + '! command -v pywalfox >/dev/null || pywalfox update; fi',
-                             "sh", res.join("\n"), fish.join("\n"), kitty.join("\n"), wal])
+                             "sh", res.join("\n"), fish.join("\n"), kitty.join("\n"), wal, accent])
   }
 }
