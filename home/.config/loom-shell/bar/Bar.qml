@@ -193,9 +193,10 @@ PanelWindow {
         onClicked: Panels.toggle("calendar")
       }
       Label {
-        visible: Weather.current !== null && Settings.shown("weather")
-        icon: Weather.kind?.icon ?? ""
-        value: Weather.current ? Weather.temp(Weather.current.temperature_2m) : ""
+        readonly property bool shown: Settings.shown("weather") && Weather.current !== null
+        visible: shown
+        icon: shown ? Weather.kind?.icon ?? "" : ""
+        value: shown ? Weather.temp(Weather.current.temperature_2m) : ""
         color: Theme.accent
         onClicked: Panels.toggle("weather")
       }
@@ -209,7 +210,7 @@ PanelWindow {
         anchors.verticalCenter: parent.verticalCenter
         spacing: 1
         Repeater {
-          model: 24
+          model: Settings.shown("visualizer") && !Settings.s.reduceMotion ? 24 : 0
           Rectangle {
             required property int index
             readonly property var levels: Cava.levels
@@ -287,10 +288,12 @@ PanelWindow {
     spacing: 6
 
     Pill {
-      visible: bar.trayOpen && SystemTray.items.values.length > 0
+      id: trayPill
+      readonly property bool shown: bar.trayOpen && Settings.shown("tray")
+      visible: trayPill.shown && SystemTray.items.values.length > 0
       spacing: 10
       Repeater {
-        model: SystemTray.items
+        model: trayPill.shown ? SystemTray.items.values : []
         IconImage {
           id: trayIcon
           required property var modelData
@@ -329,9 +332,10 @@ PanelWindow {
 
     Pill {
       Label {
-        visible: Updates.count > 0 && Settings.shown("updates")
+        readonly property bool shown: Settings.shown("updates")
+        visible: shown && Updates.count > 0
         icon: "󰚰"
-        value: Updates.count
+        value: visible ? Updates.count : ""
         color: Theme.accent
         onClicked: Panels.openSettings("updates")
       }
@@ -385,9 +389,10 @@ PanelWindow {
         onClicked: KeepAwake.on = !KeepAwake.on
       }
       Label {
-        visible: Settings.shown("recorder")
+        readonly property bool shown: Settings.shown("recorder")
+        visible: shown
         icon: "󰕧"
-        color: Recorder.active ? Theme.accent : Theme.fg
+        color: shown && Recorder.active ? Theme.accent : Theme.fg
         onClicked: Recorder.toggle()
       }
       Label {

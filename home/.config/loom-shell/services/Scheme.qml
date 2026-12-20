@@ -26,6 +26,12 @@ Singleton {
   readonly property string path: Settings.s.wallpaper
   property var scanned: []
   property string scanning: ""
+  // pywal's answer is cached for the last picture: a login reuses it while the picture is unchanged
+  readonly property string scanScript: 'f="$HOME/.cache/loom/scan.json"; mkdir -p "${f%/*}"; '
+    + 'if [ -s "$f" ] && [ "$(head -n1 "$f")" = "$1" ] && [ "$f" -nt "$1" ]; then tail -n +2 "$f"; exit 0; fi; '
+    + 'export PYWAL_CACHE_DIR="$HOME/.cache/loom/wal-scan"; '
+    + 'wal -i "$1" -n -s -t -e -q >/dev/null 2>&1 || exit 0; '
+    + '{ printf "%s\\n" "$1"; cat "$PYWAL_CACHE_DIR/colors.json"; } > "$f.tmp" && mv "$f.tmp" "$f" && tail -n +2 "$f"'
   // Reversal's folder icons in the accent, as the icon theme "Reversal-Loom" (the rest comes from Reversal-dark);
   // written again only when the colours change: GTK rescans a theme folder whose time changed.
   // Without Reversal the theme is only its index: it hands every icon to Adwaita
@@ -44,8 +50,7 @@ Singleton {
     function next() {
       if (running || root.path === "" || root.scanning === root.path) return
       root.scanning = root.path
-      command = ["sh", "-c", 'export PYWAL_CACHE_DIR="$HOME/.cache/loom/wal-scan"; wal -i "$1" -n -s -t -e -q >/dev/null 2>&1 && cat "$PYWAL_CACHE_DIR/colors.json"',
-                 "sh", root.path]
+      command = ["sh", "-c", root.scanScript, "sh", root.path]
       running = true
     }
     onRunningChanged: next()

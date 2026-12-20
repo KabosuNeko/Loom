@@ -25,7 +25,13 @@ ColumnLayout {
         color: Theme.surface2
         clip: true
         T { anchors.centerIn: parent; text: "󰝚"; size: 24; color: Theme.dim }
-        Image { anchors.fill: parent; source: p?.trackArtUrl ?? ""; fillMode: Image.PreserveAspectCrop; asynchronous: true }
+        Image {
+          anchors.fill: parent
+          source: p?.trackArtUrl ?? ""
+          sourceSize: Qt.size(280, 280)
+          fillMode: Image.PreserveAspectCrop
+          asynchronous: true
+        }
       }
 
       ColumnLayout {

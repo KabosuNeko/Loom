@@ -20,8 +20,13 @@ Singleton {
   function updateSystem() { Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/loom-term", "-t", "Update", "sh", "-c", 'yay -Syu; s=$?; printf "\\nDone (%s). Enter closes.\\n" "$s"; read -r _']) }
   function updateLoom() { Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/loom-term", "-t", "Update Loom", "sh", "-c", '"$HOME/.local/bin/loom-update"; printf "\\nEnter closes.\\n"; read -r _']) }
 
-  // every 3 hours; the Updates page also checks when it opens
-  Timer { running: true; repeat: true; triggeredOnStart: true; interval: 3 * 3600 * 1000; onTriggered: root.refresh() }
+  // the page also checks when it opens; the timer runs only while the bar widget is shown, and waits out the login
+  Timer {
+    running: Settings.shown("updates")
+    repeat: true
+    interval: root.checked.getTime() > 0 ? Math.max(30000, 3 * 3600 * 1000 - (Date.now() - root.checked.getTime())) : 30000
+    onTriggered: root.refresh()
+  }
 
   Process {
     id: check

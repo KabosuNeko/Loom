@@ -40,7 +40,7 @@ Singleton {
   Component.onCompleted: apply()
 
   Connections {
-    target: Weather
+    target: root.on && Settings.s.nightSchedule === "sun" ? Weather : null
     function onLatlonChanged() { if (root.on && Settings.s.nightSchedule === "sun") root.apply() }
   }
 

@@ -88,7 +88,13 @@ ColumnLayout {
             color: Theme.surface2
             clip: true
             T { anchors.centerIn: parent; text: "󰝚"; size: 8; color: Theme.dim }
-            Image { anchors.fill: parent; source: Media.player?.trackArtUrl ?? ""; fillMode: Image.PreserveAspectCrop; asynchronous: true }
+            Image {
+              anchors.fill: parent
+              source: Media.player?.trackArtUrl ?? ""
+              sourceSize: Qt.size(112, 112)
+              fillMode: Image.PreserveAspectCrop
+              asynchronous: true
+            }
           }
           Column {
             width: parent.width - 66

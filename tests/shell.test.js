@@ -229,6 +229,31 @@ console.log("power scripts: ok")
 }
 console.log("display replay: ok")
 
+// the wallpaper palette scan is reused while the picture is unchanged
+{
+  const { execFileSync } = require("child_process")
+  const scheme = src("services/Scheme.qml")
+  const script = eval(scheme.match(/property string scanScript: ('[^\n]*'(?:\n\s*\+ '[^\n]*')*)/)[1])
+  const home = fs.mkdtempSync(require("os").tmpdir() + "/loom-scan-")
+  const bin = home + "/bin"
+  const calls = home + "/calls", pic = home + "/pic.png"
+  fs.mkdirSync(bin)
+  fs.writeFileSync(pic, "x")
+  fs.writeFileSync(bin + "/wal", '#!/bin/sh\nwhile [ $# -gt 0 ]; do [ "$1" = -i ] && p=$2; shift; done\n'
+    + 'echo "$p" >> "$CALLS"\nmkdir -p "$PYWAL_CACHE_DIR"\nprintf \'{"wallpaper":"%s","colors":{}}\\n\' "$p" > "$PYWAL_CACHE_DIR/colors.json"\n', { mode: 0o755 })
+  const run = () => execFileSync("sh", ["-c", script, "sh", pic], { env: { HOME: home, CALLS: calls, PATH: bin + ":/usr/bin:/bin" } }).toString()
+  const want = JSON.stringify({ wallpaper: pic, colors: {} }) + "\n"
+  const scans = () => fs.readFileSync(calls, "utf8").trim().split("\n").length
+  assert.strictEqual(run(), want)
+  assert.strictEqual(run(), want, "unchanged wallpaper uses the cached answer")
+  assert.strictEqual(scans(), 1, "wal ran once")
+  fs.utimesSync(pic, new Date(), new Date(Date.now() + 2000))
+  assert.strictEqual(run(), want)
+  assert.strictEqual(scans(), 2, "a newer picture rescans")
+  fs.rmSync(home, { recursive: true })
+}
+console.log("palette scan cache: ok")
+
 // folder icons follow the accent; the theme is written once per colour
 {
   const { execFileSync } = require("child_process")

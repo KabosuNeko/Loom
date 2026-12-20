@@ -57,9 +57,10 @@ Singleton {
     target: Quickshell
     function onClipboardTextChanged() {
       const t = Quickshell.clipboardText
+      // shortcut: entries over 64k characters are not kept in memory, persist or stream them if that bites
       if (!Settings.s.clipboardHistory) return
       if (t === "") grab.exec(grab.command)
-      else if (t.trim() !== "") root.add({ text: t, at: Date.now() })
+      else if (t.trim() !== "" && t.length <= 65536) root.add({ text: t, at: Date.now() })
     }
   }
 }
