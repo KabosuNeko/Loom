@@ -16,7 +16,8 @@ Singleton {
 
   function apply(path) { Settings.s.wallpaper = path }
 
-  // grid thumbnails: 480x300 JPEGs named by the md5 of the wallpaper's path; thumbsMade bumps when a pass ends
+  // grid thumbnails: 480x300 JPEGs named by the md5 of the wallpaper's path, made again when a picture is newer (replaced
+  // under the same name); thumbsMade bumps when a pass ends
   readonly property string thumbDir: Quickshell.env("HOME") + "/.cache/loom/thumbs"
   property int thumbsMade: 0
   function thumb(path) { return "file://" + thumbDir + "/" + Qt.md5(path) + ".jpg?" + thumbsMade }
@@ -35,7 +36,7 @@ Singleton {
   Process {
     id: thumbs
     command: ["sh", "-c", 'mkdir -p "$1"; for f in "$2"/*; do case $(printf %s "${f##*.}" | tr A-Z a-z) in jpg|jpeg|png|webp) ;; *) continue ;; esac; '
-      + 't="$1/$(printf %s "$f" | md5sum | cut -d" " -f1).jpg"; [ -f "$t" ] || magick "$f[0]" -thumbnail 480x300^ -gravity center -extent 480x300 -quality 85 "$t"; done',
+      + 't="$1/$(printf %s "$f" | md5sum | cut -d" " -f1).jpg"; [ "$t" -nt "$f" ] || magick "$f[0]" -thumbnail 480x300^ -gravity center -extent 480x300 -quality 85 "$t"; done',
       "sh", root.thumbDir, root.dir]
     onExited: root.thumbsMade++
   }

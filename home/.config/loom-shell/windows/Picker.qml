@@ -47,8 +47,8 @@ PanelWindow {
           // execute() ignores Terminal=true: a TUI app (anpan, futon) would start with no terminal and quit
           run: () => a.runInTerminal ? Quickshell.execDetached([win.term].concat(a.command)) : a.execute() })).concat(tools.filter(t => !(t.key === "loom:audio" && win.anpan)))
     if (mode === "clipboard")
-      return Clipboard.history.map(h => ({ name: h.text.split("\n")[0], glyph: "󰅍", run: () => Quickshell.clipboardText = h.text,
-        remove: () => Clipboard.remove(h.text) }))
+      return Clipboard.history.map(h => ({ name: h.image ? "Image" : h.text.split("\n")[0], image: h.image, glyph: "󰅍",
+        detail: h.image ? "Copied at " + Qt.formatTime(new Date(h.at), "hh:mm") : "", run: () => Clipboard.copy(h), remove: () => Clipboard.remove(h) }))
     if (mode === "keybinds")
       return Parse.parseKeys(lines.join("\n")).map(k => ({ name: k.keys, detail: k.action, glyph: "󰌌", run: () => {} }))
     if (mode === "repos")
@@ -320,14 +320,21 @@ PanelWindow {
         Item {
           id: lead
           anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
-          width: 22
-          height: 22
+          width: row.modelData.image ? 56 : 22
+          height: row.modelData.image ? 34 : 22
           // an icon the theme lacks falls back to a glyph, not a missing-image checkerboard
           readonly property string iconSource: row.modelData.icon && Settings.s.launcherIcons ? Quickshell.iconPath(row.modelData.icon, true) : ""
           IconImage { implicitSize: lead.width; visible: lead.iconSource !== ""; source: lead.iconSource }
+          Image {
+            anchors.fill: parent
+            source: row.modelData.image ? "file://" + row.modelData.image : ""
+            sourceSize.height: 68
+            fillMode: Image.PreserveAspectFit
+            asynchronous: true
+          }
           T {
             anchors.centerIn: parent
-            visible: lead.iconSource === ""
+            visible: lead.iconSource === "" && !row.modelData.image
             text: row.modelData.glyph ?? "󰣆"
             size: 2
             color: row.current ? Theme.accent : Theme.dim

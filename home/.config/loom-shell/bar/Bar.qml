@@ -224,7 +224,7 @@ PanelWindow {
       TapHandler { onTapped: Panels.toggle("media") }
     }
 
-    // the track; one that does not fit scrolls under the pointer only: moving text redraws the screen at its full rate
+    // the track; one that does not fit scrolls while it plays, or under the pointer
     Pill {
       id: track
       readonly property string text: {
@@ -252,13 +252,13 @@ PanelWindow {
           value: overflow ? lap.text + track.text : track.text
           onClicked: mouse => mouse.button === Qt.RightButton ? Panels.toggle("media") : bar.player.togglePlaying()
 
-          NumberAnimation on x {
+          // a pixel about 30 times a second: an animation moves it no faster, but redraws the screen at its full rate
+          Timer {
             id: scroll
-            running: title.overflow && over.hovered && track.visible && !Settings.s.reduceMotion
-            from: 0
-            to: -lap.advanceWidth
-            duration: Math.max(4000, track.text.length * 250)
-            loops: Animation.Infinite
+            running: title.overflow && (over.hovered || (bar.player?.isPlaying ?? false)) && track.visible && !Settings.s.reduceMotion
+            interval: 32
+            repeat: true
+            onTriggered: title.x = title.x - 1 <= -lap.advanceWidth ? title.x - 1 + lap.advanceWidth : title.x - 1
             onRunningChanged: if (!running) title.x = 0
           }
         }
