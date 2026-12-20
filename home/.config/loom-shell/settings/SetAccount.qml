@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
-import Quickshell.Widgets
 import qs.components
 import qs.services
 
@@ -22,7 +21,7 @@ ColumnLayout {
     command: ["sh", "-c", 'getent passwd "$(id -un)" | cut -d: -f5 | cut -d, -f1']
     stdout: StdioCollector { onStreamFinished: page.fullName = text.trim() }
   }
-  // a square 256 px copy: the control center shows it in a circle
+  // a square 256 px copy
   Process {
     id: pick
     command: ["sh", "-c", 'f=$(zenity --file-selection --title="Choose a picture" --file-filter="Images | *.png *.jpg *.jpeg *.webp *.gif") || exit 1; '
@@ -34,8 +33,9 @@ ColumnLayout {
 
   RowLayout {
     spacing: 14
-    ClippingRectangle {
+    Rectangle {
       width: 72; height: 72
+      clip: true
       color: Theme.accent
       T { anchors.centerIn: parent; text: "󰀄"; color: Theme.bg; size: 14 }
       Image {

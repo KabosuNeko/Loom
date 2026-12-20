@@ -1,5 +1,4 @@
 import QtQuick
-import qs.services
 
 // A notification's action buttons ("Reply", "Open"); pressing the notification itself runs its "default" one
 Flow {

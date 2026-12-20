@@ -30,18 +30,11 @@ ColumnLayout {
   Section { text: "Input device"; visible: sources.length > 0 }
   Repeater {
     model: sources
-    Rectangle {
+    DeviceRow {
       required property var modelData
-      readonly property bool current: modelData === Pipewire.defaultAudioSource
-      Layout.fillWidth: true
-      implicitHeight: 28
-      radius: Theme.radius
-      color: current ? Theme.surface2 : Theme.surface
-      T {
-        anchors { left: parent.left; right: parent.right; leftMargin: 10; rightMargin: 10; verticalCenter: parent.verticalCenter }
-        text: (parent.current ? "󰄬  " : "    ") + (parent.modelData.description || parent.modelData.name)
-      }
-      Press { onActivated: Pipewire.preferredDefaultAudioSource = parent.modelData }
+      node: modelData
+      current: modelData === Pipewire.defaultAudioSource
+      onPicked: Pipewire.preferredDefaultAudioSource = modelData
     }
   }
 

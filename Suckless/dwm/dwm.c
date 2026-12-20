@@ -1134,38 +1134,30 @@ killclient(const Arg *arg)
 void
 loadxrdb()
 {
-  Display *display;
-  char * resm;
-  XrmDatabase xrdb;
-  char *type;
-  XrmValue value;
+	Display *display;
+	char *resm, *type;
+	XrmDatabase xrdb;
+	XrmValue value;
 
-  display = XOpenDisplay(NULL);
-
-  if (display != NULL) {
-    resm = XResourceManagerString(display);
-
-    if (resm != NULL) {
-      xrdb = XrmGetStringDatabase(resm);
-
-      if (xrdb != NULL) {
-        XRDB_LOAD_COLOR("color0", normbordercolor);
-        XRDB_LOAD_COLOR("color0", normbgcolor);
-        XRDB_LOAD_COLOR("color4", normfgcolor);
-        XRDB_LOAD_COLOR("color8", selbordercolor);
-        XRDB_LOAD_COLOR("dwm.selbordercolor", selbordercolor);
-        XRDB_LOAD_COLOR("color4", selbgcolor);
-        XRDB_LOAD_COLOR("color0", selfgcolor);
-        XRDB_LOAD_FLOAT("dwm.mfact", xmfact, 0.05, 0.95);
-        XRDB_LOAD_INT("dwm.nmaster", xnmaster, 0, 10);
-        XRDB_LOAD_INT("dwm.gapinner", xgapinner, 0, 100);
-        XRDB_LOAD_INT("dwm.gapouter", xgapouter, 0, 100);
-        XRDB_LOAD_INT("dwm.borderpx", xborderpx, 0, 20);
-      }
-    }
-  }
-
-  XCloseDisplay(display);
+	/* a connection of its own: an open one keeps the resources it read when it connected */
+	if (!(display = XOpenDisplay(NULL)))
+		return;
+	if ((resm = XResourceManagerString(display)) && (xrdb = XrmGetStringDatabase(resm))) {
+		XRDB_LOAD_COLOR("color0", normbordercolor);
+		XRDB_LOAD_COLOR("color0", normbgcolor);
+		XRDB_LOAD_COLOR("color4", normfgcolor);
+		XRDB_LOAD_COLOR("color8", selbordercolor);
+		XRDB_LOAD_COLOR("dwm.selbordercolor", selbordercolor);
+		XRDB_LOAD_COLOR("color4", selbgcolor);
+		XRDB_LOAD_COLOR("color0", selfgcolor);
+		XRDB_LOAD_FLOAT("dwm.mfact", xmfact, 0.05, 0.95);
+		XRDB_LOAD_INT("dwm.nmaster", xnmaster, 0, 10);
+		XRDB_LOAD_INT("dwm.gapinner", xgapinner, 0, 100);
+		XRDB_LOAD_INT("dwm.gapouter", xgapouter, 0, 100);
+		XRDB_LOAD_INT("dwm.borderpx", xborderpx, 0, 20);
+		XrmDestroyDatabase(xrdb);
+	}
+	XCloseDisplay(display);
 }
 
 void
@@ -2387,28 +2379,30 @@ xerrorstart(Display *dpy, XErrorEvent *ee)
 void
 xrdb(const Arg *arg)
 {
-  Monitor *m;
-  Client *c;
-  int i;
+	Monitor *m;
+	Client *c;
+	int i;
 
-  loadxrdb();
-  for (i = 0; i < LENGTH(colors); i++)
-                scheme[i] = drw_scm_create(drw, colors[i], 3);
-  for (m = mons; m; m = m->next) {
-    if (xmfact != lmfact) m->mfact = xmfact;
-    if (xnmaster != lnmaster) m->nmaster = xnmaster;
-    if (xgapinner != lgapinner) m->gappih = m->gappiv = xgapinner;
-    if (xgapouter != lgapouter) m->gappoh = m->gappov = xgapouter;
-    if (xborderpx != lborderpx)
-      for (c = m->clients; c; c = c->next)
-        if (!c->isfullscreen) {
-          c->bw = xborderpx;
-          XSetWindowBorderWidth(dpy, c->win, c->bw);
-        }
-  }
-  lmfact = xmfact; lnmaster = xnmaster; lgapinner = xgapinner; lgapouter = xgapouter; lborderpx = xborderpx;
-  focus(NULL);
-  arrange(NULL);
+	loadxrdb();
+	for (i = 0; i < LENGTH(colors); i++) {
+		drw_scm_free(drw, scheme[i], 3);
+		scheme[i] = drw_scm_create(drw, colors[i], 3);
+	}
+	for (m = mons; m; m = m->next) {
+		if (xmfact != lmfact) m->mfact = xmfact;
+		if (xnmaster != lnmaster) m->nmaster = xnmaster;
+		if (xgapinner != lgapinner) m->gappih = m->gappiv = xgapinner;
+		if (xgapouter != lgapouter) m->gappoh = m->gappov = xgapouter;
+		if (xborderpx != lborderpx)
+			for (c = m->clients; c; c = c->next)
+				if (!c->isfullscreen) {
+					c->bw = xborderpx;
+					XSetWindowBorderWidth(dpy, c->win, c->bw);
+				}
+	}
+	lmfact = xmfact; lnmaster = xnmaster; lgapinner = xgapinner; lgapouter = xgapouter; lborderpx = xborderpx;
+	focus(NULL);
+	arrange(NULL);
 }
 
 void

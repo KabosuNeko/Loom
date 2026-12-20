@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Widgets
 import Quickshell.Networking
 import Quickshell.Bluetooth
 import Quickshell.Services.UPower
@@ -51,8 +50,9 @@ ColumnLayout {
     Row {
       anchors { fill: parent; margins: 10 }
       spacing: 12
-      ClippingRectangle {
+      Rectangle {
         width: 46; height: 46
+        clip: true
         color: Theme.accent
         T { anchors.centerIn: parent; text: "󰀄"; color: Theme.bg; size: 10 }
         // sourceSize: decode the photo at avatar size, not full size

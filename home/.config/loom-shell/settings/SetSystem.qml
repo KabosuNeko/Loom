@@ -69,7 +69,7 @@ ColumnLayout {
   // what can go: old package versions, packages nothing needs, the trash, yay's build cache
   QtObject {
     id: clean
-    property var sizes: ["", "", "", ""]
+    property var sizes: ["", "", ""]
     property var orphans: []
     property string confirm: ""
   }
@@ -136,14 +136,12 @@ ColumnLayout {
           backup.status = "Not a Loom settings file: nothing changed"
           return
         }
-        // the shell watches settings.json and loads it at once
-        restorer.exec(["sh", "-c", 'printf "%s\\n" "$1" > "$2"', "sh", JSON.stringify(j, null, 2), Settings.home("~/.local/state/loom-shell/settings.json")])
+        Settings.restore(text)
         backup.status = "Loaded from " + backup.path
       }
     }
     onExited: code => { if (code !== 0) backup.status = "Could not read " + backup.path }
   }
-  Process { id: restorer }
 
   Section { text: "Clean up" }
   Setting {

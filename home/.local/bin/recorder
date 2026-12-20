@@ -9,9 +9,11 @@ log=${XDG_RUNTIME_DIR:-/tmp}/loom-recorder.log
 if [ -f "$pidfile" ]; then
     # SIGINT makes gpu-screen-recorder finish the file; a recorder that died left its pid, maybe reused by now
     pid=$(cat "$pidfile")
-    # comm holds the first 15 characters of the name
     rm -f "$pidfile"
+    # comm holds the first 15 characters of the name
     if [ "$(cat "/proc/$pid/comm" 2>/dev/null)" = gpu-screen-reco ] && kill -INT "$pid"; then
+        # it still writes the end of the file
+        timeout 10 tail --pid="$pid" -f /dev/null
         notify-send -t 2000 "Recording saved" "$(cat "$log.file" 2>/dev/null)"
     else
         notify-send -u critical "Recording had stopped" "$(tail -n 3 "$log")"

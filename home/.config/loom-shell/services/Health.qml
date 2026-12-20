@@ -21,7 +21,7 @@ Singleton {
       [ -n "$f" ] && row bad "Failed system services" "$f" || row ok "System services" "none failed"
       f=$(systemctl --user --failed --no-legend --plain 2>/dev/null | awk '{print $1}' | tr '\\n' ' ')
       [ -n "$f" ] && row bad "Failed user services" "$f" || row ok "User services" "none failed"
-      df -P / "$HOME" 2>/dev/null | awk 'NR>1 && !seen[$6]++ { u=$5+0; printf "%s\\tDisk %s\\t%s used, %s KiB free\\n", (u>=95?"bad":u>=85?"warn":"ok"), $6, $5, $4 }'
+      df -hP / "$HOME" 2>/dev/null | awk 'NR>1 && !seen[$6]++ { u=$5+0; printf "%s\\tDisk %s\\t%s used, %s free\\n", (u>=95?"bad":u>=85?"warn":"ok"), $6, $5, $4 }'
       for t in qs xprop xrdb xset xrandr setxkbmap xinput feh picom xss-lock slock redshift brightnessctl notify-send xclip import maim slop wal gpu-screen-recorder kitty cava checkupdates yay stow; do
         command -v "$t" >/dev/null 2>&1 || miss="$miss $t"
       done

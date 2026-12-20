@@ -15,6 +15,8 @@ ColumnLayout {
   // a drop-in for all three, written as root through polkit, then logind rereads its config
   function setLogind(i, v) {
     const l = logind.slice()
+    // not read yet: writing would blank the other two
+    if (!l[0] || !l[2]) return
     l[i] = v
     write.command = ["pkexec", "sh", "-c", logindScript, "sh", l[0], l[1] || l[0], l[2]]
     write.running = true

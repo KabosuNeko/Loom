@@ -62,7 +62,6 @@ FloatingWindow {
       spacing: 14
 
       Rail {
-        id: rail
         Layout.fillHeight: true
         pages: win.pages
         current: win.page.id

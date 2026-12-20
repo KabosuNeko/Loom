@@ -17,6 +17,9 @@ Singleton {
   // a change still waiting when the shell quits is written now
   Component.onDestruction: if (save.running && root.loaded) file.writeAdapter()
 
+  // a whole settings file, from Settings > System > Import: watchChanges loads it once written
+  function restore(text) { file.setText(text) }
+
   FileView {
     id: file
     path: Quickshell.env("HOME") + "/.local/state/loom-shell/settings.json"

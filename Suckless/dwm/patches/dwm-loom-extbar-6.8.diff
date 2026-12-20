@@ -375,7 +375,7 @@ index 0000000..695dd15
 +	return 1;
 +}
 diff --git a/dwm.c b/dwm.c
-index 7fd3cab..66c3a6e 100644
+index 7fd3cab..76f31f8 100644
 --- a/dwm.c
 +++ b/dwm.c
 @@ -23,6 +23,8 @@
@@ -593,31 +593,63 @@ index 7fd3cab..66c3a6e 100644
  		XGrabServer(dpy);
  		XSetErrorHandler(xerrordummy);
  		XSetCloseDownMode(dpy, DestroyAll);
-@@ -1097,12 +1149,18 @@ loadxrdb()
-       xrdb = XrmGetStringDatabase(resm);
+@@ -1082,32 +1134,30 @@ killclient(const Arg *arg)
+ void
+ loadxrdb()
+ {
+-  Display *display;
+-  char * resm;
+-  XrmDatabase xrdb;
+-  char *type;
+-  XrmValue value;
+-
+-  display = XOpenDisplay(NULL);
+-
+-  if (display != NULL) {
+-    resm = XResourceManagerString(display);
+-
+-    if (resm != NULL) {
+-      xrdb = XrmGetStringDatabase(resm);
++	Display *display;
++	char *resm, *type;
++	XrmDatabase xrdb;
++	XrmValue value;
  
-       if (xrdb != NULL) {
+-      if (xrdb != NULL) {
 -        XRDB_LOAD_COLOR("dwm.normbordercolor", normbordercolor);
 -        XRDB_LOAD_COLOR("dwm.normbgcolor", normbgcolor);
 -        XRDB_LOAD_COLOR("dwm.normfgcolor", normfgcolor);
-+        XRDB_LOAD_COLOR("color0", normbordercolor);
-+        XRDB_LOAD_COLOR("color0", normbgcolor);
-+        XRDB_LOAD_COLOR("color4", normfgcolor);
-+        XRDB_LOAD_COLOR("color8", selbordercolor);
-         XRDB_LOAD_COLOR("dwm.selbordercolor", selbordercolor);
+-        XRDB_LOAD_COLOR("dwm.selbordercolor", selbordercolor);
 -        XRDB_LOAD_COLOR("dwm.selbgcolor", selbgcolor);
 -        XRDB_LOAD_COLOR("dwm.selfgcolor", selfgcolor);
-+        XRDB_LOAD_COLOR("color4", selbgcolor);
-+        XRDB_LOAD_COLOR("color0", selfgcolor);
-+        XRDB_LOAD_FLOAT("dwm.mfact", xmfact, 0.05, 0.95);
-+        XRDB_LOAD_INT("dwm.nmaster", xnmaster, 0, 10);
-+        XRDB_LOAD_INT("dwm.gapinner", xgapinner, 0, 100);
-+        XRDB_LOAD_INT("dwm.gapouter", xgapouter, 0, 100);
-+        XRDB_LOAD_INT("dwm.borderpx", xborderpx, 0, 20);
-       }
-     }
-   }
-@@ -1117,6 +1175,8 @@ manage(Window w, XWindowAttributes *wa)
+-      }
+-    }
+-  }
+-
+-  XCloseDisplay(display);
++	/* a connection of its own: an open one keeps the resources it read when it connected */
++	if (!(display = XOpenDisplay(NULL)))
++		return;
++	if ((resm = XResourceManagerString(display)) && (xrdb = XrmGetStringDatabase(resm))) {
++		XRDB_LOAD_COLOR("color0", normbordercolor);
++		XRDB_LOAD_COLOR("color0", normbgcolor);
++		XRDB_LOAD_COLOR("color4", normfgcolor);
++		XRDB_LOAD_COLOR("color8", selbordercolor);
++		XRDB_LOAD_COLOR("dwm.selbordercolor", selbordercolor);
++		XRDB_LOAD_COLOR("color4", selbgcolor);
++		XRDB_LOAD_COLOR("color0", selfgcolor);
++		XRDB_LOAD_FLOAT("dwm.mfact", xmfact, 0.05, 0.95);
++		XRDB_LOAD_INT("dwm.nmaster", xnmaster, 0, 10);
++		XRDB_LOAD_INT("dwm.gapinner", xgapinner, 0, 100);
++		XRDB_LOAD_INT("dwm.gapouter", xgapouter, 0, 100);
++		XRDB_LOAD_INT("dwm.borderpx", xborderpx, 0, 20);
++		XrmDestroyDatabase(xrdb);
++	}
++	XCloseDisplay(display);
+ }
+ 
+ void
+@@ -1117,6 +1167,8 @@ manage(Window w, XWindowAttributes *wa)
  	Window trans = None;
  	XWindowChanges wc;
  
@@ -626,7 +658,7 @@ index 7fd3cab..66c3a6e 100644
  	c = ecalloc(1, sizeof(Client));
  	c->win = w;
  	/* geometry */
-@@ -1134,6 +1194,8 @@ manage(Window w, XWindowAttributes *wa)
+@@ -1134,6 +1186,8 @@ manage(Window w, XWindowAttributes *wa)
  	} else {
  		c->mon = selmon;
  		applyrules(c);
@@ -635,7 +667,7 @@ index 7fd3cab..66c3a6e 100644
  	}
  
  	if (c->x + WIDTH(c) > c->mon->wx + c->mon->ww)
-@@ -1142,7 +1204,18 @@ manage(Window w, XWindowAttributes *wa)
+@@ -1142,7 +1196,18 @@ manage(Window w, XWindowAttributes *wa)
  		c->y = c->mon->wy + c->mon->wh - HEIGHT(c);
  	c->x = MAX(c->x, c->mon->wx);
  	c->y = MAX(c->y, c->mon->wy);
@@ -655,7 +687,7 @@ index 7fd3cab..66c3a6e 100644
  
  	wc.border_width = c->bw;
  	XConfigureWindow(dpy, w, CWBorderWidth, &wc);
-@@ -1330,8 +1403,14 @@ propertynotify(XEvent *e)
+@@ -1330,8 +1395,14 @@ propertynotify(XEvent *e)
  
  	if ((ev->window == root) && (ev->atom == XA_WM_NAME))
  		updatestatus();
@@ -670,7 +702,7 @@ index 7fd3cab..66c3a6e 100644
  	else if ((c = wintoclient(ev->window))) {
  		switch(ev->atom) {
  		default: break;
-@@ -1509,6 +1588,7 @@ restack(Monitor *m)
+@@ -1509,6 +1580,7 @@ restack(Monitor *m)
  				wc.sibling = c->win;
  			}
  	}
@@ -678,7 +710,7 @@ index 7fd3cab..66c3a6e 100644
  	XSync(dpy, False);
  	while (XCheckMaskEvent(dpy, EnterWindowMask, &ev));
  }
-@@ -1531,6 +1611,7 @@ scan(void)
+@@ -1531,6 +1603,7 @@ scan(void)
  	Window d1, d2, *wins = NULL;
  	XWindowAttributes wa;
  
@@ -686,7 +718,7 @@ index 7fd3cab..66c3a6e 100644
  	if (XQueryTree(dpy, root, &d1, &d2, &wins, &num)) {
  		for (i = 0; i < num; i++) {
  			if (!XGetWindowAttributes(dpy, wins[i], &wa)
-@@ -1549,6 +1630,14 @@ scan(void)
+@@ -1549,6 +1622,14 @@ scan(void)
  		if (wins)
  			XFree(wins);
  	}
@@ -701,7 +733,7 @@ index 7fd3cab..66c3a6e 100644
  }
  
  void
-@@ -1604,6 +1693,10 @@ sendevent(Client *c, Atom proto)
+@@ -1604,6 +1685,10 @@ sendevent(Client *c, Atom proto)
  void
  setfocus(Client *c)
  {
@@ -712,7 +744,7 @@ index 7fd3cab..66c3a6e 100644
  	if (!c->neverfocus) {
  		XSetInputFocus(dpy, c->win, RevertToPointerRoot, CurrentTime);
  		XChangeProperty(dpy, root, netatom[NetActiveWindow],
-@@ -1701,6 +1794,9 @@ setup(void)
+@@ -1701,6 +1786,9 @@ setup(void)
  	sa.sa_flags = SA_NOCLDSTOP | SA_NOCLDWAIT | SA_RESTART;
  	sa.sa_handler = SIG_IGN;
  	sigaction(SIGCHLD, &sa, NULL);
@@ -722,7 +754,7 @@ index 7fd3cab..66c3a6e 100644
  
  	/* clean up any zombies (inherited from .xinitrc etc) immediately */
  	while (waitpid(-1, NULL, WNOHANG) > 0);
-@@ -1731,6 +1827,10 @@ setup(void)
+@@ -1731,6 +1819,10 @@ setup(void)
  	netatom[NetWMWindowType] = XInternAtom(dpy, "_NET_WM_WINDOW_TYPE", False);
  	netatom[NetWMWindowTypeDialog] = XInternAtom(dpy, "_NET_WM_WINDOW_TYPE_DIALOG", False);
  	netatom[NetClientList] = XInternAtom(dpy, "_NET_CLIENT_LIST", False);
@@ -733,7 +765,7 @@ index 7fd3cab..66c3a6e 100644
  	/* init cursors */
  	cursor[CurNormal] = drw_cur_create(drw, XC_left_ptr);
  	cursor[CurResize] = drw_cur_create(drw, XC_sizing);
-@@ -1801,8 +1901,7 @@ spawn(const Arg *arg)
+@@ -1801,8 +1893,7 @@ spawn(const Arg *arg)
  {
  	struct sigaction sa;
  
@@ -743,7 +775,7 @@ index 7fd3cab..66c3a6e 100644
  	if (fork() == 0) {
  		if (dpy)
  			close(ConnectionNumber(dpy));
-@@ -1818,6 +1917,28 @@ spawn(const Arg *arg)
+@@ -1818,6 +1909,28 @@ spawn(const Arg *arg)
  	}
  }
  
@@ -772,7 +804,7 @@ index 7fd3cab..66c3a6e 100644
  void
  tag(const Arg *arg)
  {
-@@ -1900,7 +2021,7 @@ unfocus(Client *c, int setfocus)
+@@ -1900,7 +2013,7 @@ unfocus(Client *c, int setfocus)
  		return;
  	grabbuttons(c, 0);
  	XSetWindowBorder(dpy, c->win, scheme[SchemeNorm][ColBorder].pixel);
@@ -781,7 +813,7 @@ index 7fd3cab..66c3a6e 100644
  		XSetInputFocus(dpy, root, RevertToPointerRoot, CurrentTime);
  		XDeleteProperty(dpy, root, netatom[NetActiveWindow]);
  	}
-@@ -1912,6 +2033,8 @@ unmanage(Client *c, int destroyed)
+@@ -1912,6 +2025,8 @@ unmanage(Client *c, int destroyed)
  	Monitor *m = c->mon;
  	XWindowChanges wc;
  
@@ -790,7 +822,7 @@ index 7fd3cab..66c3a6e 100644
  	detach(c);
  	detachstack(c);
  	if (!destroyed) {
-@@ -1943,7 +2066,8 @@ unmapnotify(XEvent *e)
+@@ -1943,7 +2058,8 @@ unmapnotify(XEvent *e)
  			setclientstate(c, WithdrawnState);
  		else
  			unmanage(c, 0);
@@ -800,7 +832,7 @@ index 7fd3cab..66c3a6e 100644
  }
  
  void
-@@ -1979,6 +2103,7 @@ updatebarpos(Monitor *m)
+@@ -1979,6 +2095,7 @@ updatebarpos(Monitor *m)
  		m->wy = m->topbar ? m->wy + bh : m->wy;
  	} else
  		m->by = -bh;
@@ -808,35 +840,44 @@ index 7fd3cab..66c3a6e 100644
  }
  
  void
-@@ -2262,10 +2387,26 @@ xerrorstart(Display *dpy, XErrorEvent *ee)
+@@ -2262,12 +2379,30 @@ xerrorstart(Display *dpy, XErrorEvent *ee)
  void
  xrdb(const Arg *arg)
  {
 -  loadxrdb();
-+  Monitor *m;
-+  Client *c;
-   int i;
+-  int i;
+-  for (i = 0; i < LENGTH(colors); i++)
+-                scheme[i] = drw_scm_create(drw, colors[i], 3);
+-  focus(NULL);
+-  arrange(NULL);
++	Monitor *m;
++	Client *c;
++	int i;
 +
-+  loadxrdb();
-   for (i = 0; i < LENGTH(colors); i++)
-                 scheme[i] = drw_scm_create(drw, colors[i], 3);
-+  for (m = mons; m; m = m->next) {
-+    if (xmfact != lmfact) m->mfact = xmfact;
-+    if (xnmaster != lnmaster) m->nmaster = xnmaster;
-+    if (xgapinner != lgapinner) m->gappih = m->gappiv = xgapinner;
-+    if (xgapouter != lgapouter) m->gappoh = m->gappov = xgapouter;
-+    if (xborderpx != lborderpx)
-+      for (c = m->clients; c; c = c->next)
-+        if (!c->isfullscreen) {
-+          c->bw = xborderpx;
-+          XSetWindowBorderWidth(dpy, c->win, c->bw);
-+        }
-+  }
-+  lmfact = xmfact; lnmaster = xnmaster; lgapinner = xgapinner; lgapouter = xgapouter; lborderpx = xborderpx;
-   focus(NULL);
-   arrange(NULL);
++	loadxrdb();
++	for (i = 0; i < LENGTH(colors); i++) {
++		drw_scm_free(drw, scheme[i], 3);
++		scheme[i] = drw_scm_create(drw, colors[i], 3);
++	}
++	for (m = mons; m; m = m->next) {
++		if (xmfact != lmfact) m->mfact = xmfact;
++		if (xnmaster != lnmaster) m->nmaster = xnmaster;
++		if (xgapinner != lgapinner) m->gappih = m->gappiv = xgapinner;
++		if (xgapouter != lgapouter) m->gappoh = m->gappov = xgapouter;
++		if (xborderpx != lborderpx)
++			for (c = m->clients; c; c = c->next)
++				if (!c->isfullscreen) {
++					c->bw = xborderpx;
++					XSetWindowBorderWidth(dpy, c->win, c->bw);
++				}
++	}
++	lmfact = xmfact; lnmaster = xnmaster; lgapinner = xgapinner; lgapouter = xgapouter; lborderpx = xborderpx;
++	focus(NULL);
++	arrange(NULL);
  }
-@@ -2296,6 +2437,7 @@ main(int argc, char *argv[])
+ 
+ void
+@@ -2296,6 +2431,7 @@ main(int argc, char *argv[])
  	checkotherwm();
          XrmInitialize();
          loadxrdb();
@@ -844,7 +885,7 @@ index 7fd3cab..66c3a6e 100644
  	setup();
  #ifdef __OpenBSD__
  	if (pledge("stdio rpath proc exec", NULL) == -1)
-@@ -2305,5 +2447,7 @@ main(int argc, char *argv[])
+@@ -2305,5 +2441,7 @@ main(int argc, char *argv[])
  	run();
  	cleanup();
  	XCloseDisplay(dpy);

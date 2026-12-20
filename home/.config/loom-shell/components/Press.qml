@@ -1,5 +1,4 @@
 import QtQuick
-import qs.services
 
 // Makes its parent pressable by pointer and keyboard: Tab and the arrows reach it, Enter or Space presses it
 Item {

@@ -40,18 +40,11 @@ ColumnLayout {
   T { text: "Output device"; font.bold: true; Layout.topMargin: 6 }
   Repeater {
     model: sinks
-    Rectangle {
+    DeviceRow {
       required property var modelData
-      readonly property bool current: modelData === sink
-      Layout.fillWidth: true
-      implicitHeight: 28
-      radius: Theme.radius
-      color: current ? Theme.surface2 : Theme.surface
-      T {
-        anchors { left: parent.left; right: parent.right; leftMargin: 10; rightMargin: 10; verticalCenter: parent.verticalCenter }
-        text: (parent.current ? "󰄬  " : "    ") + (parent.modelData.description || parent.modelData.name)
-      }
-      Press { onActivated: Pipewire.preferredDefaultAudioSink = parent.modelData }
+      node: modelData
+      current: modelData === sink
+      onPicked: Pipewire.preferredDefaultAudioSink = modelData
     }
   }
 
