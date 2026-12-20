@@ -36,7 +36,7 @@ control center, launcher, notifications and Settings.<br/>
 <td width="50%" valign="top">
 
 #### Control center
-<img src="https://github.com/user-attachments/assets/a5df8d78-e362-42c4-968d-6a8e4824af1c" alt="Control center" width="100%" />
+<img src="https://github.com/user-attachments/assets/5353853e-5f49-4748-8288-e4d9a2baa165" alt="Control center" width="100%" />
 
 <kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>C</kbd>: toggles, audio, network, Bluetooth, media, notifications, calendar, weather, monitor, power.
 
@@ -54,7 +54,7 @@ control center, launcher, notifications and Settings.<br/>
 <td width="50%" valign="top">
 
 #### Launcher
-<img src="https://github.com/user-attachments/assets/3ee652f1-92bc-40ab-a530-88b47cf725d4" alt="Launcher" width="100%" />
+<img src="https://github.com/user-attachments/assets/e3350f42-285c-4c0d-9bbc-981c23422fe5" alt="Launcher" width="100%" />
 
 <kbd>Super</kbd> <kbd>D</kbd>: apps, windows, files, clipboard, keybinds and tools; a calculator too.
 
