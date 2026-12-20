@@ -140,29 +140,6 @@ if ask "Open pictures with feh, video and music with mpv, archives with File Rol
     set_default firefox.desktop application/pdf x-scheme-handler/mailto
 fi
 
-# Wallpapers
-if ask "Download my Wallpapers collections?" n; then
-    echo "==> Fetching Wallpapers..."
-    mkdir -p "$HOME/Pictures"
-    WALLPAPER_DIR="$HOME/Pictures/Wallpapers"
-
-    if [ -d "$WALLPAPER_DIR/.git" ]; then
-        echo ":: Wallpapers repository already exists. Pulling latest changes..."
-        git -C "$WALLPAPER_DIR" pull || echo "XXX [ERROR] Wallpapers pull failed; the rest goes on." >&2
-    elif [ ! -d "$WALLPAPER_DIR" ] || [ -z "$(ls -A "$WALLPAPER_DIR" 2>/dev/null)" ]; then
-        echo ":: Cloning from https://github.com/KabosuNeko/Wallpapers.git..."
-        if git clone --depth 1 https://github.com/KabosuNeko/Wallpapers.git "$WALLPAPER_DIR"; then
-            rm -rf "$WALLPAPER_DIR/.git" "$WALLPAPER_DIR/README.md"
-        else
-            echo "XXX [ERROR] Wallpapers download failed: run this again later, the rest goes on." >&2
-        fi
-    else
-        echo ":: Directory $WALLPAPER_DIR already exists and is not empty. Skipping clone."
-    fi
-else
-    echo ":: Skipping Wallpapers clone."
-fi
-
 # Firefox settings: YuzuFox (privacy, speed, uBlock) for every profile, system-wide; Loom adds only its look below
 if command -v yay >/dev/null 2>&1 && ask "Install YuzuFox (Firefox settings for every profile, from the AUR)?" n; then
     yay -S --needed --noconfirm yuzufox-git || echo "XXX [ERROR] YuzuFox failed to install; the rest goes on." >&2

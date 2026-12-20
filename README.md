@@ -132,7 +132,7 @@ cd ~/Loom && ./install.sh
 ```
 
 `install.sh` asks before each step: the XLibre repo and the packages in [`pkg.txt`](pkg.txt), laptop extras
-(gestures, 80% charge limit, asusctl), dotfiles via GNU Stow, default apps, wallpapers, YuzuFox, pywalfox and the Firefox theme,
+(gestures, 80% charge limit, asusctl), dotfiles via GNU Stow, default apps, YuzuFox, pywalfox and the Firefox theme,
 Maple Mono NF and the Bibata cursor, building dwm into `~/.local/bin` and slock (setuid root, needs sudo), dark mode
 and PipeWire. Nothing is installed without a yes. Log in on a TTY and run `startx`.
 
@@ -257,7 +257,6 @@ and `done.fish` the MIT notice at its top.
 
 <a href="https://github.com/KabosuNeko/mpv"><img src="https://img.shields.io/badge/mpv-config-691f69?style=for-the-badge&logo=mpv&logoColor=white" alt="mpv" /></a>
 <a href="https://github.com/KabosuNeko/YuzuFox"><img src="https://img.shields.io/badge/YuzuFox-Firefox-ff7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white" alt="YuzuFox" /></a>
-<a href="https://github.com/KabosuNeko/Wallpapers"><img src="https://img.shields.io/badge/Wallpapers-collection-e06c9f?style=for-the-badge&logo=googlephotos&logoColor=white" alt="Wallpapers" /></a>
 <a href="https://github.com/KabosuNeko/nvim"><img src="https://img.shields.io/badge/Neovim-config-57a143?style=for-the-badge&logo=neovim&logoColor=white" alt="Neovim" /></a>
 
 </div>
