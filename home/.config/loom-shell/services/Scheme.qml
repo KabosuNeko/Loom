@@ -5,7 +5,7 @@ import Quickshell.Io
 import "../lib/palette.js" as Lib
 
 // The session palette from pywal16's colours for the wallpaper (Lib.palette lifts them), or a fixed theme (Settings.s.theme):
-// the shell reads `colors`, dwm and X clients get *color0..15 (slock its slock.*) through xrdb, fish a colors.fish, kitty loom-colors.conf
+// the shell reads `colors`, dwm and X clients get *color0..15 (slock its slock.*) through xrdb, kitty loom-colors.conf, fish pywal16's colors.fish
 Singleton {
   id: root
 
@@ -13,8 +13,6 @@ Singleton {
   property string accent: ""
   readonly property var themes: Lib.themes
   readonly property string theme: Settings.s.theme
-  // a wallpaper being browsed: recolours the shell and Firefox, nothing else is written
-  property string preview: ""
   onThemeChanged: update()
   Connections {
     target: Settings.s
@@ -22,19 +20,19 @@ Singleton {
     function onBorderColorChanged() { root.update() }
   }
 
-  // pywal16 for the shown picture, in its own cache dir: ~/.cache/wal keeps the colours in use while previewing,
-  // and pywal caches each picture's colours there. One scan at a time (a stopped sh leaves its wal writing the file):
-  // a scan for a picture no longer shown is dropped, and the shown one scanned next.
-  readonly property string path: preview || Settings.s.wallpaper
+  // pywal16 for the wallpaper, in its own cache dir: a scan renders templates too, and only update() writes the ones apps read;
+  // pywal caches each picture's colours there. One scan at a time (a stopped sh leaves its wal writing the file):
+  // a scan for a picture no longer the wallpaper is dropped, and the current one scanned next.
+  readonly property string path: Settings.s.wallpaper
   property var scanned: []
   property string scanning: ""
   // Reversal's folder icons in the accent, as the icon theme "Reversal-Loom" (the rest comes from Reversal-dark);
   // written again only when the colours change: GTK rescans a theme folder whose time changed.
-  // Without Reversal nothing is written, and GTK falls back to Adwaita
+  // Without Reversal the theme is only its index: it hands every icon to Adwaita
   readonly property string folderScript: 'a=$1; shift; t="$HOME/.local/share/icons/Reversal-Loom"; s="$*"; '
-    + '[ -d "$a" ] && [ $# -gt 0 ] || exit 0; [ "$(cat "$t/shades" 2>/dev/null)" = "$s" ] && exit 0; e=; '
+    + '[ -d "$a" ] || s=none; [ "$(cat "$t/shades" 2>/dev/null)" = "$s" ] && exit 0; e=; '
     + 'while [ $# -ge 2 ]; do e="$e;s/$1/$2/gi"; shift 2; done; rm -rf "$t/scalable"; mkdir -p "$t/scalable/places"; '
-    + 'for f in "$a"/*.svg; do [ -e "$f" ] && sed "${e#;}" "$f" > "$t/scalable/places/${f##*/}"; done; '
+    + 'if [ -n "$e" ]; then for f in "$a"/*.svg; do [ -e "$f" ] && sed "${e#;}" "$f" > "$t/scalable/places/${f##*/}"; done; fi; '
     + 'printf "%s\\n" "[Icon Theme]" "Name=Reversal-Loom" "Comment=Reversal with folders in the wallpaper colours" "Inherits=Reversal-dark,Reversal,Adwaita,hicolor" '
     + '"Directories=scalable/places" "" "[scalable/places]" "Context=Places" "Size=128" "MinSize=8" "MaxSize=512" "Type=Scalable" > "$t/index.theme"; '
     + 'echo "$s" > "$t/shades"; touch "$t"'
@@ -76,34 +74,33 @@ Singleton {
     const wal = JSON.stringify({ wallpaper: Wallpaper.current, alpha: "100",
                                  special: { background: p[0], foreground: p[7], cursor: p[7] },
                                  colors: p.reduce((o, c, i) => (o["color" + i] = c, o), {}) }, null, 2)
-    // previewing: only Firefox follows (pywalfox reads one file); dropping wal.json makes the next real update
-    // render everything again, which puts the saved colours back after Esc
-    if (preview !== "") {
-      Quickshell.execDetached(["sh", "-c", 'command -v pywalfox >/dev/null || exit 0; rm -f ~/.cache/loom/wal.json; '
-                               + 'mkdir -p ~/.cache/wal && printf "%s\\n" "$1" > ~/.cache/wal/colors.json && pywalfox update', "sh", wal])
-      return
-    }
     Quickshell.execDetached(["sh", "-c", folderScript, "sh", "/usr/share/icons/Reversal/places/scalable"].concat(Lib.folderShades(accent)))
     const res = p.map((c, i) => "*color" + i + ": " + c).concat(["*background: " + p[0], "*foreground: " + p[7],
                                                                 "slock.init: " + p[0], "slock.input: " + accent, "slock.text: " + p[7],
                                                                 // always written: a merge never drops an older value
                                                                 "dwm.selbordercolor: " + (bc === "accent" ? accent : /^#[0-9a-f]{6}$/i.test(bc) ? bc : p[8])])
-    const fish = p.map((c, i) => "set color" + i + " '" + c + "'").concat(["set background '" + p[0] + "'", "set foreground '" + p[7] + "'"])
     const kitty = p.map((c, i) => "color" + i + " " + c).concat(["background " + p[0], "foreground " + p[7], "cursor " + p[7],
                                                               "selection_background " + accent, "selection_foreground " + p[0]])
     // kitty reloads its config on USR1 (safely, unlike st); only when the colours changed
     // xrdb only when it lacks one of these lines: every merge makes dwm reload its colours (and refocus)
     Quickshell.execDetached(["sh", "-c", 'mkdir -p ~/.cache/loom; x="$HOME/.cache/loom/xrdb"; printf "%s\\n" "$1" > "$x"; '
                              + '[ "$(xrdb -query | sed "s/:\t/: /" | grep -cxFf "$x")" = "$(wc -l < "$x")" ] || xrdb -merge "$x"; '
-                             + 'printf "%s\\n" "$2" > ~/.cache/loom/colors.fish; printf "@define-color accent_color %s;\\n" "$5" > ~/.cache/loom/gtk-accent.css; '
-                             + 'k="$HOME/.config/kitty/loom-colors.conf"; if [ "$(cat "$k" 2>/dev/null)" != "$3" ]; then '
-                             + 'mkdir -p "${k%/*}" && printf "%s\\n" "$3" > "$k" && pkill -USR1 -x kitty; fi; '
-                             + 'w="$HOME/.cache/loom/wal.json"; if [ "$(cat "$w" 2>/dev/null)" != "$4" ]; then printf "%s\n" "$4" > "$w"; '
+                             + 'a="$HOME/.cache/loom/gtk-accent.css"; g=; [ "$(cat "$a" 2>/dev/null)" = "@define-color accent_color $4;" ] || { printf "@define-color accent_color %s;\\n" "$4" > "$a"; g=1; }; '
+                             + 'k="$HOME/.config/kitty/loom-colors.conf"; if [ "$(cat "$k" 2>/dev/null)" != "$2" ]; then '
+                             + 'mkdir -p "${k%/*}" && printf "%s\\n" "$2" > "$k" && pkill -USR1 -x kitty; fi; '
+                             + 'w="$HOME/.cache/loom/wal.json"; if [ "$(cat "$w" 2>/dev/null)" != "$3" ]; then printf "%s\n" "$3" > "$w"; g=1; '
                              + 'if command -v wal >/dev/null; then wal -f "$w" -n -s -t -e -q; '
-                             // apps that read a theme only from their own folder, linked when the app is set up
+                             // pywal16's fish colours as universal variables: fish hands them to every open fish
+                             + '! command -v fish >/dev/null || fish -c "string replace \\"set \\" \\"set -U \\" < ~/.cache/wal/colors.fish | source"; '
+                             // apps that read a theme only from their own folder, once the app is set up; copied, not linked:
+                             // vesktop reloads a theme when its themes folder changes, and a link's target changes elsewhere
                              + 'for l in vesktop/themes/pywal-vencord.theme.css btop/themes/btopwal.theme; do d="$HOME/.config/${l%/*}"; '
-                             + '[ ! -d "${d%/*}" ] || { mkdir -p "$d" && ln -sf ~/.cache/wal/"${l##*/}" "$d/"; }; done; else mkdir -p ~/.cache/wal && cp "$w" ~/.cache/wal/colors.json; fi; '
-                             + '! command -v pywalfox >/dev/null || pywalfox update; fi',
-                             "sh", res.join("\n"), fish.join("\n"), kitty.join("\n"), wal, accent])
+                             + '[ ! -d "${d%/*}" ] || { mkdir -p "$d" && cp --remove-destination ~/.cache/wal/"${l##*/}" "$d/"; }; done; else mkdir -p ~/.cache/wal && cp "$w" ~/.cache/wal/colors.json; fi; '
+                             + '! command -v pywalfox >/dev/null || pywalfox update; fi; '
+                             // GTK rereads a theme only when its name changes: open apps (Thunar) recolour when xsettingsd
+                             // switches between two names for the same theme
+                             + '[ -z "$g" ] || { ln -sfn Loom "$HOME/.local/share/themes/Loom-b"; x="$HOME/.cache/loom/xsettingsd"; '
+                             + 'grep -q Loom-b "$x" 2>/dev/null && n=Loom || n=Loom-b; printf "Net/ThemeName \\"%s\\"\\n" "$n" > "$x"; pkill -HUP -x xsettingsd; }',
+                             "sh", res.join("\n"), kitty.join("\n"), wal, accent])
   }
 }

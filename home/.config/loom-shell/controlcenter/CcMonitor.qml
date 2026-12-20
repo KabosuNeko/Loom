@@ -78,7 +78,7 @@ GridLayout {
       width: parent.width * Math.max(0, Math.min(1, ratio))
       height: parent.height
       color: Theme.accent
-      Behavior on width { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+      Behavior on width { enabled: !Settings.s.reduceMotion; NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
     }
   }
 

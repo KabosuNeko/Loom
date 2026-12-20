@@ -250,7 +250,7 @@ else
 fi
 
 # Thunar as in Loom's screenshots: no menu bar (the ... button has it) or status bar, the path as buttons,
-# plain sidebar icons; gtk.css styles the rest. xfconf needs a session bus, which a tty install does not have
+# plain sidebar icons; the Loom GTK theme styles the rest. xfconf needs a session bus, which a tty install does not have
 if command -v thunar &>/dev/null && ask "Set Thunar to Loom's look (no menu bar or status bar, path as buttons)?" y; then
     thunar_set() {
         xfconf-query -c thunar -p /last-menubar-visible -n -t bool -s false

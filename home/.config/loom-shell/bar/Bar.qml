@@ -180,8 +180,8 @@ PanelWindow {
   Row {
     anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 6 }
     // faded, not hidden: hiding would leave the clock pill, which shows while its items do, hidden for good;
-    // the launcher's search field and the control center's title take its place too
-    opacity: Osd.shown || Panels.picker !== "" || Panels.ccOpen ? 0 : 1
+    // the launcher's search field and the control center's title take its place too, on the screen they open on
+    opacity: Osd.shown || (Panels.picker !== "" || Panels.ccOpen) && (bar.monitor?.focused ?? true) ? 0 : 1
     enabled: opacity === 1
     Behavior on opacity { enabled: !Settings.s.reduceMotion; NumberAnimation { duration: 150 } }
     spacing: 6

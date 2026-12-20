@@ -40,12 +40,10 @@ Singleton {
     onExited: root.thumbsMade++
   }
 
-  // paints the saved wallpaper, or `path` as a preview that Settings (and the palette) never see
-  function repaint(path) {
-    const p = path || current
-    if (p === "") return
+  function repaint() {
+    if (current === "") return
     error = ""
-    paint.command = ["feh", "--no-fehbg", "--bg-" + (fits.includes(Settings.s.wallpaperFit) ? Settings.s.wallpaperFit : "fill"), p]
+    paint.command = ["feh", "--no-fehbg", "--bg-" + (fits.includes(Settings.s.wallpaperFit) ? Settings.s.wallpaperFit : "fill"), current]
     paint.running = true
   }
 

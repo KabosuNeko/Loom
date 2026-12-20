@@ -18,7 +18,6 @@ Item {
   FocusRing {}
 
   Rectangle {
-    id: track
     anchors.verticalCenter: parent.verticalCenter
     width: parent.width
     height: 6

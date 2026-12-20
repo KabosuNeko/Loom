@@ -181,7 +181,7 @@ A Firefox profile's own `userChrome.css` was kept as `.bak` next to it; rename i
    restarts dwm in place. Windows keep their tags.
 3. **<kbd>Super</kbd> <kbd>/</kbd> lists every key**, read from dwm's `config.h` (the comment after a key is its description).
 4. **Updates**: the bar checks pacman, the AUR and this repo every 3 hours; `loom-update` pulls, restows and rebuilds.
-5. **Colours**: pick a wallpaper and everything recolours (Thunar's folder icons too: the icon theme Reversal-Loom is Reversal with its folders recoloured), or choose a preset theme in Settings > Appearance.
+5. **Colours**: pick a wallpaper and everything recolours, open GTK apps such as Thunar included (the GTK theme Loom; its folder icons too: the icon theme Reversal-Loom is Reversal with its folders recoloured), or choose a preset theme in Settings > Appearance.
 
 ## What's in the box
 
@@ -218,7 +218,7 @@ and loom-shell draws the bar and every panel from that. The trade is a Qt stack,
 | <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>P</kbd> | Power menu | <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>R</kbd> | Start / stop recording |
 | <kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>W</kbd> | Wallpaper picker | <kbd>Super</kbd> <kbd>Escape</kbd> | Rebuild and restart dwm |
 | <kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>W</kbd> | Random wallpaper | <kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Q</kbd> | Quit dwm (ends the session) |
-| <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>V</kbd> | Clipboard history | <kbd>Alt</kbd> <kbd>Tab</kbd> | Previous window (hold Alt, Tab on) |
+| <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>V</kbd> | Clipboard history (<kbd>Ctrl</kbd> <kbd>Delete</kbd> clears it) | <kbd>Alt</kbd> <kbd>Tab</kbd> | Previous window (hold Alt, Tab on) |
 | <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>F</kbd> | Find a file | <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>T</kbd> | Copy text from the screen (OCR) |
 | <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>U</kbd> | Emoji or any character by name (fcitx5) | <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>X</kbd> | Scan a QR code on the screen |
 | <kbd>Super</kbd> <kbd>Backspace</kbd> | Close the newest notification popup | <kbd>Ctrl</kbd> <kbd>W</kbd> in Open windows | Close the picked window |

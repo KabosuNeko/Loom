@@ -17,9 +17,10 @@ Singleton {
     return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0")
   }
 
-  // MPRIS does not push position: poll it only while something plays
+  // MPRIS does not push position: poll it only while something plays and the control center, which shows it, is open
   Timer {
-    running: root.player?.isPlaying ?? false
+    running: Panels.ccOpen && (root.player?.isPlaying ?? false)
+    triggeredOnStart: true
     interval: 1000
     repeat: true
     onTriggered: root.player.positionChanged()

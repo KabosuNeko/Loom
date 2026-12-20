@@ -71,7 +71,6 @@ ColumnLayout {
   Section { text: "Control center" }
   T { Layout.fillWidth: true; text: "The toggles on its Home page, in this order"; color: Theme.dim; size: -2 }
   Repeater {
-    id: tiles
     readonly property var all: [{ id: "wifi", name: "Wi-Fi" }, { id: "bluetooth", name: "Bluetooth" }, { id: "screenshot", name: "Screenshot" },
       { id: "night", name: "Night light" }, { id: "silent", name: "Silent" }, { id: "boost", name: "Boost" },
       { id: "awake", name: "Keep awake" }, { id: "record", name: "Record screen" }, { id: "mute", name: "Mute" }]

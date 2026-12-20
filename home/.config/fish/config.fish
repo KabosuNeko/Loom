@@ -1,49 +1,8 @@
-# loom-shell writes $foreground and $color0..15 from the wallpaper
-if test -f ~/.cache/loom/colors.fish
-    source ~/.cache/loom/colors.fish
-end
+# all of this is for a terminal; loom-shell runs fish -c to set the colours
+status is-interactive; or return
 
-if set -q foreground
-    set fish_color_normal $foreground
-    set fish_color_command $color4
-    set fish_color_keyword $color5
-    set fish_color_quote $color3
-    set fish_color_redirection $color6
-    set fish_color_end $color3
-    set fish_color_error $color1
-    set fish_color_param $color2
-    set fish_color_comment $color8
-    set fish_color_match --background=$color4
-    set fish_color_selection --background=$color8
-    set fish_color_search_match --background=$color8
-    set fish_color_history_current --bold
-    set fish_color_operator $color6
-    set fish_color_escape $color5
-    set fish_color_cwd $color4
-    set fish_color_cwd_root $color1
-    set fish_color_valid_path --underline
-    set fish_color_autosuggestion $color8
-    set fish_color_user $color2
-    set fish_color_host $color4
-    set fish_color_cancel $color1 --reverse
-    set fish_color_option $color3
-
-    set fish_pager_color_background $background
-    set fish_pager_color_completion $foreground
-    set fish_pager_color_description $color8
-    set fish_pager_color_prefix $color4
-    set fish_pager_color_progress $color8
-
-    set fish_pager_color_secondary_background $background
-    set fish_pager_color_secondary_completion $foreground
-    set fish_pager_color_secondary_description $color8
-    set fish_pager_color_secondary_prefix $color4
-
-    set fish_pager_color_selected_background --background=$color8
-    set fish_pager_color_selected_completion $foreground
-    set fish_pager_color_selected_description $color8
-    set fish_pager_color_selected_prefix $color4
-end
+# colours: pywal16's colors.fish, set as universal variables by loom-shell on each change, so every open fish
+# takes them at once
 
 function fish_greeting
     echo

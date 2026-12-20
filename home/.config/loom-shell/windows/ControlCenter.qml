@@ -49,9 +49,8 @@ PanelWindow {
     MouseArea { anchors.fill: parent }
 
     RowLayout {
-      id: header
-      anchors { fill: parent; leftMargin: 10; rightMargin: 3 }
-      spacing: 3
+      anchors { fill: parent; leftMargin: 10; rightMargin: 2 }
+      spacing: 2
       T {
         // the rail icon under the pointer names itself here
         text: (win.pages.find(p => p.id === rail.hovered) ?? win.page).name
@@ -61,10 +60,10 @@ PanelWindow {
       }
       // the Settings page of the same name, where there is one
       IconButton {
-        icon: "󰒓"; size: title.height - 6
+        icon: "󰒓"; size: title.height - 4
         onClicked: Panels.openSettings(["calendar", "weather"].includes(Panels.ccPage) ? "bar" : ["audio", "network", "bluetooth", "notifications", "power"].includes(Panels.ccPage) ? Panels.ccPage : undefined)
       }
-      IconButton { icon: "󰅖"; size: title.height - 6; onClicked: Panels.ccOpen = false }
+      IconButton { icon: "󰅖"; size: title.height - 4; onClicked: Panels.ccOpen = false }
     }
   }
 

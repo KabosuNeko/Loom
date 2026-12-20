@@ -67,6 +67,7 @@ PanelWindow {
         glyph: "󰈔", run: () => Quickshell.execDetached(["xdg-open", f]), send: grab(["send", f]) }))
     return []
   }
+  property string hoveredMode: ""
   function recent(id) { const i = Dwm.recent.indexOf(id); return i < 0 ? 1e9 : i }
   readonly property var modes: [
     { id: "apps", glyph: "󰀻", name: "Apps" }, { id: "windows", glyph: "󰖯", name: "Windows" },
@@ -76,7 +77,6 @@ PanelWindow {
   ]
   // "12*7" in the apps list: the answer first, Enter copies it
   readonly property var answer: mode === "apps" && Calc.looksLikeMath(search.text) ? Calc.calc(search.text) : null
-  // files come from plocate already matched: ranking them again by name would drop matches on the folder
   // a typed or pasted link: open it, or download it like Super+Shift+Y
   readonly property string link: mode === "apps" ? Link.link(search.text) : ""
   readonly property var linkItems: link === "" ? [] : (link.startsWith("magnet:") ? [] : [
@@ -85,6 +85,7 @@ PanelWindow {
   // "?words" searches the web, nothing else listed; text that matches nothing offers it too
   readonly property bool asked: mode === "apps" && search.text.startsWith("?")
   readonly property string query: (asked ? search.text.slice(1) : search.text).trim()
+  // files come from plocate already matched: ranking them again by name would drop matches on the folder
   readonly property var ranked: asked ? [] : mode === "files" ? all : Rank.rank(all, search.text, Settings.s.appUses)
   readonly property var webItems: mode === "apps" && answer === null && link === "" && query !== "" && ranked.length === 0
     ? [{ name: "Search the web for \"" + query + "\"", sub: Settings.s.searchUrl === "" ? "Firefox's search engine" : Settings.s.searchUrl.split("/")[2], glyph: "󰖟",
@@ -211,7 +212,12 @@ PanelWindow {
           radius: Theme.radius
           color: current ? Theme.accent : tabHover.hovered ? Theme.surface2 : "transparent"
           T { anchors.centerIn: parent; text: tab.modelData.glyph; color: tab.current ? Theme.bg : Theme.dim }
-          HoverHandler { id: tabHover; cursorShape: Qt.PointingHandCursor }
+          HoverHandler {
+            id: tabHover
+            cursorShape: Qt.PointingHandCursor
+            // the glyphs alone do not say which mode is which: the hovered one names itself where the count is
+            onHoveredChanged: win.hoveredMode = hovered ? tab.modelData.name : win.hoveredMode === tab.modelData.name ? "" : win.hoveredMode
+          }
           TapHandler { onTapped: Panels.picker = tab.modelData.id }
         }
       }
@@ -232,8 +238,11 @@ PanelWindow {
         Keys.onUpPressed: list.decrementCurrentIndex()
         Keys.onDownPressed: list.incrementCurrentIndex()
         Keys.onPressed: e => {
-          if (e.key !== Qt.Key_W || !(e.modifiers & Qt.ControlModifier)) return
-          win.items[list.currentIndex]?.close?.()
+          if (!(e.modifiers & Qt.ControlModifier)) return
+          if (e.key === Qt.Key_W) win.items[list.currentIndex]?.close?.()
+          // the history in view, so it is not wiped by a stray key
+          else if (e.key === Qt.Key_Delete && win.mode === "clipboard") Clipboard.wipe()
+          else return
           e.accepted = true
         }
         // Shift+Enter on a file sends it with croc
@@ -257,7 +266,7 @@ PanelWindow {
           color: Theme.dim
         }
       }
-      T { text: win.items.length + "/" + win.all.length; color: Theme.dim; size: -1 }
+      T { text: win.hoveredMode || win.items.length + "/" + win.all.length; color: Theme.dim; size: -1 }
     }
   }
 
@@ -309,7 +318,7 @@ PanelWindow {
           height: 22
           // an icon the theme lacks falls back to a glyph, not a missing-image checkerboard
           readonly property string iconSource: row.modelData.icon && Settings.s.launcherIcons ? Quickshell.iconPath(row.modelData.icon, true) : ""
-          IconImage { anchors.fill: parent; visible: lead.iconSource !== ""; source: lead.iconSource }
+          IconImage { implicitSize: lead.width; visible: lead.iconSource !== ""; source: lead.iconSource }
           T {
             anchors.centerIn: parent
             visible: lead.iconSource === ""
@@ -331,7 +340,7 @@ PanelWindow {
     T {
       id: keys
       anchors { bottom: parent.bottom; right: parent.right; margins: 10 }
-      text: ({ files: "⇧↵ send   ↵ open", windows: "^W close window   ↵ go to", clipboard: "↵ copy", keybinds: "" }[win.mode] ?? "↵ open") + "   ⇥ mode   ↑↓ move   esc close"
+      text: ({ files: "⇧↵ send   ↵ open", windows: "^W close window   ↵ go to", clipboard: "^⌦ clear all   ↵ copy", keybinds: "" }[win.mode] ?? "↵ open") + "   ⇥ mode   ↑↓ move   esc close"
       color: Theme.dim
       size: -2
     }

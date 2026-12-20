@@ -6,34 +6,24 @@ import qs.components
 import qs.services
 
 // Super+Ctrl+W: a strip of wallpapers along the bottom, the chosen one large in the middle.
-// Left/Right browse and preview it on the desktop, Enter sets it, typing filters, Esc puts the old one back.
+// Left/Right browse and set it as browsing pauses, Enter keeps it, typing filters, Esc puts the old one back.
 PanelWindow {
   id: win
 
   property string filter: ""
-  // the path painted as a preview, "" while the saved wallpaper shows
-  property string previewing: ""
+  // the wallpaper when the picker opened: every way out but Enter (Esc, a click outside, Super+Ctrl+W again) puts it back
+  property string was: ""
 
   function close() { Panels.wallpaperOpen = false }
-  // every way out (Esc, a click outside, Super+Ctrl+W again) puts a picture that was only previewed back
   Connections {
     target: Panels
-    function onWallpaperOpenChanged() {
-      if (Panels.wallpaperOpen) return
-      if (win.previewing !== "") Wallpaper.repaint()
-      win.previewing = ""
-      Scheme.preview = ""
-    }
+    function onWallpaperOpenChanged() { if (!Panels.wallpaperOpen && win.was !== "") Wallpaper.apply(win.was) }
   }
   function choose() {
     if (strip.currentIndex < 0) return
-    const p = folder.get(strip.currentIndex, "filePath")
-    // the scan already holds this picture's colours, so nothing would re-run: write them out now
-    const shown = Scheme.preview === p
-    Wallpaper.apply(p)
-    previewing = ""
+    Wallpaper.apply(folder.get(strip.currentIndex, "filePath"))
+    was = Wallpaper.current
     close()
-    if (shown) Scheme.update()
   }
 
   anchors { top: true; bottom: true; left: true; right: true }
@@ -41,7 +31,7 @@ PanelWindow {
   color: "transparent"
   focusable: true
 
-  Component.onCompleted: Wallpaper.makeThumbs()
+  Component.onCompleted: { was = Wallpaper.current; Wallpaper.makeThumbs() }
 
   MouseArea { anchors.fill: parent; onClicked: win.close() }
 
@@ -55,17 +45,11 @@ PanelWindow {
     onStatusChanged: if (status === FolderListModel.Ready) strip.currentIndex = Math.max(0, indexOf("file://" + Wallpaper.current.split("/").map(encodeURIComponent).join("/")))
   }
 
-  // a preview once browsing pauses: feh on a 4K picture is not instant
+  // set once browsing pauses: feh on a 4K picture, and pywal, are not instant
   Timer {
-    id: preview
+    id: browse
     interval: 250
-    onTriggered: {
-      const p = strip.currentIndex >= 0 ? folder.get(strip.currentIndex, "filePath") : ""
-      if (p === "" || p === (win.previewing || Wallpaper.current)) return
-      win.previewing = p === Wallpaper.current ? "" : p
-      Wallpaper.repaint(p)
-      Scheme.preview = win.previewing
-    }
+    onTriggered: if (strip.currentIndex >= 0) Wallpaper.apply(folder.get(strip.currentIndex, "filePath"))
   }
 
   Rectangle {
@@ -97,7 +81,7 @@ PanelWindow {
         preferredHighlightBegin: width / 2 - 170
         preferredHighlightEnd: width / 2 + 170
         highlightMoveDuration: Settings.s.reduceMotion ? 0 : 180
-        onCurrentIndexChanged: preview.restart()
+        onCurrentIndexChanged: browse.restart()
 
         Keys.onEscapePressed: win.close()
         Keys.onReturnPressed: win.choose()

@@ -12,12 +12,17 @@ PanelWindow {
   exclusionMode: ExclusionMode.Ignore
   implicitWidth: Settings.s.popupWidth
   implicitHeight: Math.max(1, column.implicitHeight)
+  // shrinks with the toasts sliding up, not before them: those would be cut off below the window
+  Behavior on implicitHeight { enabled: !Settings.s.reduceMotion; NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
   color: "transparent"
 
   Column {
     id: column
     width: parent.width
     spacing: 6
+    // a new toast fades in, the others slide to make room or close the gap
+    add: Transition { enabled: !Settings.s.reduceMotion; NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 140 } }
+    move: Transition { enabled: !Settings.s.reduceMotion; NumberAnimation { property: "y"; duration: 140; easing.type: Easing.OutCubic } }
 
     Repeater {
       // by identity: a plain array would rebuild every toast, and restart its time, with each new one
@@ -50,19 +55,23 @@ PanelWindow {
         }
 
         HoverHandler { id: hover }
-        // critical ones stay until clicked, the one under the pointer until it leaves
+        // critical ones stay until clicked, the one under the pointer until it leaves; a toast that times out fades first
+        property bool leaving: false
+        opacity: leaving ? 0 : 1
+        Behavior on opacity { enabled: !Settings.s.reduceMotion; NumberAnimation { duration: 140 } }
         Timer {
           id: expiry
-          running: toast.modelData.urgency !== NotificationUrgency.Critical && !hover.hovered
+          running: !toast.leaving && toast.modelData.urgency !== NotificationUrgency.Critical && !hover.hovered
           interval: Settings.s.popupSeconds * 1000
-          onTriggered: Notifs.hidePopup(toast.modelData)
+          onTriggered: toast.leaving = true
         }
+        Timer { running: toast.leaving; interval: Settings.s.reduceMotion ? 1 : 140; onTriggered: Notifs.hidePopup(toast.modelData) }
 
         // new text starts the time again
         Connections {
           target: toast.modelData
-          function onSummaryChanged() { if (expiry.running) expiry.restart() }
-          function onBodyChanged() { if (expiry.running) expiry.restart() }
+          function onSummaryChanged() { toast.leaving = false; if (expiry.running) expiry.restart() }
+          function onBodyChanged() { toast.leaving = false; if (expiry.running) expiry.restart() }
         }
 
         TapHandler {

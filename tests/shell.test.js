@@ -251,6 +251,10 @@ console.log("display replay: ok")
   assert.strictEqual(fs.statSync(out + "/index.theme").mtimeMs, t, "same colours: nothing written")
   run(...folderShades("#e0789f"))
   assert.notStrictEqual(fs.statSync(out + "/index.theme").mtimeMs, t, "new colours: written again")
+  // no Reversal: only the index, which hands every icon to Adwaita
+  execFileSync("sh", ["-c", script, "sh", home + "/none", ...sh], { env: { HOME: home, PATH: "/usr/bin:/bin" } })
+  assert.match(fs.readFileSync(out + "/index.theme", "utf8"), /Adwaita/)
+  assert.deepStrictEqual(fs.readdirSync(out + "/scalable/places"), [], "no Reversal: no icons of its own")
   fs.rmSync(home, { recursive: true })
 }
 console.log("folder icons: ok")

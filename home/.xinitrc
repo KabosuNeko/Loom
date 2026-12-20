@@ -23,6 +23,11 @@ fi
 # settings (opacity, shadows, blur) into a copy of picom.conf; use it once it exists.
 p="$HOME/.local/state/loom-shell/picom.conf"
 if [ -f "$p" ]; then picom --config "$p" & else picom & fi
+# open GTK apps take new colours when the shell switches the theme name xsettingsd publishes
+x="$HOME/.cache/loom/xsettingsd"
+mkdir -p "${x%/*}"
+[ -f "$x" ] || echo 'Net/ThemeName "Loom"' > "$x"
+command -v xsettingsd >/dev/null && xsettingsd -c "$x" &
 # Loom's Quickshell shell (~/.config/loom-shell): bar, panels, wallpaper and palette, and it
 # applies Settings (keyboard, pointer, screen blanking, displays, dwm layout) on start
 qs -n -d -p "$HOME/.config/loom-shell" &

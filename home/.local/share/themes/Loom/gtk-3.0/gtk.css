@@ -1,6 +1,9 @@
-@import url("../../.cache/wal/gtk-colors");
+/* A GTK3 theme, not ~/.config/gtk-3.0/gtk.css: GTK reads that file once per app, a theme again whenever
+   xsettingsd switches its name (Loom, Loom-b), so open apps take new colours. Paths are relative to this file */
+@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained-dark.css");
+@import url("../../../../../.cache/wal/gtk-colors");
 /* the shell's own accent (a preset theme or one picked in Settings), which pywal's colours do not carry */
-@import url("../../.cache/loom/gtk-accent.css");
+@import url("../../../../../.cache/loom/gtk-accent.css");
 
 /* Thunar in the shell's style: square, flat, the accent only on what is picked.
    Text on the accent is the background colour, so it stays readable on light and dark accents. */
@@ -64,6 +67,13 @@
     background-color: transparent;
     -GtkTreeView-vertical-separator: 18px;
     -GtkTreeView-horizontal-separator: 12px;
+}
+
+/* the focus ring in the accent; it also makes these views redraw on a new accent: GTK redraws a view only when
+   its own style changes, and a selected row's colour belongs to the row */
+.thunar treeview,
+.thunar iconview {
+    outline-color: @accent_color;
 }
 
 .thunar .sidebar treeview row:hover {

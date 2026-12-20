@@ -102,7 +102,7 @@ ColumnLayout {
           height: 2 + Math.pow(v, 0.7) * (wave.height - 2)
           color: Theme.accent
           opacity: 0.45 + v * 0.55
-          Behavior on height { NumberAnimation { duration: 60 } }
+          Behavior on height { enabled: !Settings.s.reduceMotion; NumberAnimation { duration: 60 } }
         }
       }
     }
