@@ -1,0 +1,16 @@
+#!/bin/sh
+# Every check, for local use and CI. Stops at the first failure.
+set -eu
+cd "$(dirname "$0")/.."
+
+sh tests/lint-shell.sh        # qmlformat syntax + duplicate bindings: a live shell refuses to reload on these
+node tests/shell.test.js      # lib/ JS, pages and IPC named by keys and buttons exist
+node tests/dwm.test.js        # dwm.js, battery.js, layouts in sync with config.def.h
+sh tests/patches.test.sh      # Suckless patches still match the tree
+sh tests/autostart.test.sh
+sh tests/term.test.sh         # loom-term's flags per terminal
+sh tests/settings.test.sh     # a settings.json that does not parse is never overwritten (runs qs offscreen)
+sh tests/display.test.sh      # leaving Settings > Display before Keep reverts; Keep saves what was applied (qs offscreen)
+sh tests/capture.test.sh      # screenshots and recordings never overwrite an earlier file
+shellcheck -S warning -e SC1090 install.sh home/.local/bin/* home/.xinitrc tests/*.sh
+echo "all checks passed"

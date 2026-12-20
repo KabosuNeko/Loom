@@ -15,15 +15,6 @@ jobs:
         with:
           fetch-depth: 0 # patches.test.sh rebuilds dwm from upstream commit 5c30898
       - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
-      - run: sh tests/lint-shell.sh
-      - run: node tests/shell.test.js
-      - run: node tests/dwm.test.js
-      - run: sh tests/patches.test.sh
-      - run: sh tests/autostart.test.sh
-      - run: sh tests/term.test.sh
-      - run: sh tests/settings.test.sh
-      - run: sh tests/display.test.sh
-      - run: sh tests/capture.test.sh
-      - run: shellcheck -S warning -e SC1090 install.sh home/.local/bin/* home/.xinitrc tests/*.sh
+      - run: sh tests/all.sh
       - run: make -C Suckless/dwm
       - run: make -C Suckless/slock

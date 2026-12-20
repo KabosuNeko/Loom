@@ -53,17 +53,10 @@ Where a change goes:
 Run from the repo root before saying something is done:
 
 ```
-sh tests/lint-shell.sh        # qmlformat syntax + duplicate bindings: a live shell refuses to reload on these
-node tests/shell.test.js      # lib/ JS, pages and IPC named by keys and buttons exist
-node tests/dwm.test.js        # dwm.js, battery.js, layouts in sync with config.def.h
-sh tests/patches.test.sh      # Suckless patches still match the tree
-sh tests/autostart.test.sh
-sh tests/term.test.sh         # loom-term's flags per terminal
-sh tests/settings.test.sh     # a settings.json that does not parse is never overwritten (runs qs offscreen)
-sh tests/display.test.sh      # leaving Settings > Display before Keep reverts; Keep saves what was applied (qs offscreen)
-sh tests/capture.test.sh      # screenshots and recordings never overwrite an earlier file
-shellcheck <changed shell scripts>
+sh tests/all.sh        # every check CI runs, except building dwm and slock; stops at the first failure
 ```
+
+A new test goes in `tests/all.sh`, which is the only list: CI calls it too.
 
 The live shell hot-reloads every saved file (~/.config/loom-shell is this folder). After a change, read its log
 (`/run/user/$(id -u)/quickshell/by-pid/$(pgrep -x qs | head -1)/log.log`; not the newest log, which an offscreen test run may own) for ERROR lines, and look at UI changes:
