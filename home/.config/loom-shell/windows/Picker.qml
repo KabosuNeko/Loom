@@ -47,7 +47,8 @@ PanelWindow {
           // execute() ignores Terminal=true: a TUI app (anpan, futon) would start with no terminal and quit
           run: () => a.runInTerminal ? Quickshell.execDetached([win.term].concat(a.command)) : a.execute() })).concat(tools.filter(t => !(t.key === "loom:audio" && win.anpan)))
     if (mode === "clipboard")
-      return Clipboard.history.map(h => ({ name: h.text.split("\n")[0], glyph: "󰅍", run: () => Quickshell.clipboardText = h.text }))
+      return Clipboard.history.map(h => ({ name: h.text.split("\n")[0], glyph: "󰅍", run: () => Quickshell.clipboardText = h.text,
+        remove: () => Clipboard.remove(h.text) }))
     if (mode === "keybinds")
       return Parse.parseKeys(lines.join("\n")).map(k => ({ name: k.keys, detail: k.action, glyph: "󰌌", run: () => {} }))
     if (mode === "repos")
@@ -108,6 +109,10 @@ PanelWindow {
     const i = modes.findIndex(m => m.id === mode)
     // switch in place: reopening the window would replay its entrance on every Tab
     Panels.picker = modes[(i + d + modes.length) % modes.length].id
+  }
+  function clearClipboard() {
+    Clipboard.wipe()
+    Quickshell.execDetached(["notify-send", "-a", "Loom", "-i", "edit-clear", "Clipboard history cleared"])
   }
   function pick(item) {
     Panels.picker = ""
@@ -238,10 +243,11 @@ PanelWindow {
         Keys.onUpPressed: list.decrementCurrentIndex()
         Keys.onDownPressed: list.incrementCurrentIndex()
         Keys.onPressed: e => {
-          if (!(e.modifiers & Qt.ControlModifier)) return
-          if (e.key === Qt.Key_W) win.items[list.currentIndex]?.close?.()
+          const it = win.items[list.currentIndex]
+          if (e.key === Qt.Key_W && e.modifiers & Qt.ControlModifier) it?.close?.()
           // the history in view, so it is not wiped by a stray key
-          else if (e.key === Qt.Key_Delete && win.mode === "clipboard") Clipboard.wipe()
+          else if (e.key === Qt.Key_Delete && e.modifiers & Qt.ControlModifier && win.mode === "clipboard") win.clearClipboard()
+          else if (e.key === Qt.Key_Delete && e.modifiers & Qt.ShiftModifier) it?.remove?.()
           else return
           e.accepted = true
         }
@@ -328,19 +334,38 @@ PanelWindow {
           }
         }
         Column {
-          anchors { left: lead.right; leftMargin: 12; right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+          anchors { left: lead.right; leftMargin: 12; right: trash.visible ? trash.left : parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
           T { width: parent.width; text: row.modelData.name; font.bold: row.current }
           T { width: parent.width; visible: row.second !== ""; text: row.second; color: Theme.dim; size: -3 }
         }
         HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
         TapHandler { onTapped: win.pick(row.modelData) }
+        // an entry that can go (clipboard history): on the row under the pointer or picked
+        T {
+          id: trash
+          anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+          visible: row.modelData.remove !== undefined && (hover.hovered || row.current)
+          text: "󰆴"
+          color: trashArea.containsMouse ? Theme.danger : Theme.dim
+          // a MouseArea, not a TapHandler: it keeps the click from the row, which would copy and close
+          MouseArea { id: trashArea; anchors { fill: parent; margins: -8 } hoverEnabled: true; onClicked: row.modelData.remove() }
+        }
       }
     }
 
     T {
+      anchors { bottom: parent.bottom; left: parent.left; margins: 10 }
+      visible: win.mode === "clipboard" && Clipboard.history.length > 0
+      text: "󰆴 Clear all (^⌦)"
+      color: clearHover.hovered ? Theme.danger : Theme.dim
+      size: -2
+      HoverHandler { id: clearHover; cursorShape: Qt.PointingHandCursor }
+      TapHandler { onTapped: win.clearClipboard() }
+    }
+    T {
       id: keys
       anchors { bottom: parent.bottom; right: parent.right; margins: 10 }
-      text: ({ files: "⇧↵ send   ↵ open", windows: "^W close window   ↵ go to", clipboard: "^⌦ clear all   ↵ copy", keybinds: "" }[win.mode] ?? "↵ open") + "   ⇥ mode   ↑↓ move   esc close"
+      text: ({ files: "⇧↵ send   ↵ open", windows: "^W close window   ↵ go to", clipboard: "⇧⌦ remove   ↵ copy", keybinds: "" }[win.mode] ?? "↵ open") + "   ⇥ mode   ↑↓ move   esc close"
       color: Theme.dim
       size: -2
     }

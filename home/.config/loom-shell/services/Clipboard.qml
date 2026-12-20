@@ -11,6 +11,7 @@ Singleton {
   property var history: []
 
   function wipe() { history = [] }
+  function remove(text) { history = history.filter(h => h.text !== text) }
 
   Connections {
     target: Settings.s
