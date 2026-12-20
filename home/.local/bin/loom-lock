@@ -1,15 +1,21 @@
-#!/bin/sh
+#!/bin/bash
 # slock, then suspend if the screen is still locked after suspendMinutes (Settings > Power); 0 never
 set -u
 m=$(sed -n 's/^ *"suspendMinutes": *\([0-9]*\).*/\1/p' "$HOME/.local/state/loom-shell/settings.json" 2>/dev/null | head -n1)
-slock &
+# xss-lock -l: suspend is held back while anything keeps this open
+release() { [ -z "${XSS_SLEEP_LOCK_FD:-}" ] || exec {XSS_SLEEP_LOCK_FD}<&-; }
+# an open menu holds the keyboard and slock gives up with 1 after 0.6 s: again until it locks, or X is gone
+(release; while slock; [ $? -eq 1 ] && xset q >/dev/null 2>&1; do sleep 1; done) &
 lock=$!
 timer=
 if [ "${m:-0}" -gt 0 ]; then
   # pgrep, not kill -0: slock runs as nobody, so a signal to it is refused
-  (sleep "$((m * 60))" && pgrep -x slock >/dev/null && systemctl suspend) &
+  (release; sleep "$((m * 60))" && pgrep -x slock >/dev/null && systemctl suspend) &
   timer=$!
 fi
+# slock has the screen well within this
+sleep 1
+release
 wait "$lock"
 [ -n "$timer" ] && kill "$timer" 2>/dev/null
 exit 0

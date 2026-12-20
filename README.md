@@ -212,7 +212,7 @@ and loom-shell draws the bar and every panel from that. The trade is a Qt stack,
 | <kbd>Super</kbd> <kbd>B</kbd> / <kbd>E</kbd> | Firefox / Thunar | <kbd>Super</kbd> <kbd>P</kbd> | Colour picker |
 | <kbd>Super</kbd> <kbd>D</kbd> | Launcher | <kbd>Super</kbd> <kbd>`</kbd> | Scratchpad terminal |
 | <kbd>Super</kbd> <kbd>W</kbd> | Open windows | <kbd>Super</kbd> <kbd>F</kbd> | Fullscreen |
-| <kbd>Super</kbd> <kbd>/</kbd> | Keybinds | <kbd>Super</kbd> <kbd>Q</kbd> | Close (twice: kill) |
+| <kbd>Super</kbd> <kbd>/</kbd> | Keybinds | <kbd>Super</kbd> <kbd>Q</kbd> | Close (again after 2 s: kill) |
 | <kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>C</kbd> | Control center | <kbd>Print</kbd> / <kbd>Super</kbd> <kbd>S</kbd> | Screenshot a region |
 | <kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>S</kbd> | Settings | <kbd>Ctrl</kbd> <kbd>Print</kbd> | Screenshot all screens |
 | <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>P</kbd> | Power menu | <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>R</kbd> | Start / stop recording |

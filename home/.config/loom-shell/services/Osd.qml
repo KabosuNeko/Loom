@@ -27,6 +27,12 @@ Singleton {
     return audio?.muted ? "󰝟" : audio?.volume < 0.34 ? "󰕿" : audio?.volume < 0.67 ? "󰖀" : "󰕾"
   }
 
+  // up to the loudest Settings > Audio allows
+  function stepVolume(d) {
+    const a = sink?.audio
+    if (a) a.volume = Math.max(0, Math.min(Settings.s.volumeMax / 100, a.volume + d))
+  }
+
   function showVolume() {
     if (!armed || !sink?.audio) return
     const a = sink.audio

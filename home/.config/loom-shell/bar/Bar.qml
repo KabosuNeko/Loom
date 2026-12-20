@@ -373,7 +373,7 @@ PanelWindow {
         icon: Osd.volumeGlyph(audio)
         value: audio ? Math.round(audio.volume * 100) + "%" : ""
         onClicked: mouse => mouse.button === Qt.RightButton ? Panels.toggle("audio") : audio.muted = !audio.muted
-        onWheel: delta => audio.volume = Math.max(0, Math.min(Settings.s.volumeMax / 100, audio.volume + (delta > 0 ? 0.05 : -0.05)))
+        onWheel: delta => Osd.stepVolume(delta > 0 ? 0.05 : -0.05)
       }
       Label {
         visible: Osd.brightnessLevel >= 0 && Settings.shown("brightness")

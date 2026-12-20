@@ -106,7 +106,7 @@ static const Key keys[] = {
 	{ MODKEY|ControlMask,           XK_w,      spawn,          LOOM("wallpaper", "toggle") }, /* Wallpaper picker */
 	{ MODKEY|ControlMask|ShiftMask, XK_w,      spawn,          LOOM("wallpaper", "random") }, /* Random wallpaper */
 	/* media, volume and brightness; the shell's OSD follows PipeWire, brightness asks for it */
-	{ 0, XF86XK_AudioRaiseVolume,              spawn,          SHCMD("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 2%+") }, /* Volume up */
+	{ 0, XF86XK_AudioRaiseVolume,              spawn,          LOOM("osd", "volumeUp") }, /* Volume up */
 	{ 0, XF86XK_AudioLowerVolume,              spawn,          SHCMD("wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-") }, /* Volume down */
 	{ 0, XF86XK_AudioMute,                     spawn,          SHCMD("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle") }, /* Mute */
 	{ 0, XF86XK_AudioMicMute,                  spawn,          SHCMD("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle") }, /* Mute the microphone */
@@ -146,7 +146,7 @@ static const Key keys[] = {
 	{ MODKEY|ShiftMask,             XK_l,      setcfact,       {.f = -0.25} }, /* Shorter window in the stack */
 	{ MODKEY|ShiftMask,             XK_o,      setcfact,       {.f =  0.00} }, /* Window back to its normal height */
 	{ MODKEY,                       XK_z,      zoom,           {0} }, /* Swap with the master window */
-	{ MODKEY,                       XK_q,      killclient,     {0} }, /* Close the window (twice: kill) */
+	{ MODKEY,                       XK_q,      killclient,     {0} }, /* Close the window (again after 2 s: kill the app) */
 	{ MODKEY,                       XK_Tab,    view,           {0} }, /* Back to the previous tag */
 	/* gaps */
 	{ MODKEY|Mod1Mask,              XK_u,      incrgaps,       {.i = +1 } }, /* All gaps wider */

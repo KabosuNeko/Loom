@@ -119,6 +119,7 @@ ShellRoot {
   IpcHandler {
     target: "osd"
     function brightness(): void { Osd.brightness() }
+    function volumeUp(): void { Osd.stepVolume(0.02) }
   }
 
   IpcHandler {

@@ -207,6 +207,7 @@ static void grabbuttons(Client *c, int focused);
 static void grabkeys(void);
 static void incnmaster(const Arg *arg);
 static void keypress(XEvent *e);
+static void keyrelease(XEvent *e);
 static void killclient(const Arg *arg);
 static void loadxrdb(void);
 static void manage(Window w, XWindowAttributes *wa);
@@ -292,6 +293,7 @@ static void (*handler[LASTEvent]) (XEvent *) = {
 	[Expose] = expose,
 	[FocusIn] = focusin,
 	[KeyPress] = keypress,
+	[KeyRelease] = keyrelease,
 	[MappingNotify] = mappingnotify,
 	[MapRequest] = maprequest,
 	[MotionNotify] = motionnotify,
@@ -303,6 +305,10 @@ static int running = 1;
 /* SIGHUP: leave run() and exec dwm again (loom-dwm-apply); scan() then restores client tags */
 static volatile sig_atomic_t restart = 0;
 static int scanning = 0;
+/* a held key repeats as a release and a press with the same time */
+static Time released;
+static int repeated = 0;
+static Window asked; /* the window killclient last asked to close */
 static Cur *cursor[CurLast];
 static Clr **scheme;
 static Display *dpy;
@@ -1085,6 +1091,7 @@ keypress(XEvent *e)
 	XKeyEvent *ev;
 
 	ev = &e->xkey;
+	repeated = ev->time == released;
 	keysym = XKeycodeToKeysym(dpy, (KeyCode)ev->keycode, 0);
 	for (i = 0; i < LENGTH(keys); i++)
 		if (keysym == keys[i].keysym
@@ -1094,16 +1101,25 @@ keypress(XEvent *e)
 }
 
 void
+keyrelease(XEvent *e)
+{
+	released = e->xkey.time;
+}
+
+void
 killclient(const Arg *arg)
 {
-	/* a window that ignored the first close request is killed by the second */
-	static Window asked;
+	/* a window still open 2 s after a close request is killed by the next press, its whole app with it */
 	static time_t askedat;
+	time_t now = time(NULL);
 
-	if (!selmon->sel)
+	if (!selmon->sel || repeated)
 		return;
-	if ((selmon->sel->win == asked && time(NULL) - askedat < 10)
-	|| !sendevent(selmon->sel, wmatom[WMDelete])) {
+	if (selmon->sel->win != asked || now - askedat >= 10) {
+		asked = selmon->sel->win;
+		askedat = now;
+	}
+	if (now - askedat >= 2 || !sendevent(selmon->sel, wmatom[WMDelete])) {
 		asked = None;
 		XGrabServer(dpy);
 		XSetErrorHandler(xerrordummy);
@@ -1112,9 +1128,6 @@ killclient(const Arg *arg)
 		XSync(dpy, False);
 		XSetErrorHandler(xerror);
 		XUngrabServer(dpy);
-	} else {
-		asked = selmon->sel->win;
-		askedat = time(NULL);
 	}
 }
 
@@ -2020,6 +2033,8 @@ unmanage(Client *c, int destroyed)
 	Monitor *m = c->mon;
 	XWindowChanges wc;
 
+	if (c->win == asked)
+		asked = None; /* X gives the id to a later window */
 	detach(c);
 	detachstack(c);
 	if (!destroyed) {

@@ -23,7 +23,8 @@ ColumnLayout {
   Repeater {
     model: [
       [
-        { id: "lock", icon: "󰌾", name: "Lock", cmd: [Quickshell.env("HOME") + "/.local/bin/loom-lock"] },
+        // through xss-lock, the only one to start loom-lock: a second would wait and lock again after the unlock
+        { id: "lock", icon: "󰌾", name: "Lock", cmd: ["loginctl", "lock-session"] },
         { id: "suspend", icon: "󰤄", name: "Suspend", cmd: ["systemctl", "suspend"] }
       ],
       [
