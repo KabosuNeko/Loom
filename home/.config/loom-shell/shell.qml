@@ -46,7 +46,12 @@ ShellRoot {
   Timer {
     id: batteryAct
     interval: 60000
-    onTriggered: if (root.battery?.state === UPowerDeviceState.Discharging) Quickshell.execDetached(["systemctl", Settings.s.batteryAction])
+    onTriggered: {
+      if (root.battery?.state !== UPowerDeviceState.Discharging) return
+      Quickshell.execDetached(["systemctl", Settings.s.batteryAction])
+      // woken without a charger: warn and act again
+      root.batteryWarnedAt = 101
+    }
   }
   Connections {
     target: root.battery

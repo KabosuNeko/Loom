@@ -1,2 +1,5 @@
 # loom-shell is linked as one folder by loom-link: new files show up without a restow
 ^/\.config/loom-shell$
+# copied once by loom-link: Settings writes the picked font, icons and cursor into them
+^/\.config/gtk-3\.0/settings\.ini$
+^/\.config/qt6ct/qt6ct\.conf$

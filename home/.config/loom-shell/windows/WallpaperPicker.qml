@@ -17,7 +17,11 @@ PanelWindow {
   function close() { Panels.wallpaperOpen = false }
   Connections {
     target: Panels
-    function onWallpaperOpenChanged() { if (!Panels.wallpaperOpen && win.was !== "") Wallpaper.apply(win.was) }
+    function onWallpaperOpenChanged() {
+      if (Panels.wallpaperOpen) return
+      browse.stop()
+      if (win.was !== "") Wallpaper.apply(win.was)
+    }
   }
   function choose() {
     if (strip.currentIndex < 0) return
@@ -42,7 +46,12 @@ PanelWindow {
     caseSensitive: false
     showDirs: false
     // start on the wallpaper in use
-    onStatusChanged: if (status === FolderListModel.Ready) strip.currentIndex = Math.max(0, indexOf("file://" + Wallpaper.current.split("/").map(encodeURIComponent).join("/")))
+    onStatusChanged: {
+      if (status !== FolderListModel.Ready) return
+      strip.currentIndex = count > 0 ? Math.max(0, indexOf("file://" + Wallpaper.current.split("/").map(encodeURIComponent).join("/"))) : -1
+      // a filter can put another picture at the same index
+      if (win.filter !== "") browse.restart()
+    }
   }
 
   // set once browsing pauses: feh on a 4K picture, and pywal, are not instant

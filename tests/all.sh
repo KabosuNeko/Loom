@@ -11,6 +11,7 @@ sh tests/autostart.test.sh
 sh tests/term.test.sh         # loom-term's flags per terminal
 sh tests/settings.test.sh     # a settings.json that does not parse is never overwritten (runs qs offscreen)
 sh tests/display.test.sh      # leaving Settings > Display before Keep reverts; Keep saves what was applied (qs offscreen)
+sh tests/link.test.sh         # the files Settings writes are copies: a picked font leaves the repo clean
 sh tests/capture.test.sh      # screenshots and recordings never overwrite an earlier file
 shellcheck -S warning -e SC1090 install.sh home/.local/bin/* home/.xinitrc tests/*.sh
 echo "all checks passed"

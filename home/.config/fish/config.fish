@@ -102,8 +102,11 @@ if type -q eza
     alias lt='eza -aT --color=always --group-directories-first --icons'
 end
 
-if not pgrep -u (whoami) ssh-agent >/dev/null
-    eval (ssh-agent -c) >/dev/null
+# 2: no agent answers; openssh's user socket has a fixed address, so every login finds the same one
+ssh-add -l >/dev/null 2>&1
+if test $status -eq 2
+    set -gx SSH_AUTH_SOCK $XDG_RUNTIME_DIR/ssh-agent.socket
+    systemctl --user start ssh-agent.socket
 end
 
 ssh-add -l >/dev/null 2>&1

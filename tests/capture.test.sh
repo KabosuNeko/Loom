@@ -1,5 +1,6 @@
 #!/bin/sh
-# sh tests/capture.test.sh: a file name without a time in it never overwrites an earlier screenshot or recording
+# sh tests/capture.test.sh: a file name without a time in it never overwrites an earlier screenshot or recording; a failed
+# screenshot says so
 set -eu
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
 mkdir -p "$t/home/.local/state/loom-shell" "$t/bin"
@@ -14,4 +15,9 @@ run screenshot full; run screenshot full; run screenshot full
 run recorder; run recorder
 [ "$(cd "$t/home/Pictures/Screenshots" && echo *)" = "same-2.png same-3.png same.png" ] || { echo "capture: a screenshot was overwritten"; exit 1; }
 [ "$(cd "$t/home/Videos" && echo *)" = "same-2.mp4 same.mp4" ] || { echo "capture: a recording was overwritten"; exit 1; }
+
+printf '#!/bin/sh\necho "$*" >> "%s/notes"\n' "$t" > "$t/bin/notify-send"
+echo 'shot_dir=/dev/null/no' > "$t/home/.local/state/loom-shell/capture"
+run screenshot full
+grep -q "Screenshot failed" "$t/notes" || { echo "capture: a failed screenshot says nothing"; exit 1; }
 echo "capture: ok"

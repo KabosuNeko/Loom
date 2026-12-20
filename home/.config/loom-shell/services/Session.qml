@@ -49,14 +49,14 @@ Singleton {
   function applyDpi() { sh('printf "Xft.dpi: %s\\n" "$1" | xrdb -merge', s.dpi) }
 
   function applyCursor() {
-    if (s.cursorTheme === "") return
-    sh('printf "%s\\n" "Xcursor.theme: $1" "Xcursor.size: $2" | xrdb -merge', s.cursorTheme, s.cursorSize)
+    // no theme picked: .Xresources' own stands
+    sh('printf "%s\\n" "Xcursor.size: $1" ${2:+"Xcursor.theme: $2"} | xrdb -merge', s.cursorSize, s.cursorTheme)
   }
 
   // GTK reads settings.ini at start: new apps get the icons, cursor and font. Only on a change in
-  // Settings, never at startup: until one is picked, the stowed file's own values stand
+  // Settings, never at startup: until one is picked, the file's own values stand
   function applyGtk() {
-    const keys = { "gtk-icon-theme-name": s.iconTheme, "gtk-cursor-theme-name": s.cursorTheme,
+    const keys = { "gtk-icon-theme-name": s.iconTheme, "gtk-cursor-theme-name": s.cursorTheme, "gtk-cursor-theme-size": s.cursorSize,
                    "gtk-font-name": s.font === "" ? "" : s.font + " " + s.fontSize }
     const pairs = []
     for (const k in keys)

@@ -28,7 +28,7 @@ Singleton {
   property string scanning: ""
   // pywal's answer is cached for the last picture: a login reuses it while the picture is unchanged
   readonly property string scanScript: 'f="$HOME/.cache/loom/scan.json"; mkdir -p "${f%/*}"; '
-    + 'if [ -s "$f" ] && [ "$(head -n1 "$f")" = "$1" ] && [ "$f" -nt "$1" ]; then tail -n +2 "$f"; exit 0; fi; '
+    + 'if [ -s "$f" ] && [ "$(head -n1 "$f")" = "$1" ] && [ -z "$(find "$1" -cnewer "$f")" ]; then tail -n +2 "$f"; exit 0; fi; '
     + 'export PYWAL_CACHE_DIR="$HOME/.cache/loom/wal-scan"; '
     + 'wal -i "$1" -n -s -t -e -q >/dev/null 2>&1 || exit 0; '
     + '{ printf "%s\\n" "$1"; cat "$PYWAL_CACHE_DIR/colors.json"; } > "$f.tmp" && mv "$f.tmp" "$f" && tail -n +2 "$f"'

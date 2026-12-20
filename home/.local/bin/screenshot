@@ -10,6 +10,7 @@ for cmd in maim xclip notify-send; do
 done
 
 dir="" name="%Y%m%d_%H%M%S" format=png delay=0 cursor=false clip=true note=true
+trap '[ $? -eq 0 ] || notify-send -u critical "Screenshot failed" "Folder: $dir"' EXIT
 # key=value lines written by the shell; matched by name, never run
 while IFS= read -r line; do
     case ${line%%=*} in
@@ -57,6 +58,7 @@ else
     maim "$@" -g "$geometry" "$file"
 fi
 
-[ "$clip" = true ] && xclip -selection clipboard -t "image/$([ "$format" = jpg ] && echo jpeg || echo png)" -i "$file"
+[ "$clip" = true ] && { xclip -selection clipboard -t "image/$([ "$format" = jpg ] && echo jpeg || echo png)" -i "$file" \
+    || notify-send -u critical "Screenshot saved, not copied" "${file##*/}"; }
 [ "$note" = true ] && notify-send -i "$file" "Screenshot saved" "${file##*/}"
 exit 0

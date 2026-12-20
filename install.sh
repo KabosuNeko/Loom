@@ -120,6 +120,10 @@ if ask "Deploy dotfiles via GNU Stow (symlinks)?" n; then
     cd "$DOTDIR"
     if stow --restow --no-folding -t "$HOME" home; then
         "$DOTDIR/home/.local/bin/loom-link"
+        for f in gtk-3.0/settings.ini qt6ct/qt6ct.conf; do
+            cmp -s "home/.config/$f" "$HOME/.config/$f" \
+                || echo ":: Kept your own ~/.config/$f: for Loom's look, merge in $DOTDIR/home/.config/$f."
+        done
         echo ":: Stow deployment complete."
     else
         echo "XXX [ERROR] Stow deployment failed." >&2

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Link ~/.config/loom-shell to the repo this script is in: install.sh and loom-update run it after stow.
+# What stow leaves out (home/.stow-local-ignore): install.sh and loom-update run this after it.
 set -eu
 repo=$(cd "$(dirname "$(readlink -f "$0")")/../../.." && pwd)
 # the shell as one folder link (stow ignores it), so files added to the repo show up without a restow;
@@ -8,3 +8,10 @@ s="$HOME/.config/loom-shell"
 if [ -d "$s" ] && [ ! -L "$s" ]; then find "$s" -type l -delete; find "$s" -depth -type d -empty -delete; fi
 if [ -e "$s" ] && [ ! -L "$s" ]; then echo "$s holds files of its own: move them, then run this again." >&2; exit 1; fi
 ln -sfn "$(realpath --relative-to="$HOME/.config" "$repo/home/.config/loom-shell")" "$s"
+# files Settings writes to are copies, or a picked font would be an uncommitted change that stops loom-update
+for f in gtk-3.0/settings.ini qt6ct/qt6ct.conf; do
+	src="$repo/home/.config/$f" dst="$HOME/.config/$f"
+	[ -e "$dst" ] && [ "$(readlink -f "$dst")" != "$src" ] && continue
+	mkdir -p "${dst%/*}"
+	cp --remove-destination "$src" "$dst"
+done
