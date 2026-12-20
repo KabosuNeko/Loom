@@ -1,6 +1,8 @@
 #!/bin/sh
 
 # set before anything starts: apps opened from the shell, dwm, autostart and D-Bus all inherit these
+# qs, the shell's command, is in ~/.local/bin (loom-link builds it)
+export PATH="$HOME/.local/bin:$PATH"
 # fcitx5 for Vietnamese and other input methods (kitty speaks its ibus protocol)
 if command -v fcitx5 >/dev/null; then
     export GTK_IM_MODULE=fcitx QT_IM_MODULE=fcitx SDL_IM_MODULE=fcitx XMODIFIERS=@im=fcitx GLFW_IM_MODULE=ibus
@@ -28,7 +30,7 @@ x="$HOME/.cache/loom/xsettingsd"
 mkdir -p "${x%/*}"
 [ -f "$x" ] || echo 'Net/ThemeName "Loom"' > "$x"
 command -v xsettingsd >/dev/null && xsettingsd -c "$x" &
-# Loom's Quickshell shell (~/.config/loom-shell): bar, panels, wallpaper and palette, and it
+# Loom's shell (~/.config/loom-shell): bar, panels, wallpaper and palette, and it
 # applies Settings (keyboard, pointer, screen blanking, displays, dwm layout) on start
 qs -n -d -p "$HOME/.config/loom-shell" &
 # GUI password prompts for apps asking polkit for root

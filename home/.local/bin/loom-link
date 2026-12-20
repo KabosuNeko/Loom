@@ -15,3 +15,8 @@ for f in gtk-3.0/settings.ini qt6ct/qt6ct.conf; do
 	mkdir -p "${dst%/*}"
 	cp --remove-destination "$src" "$dst"
 done
+# dux-qt-runtime is only a library: this is the command that runs it, and the shell. Without the package the rest still links
+mkdir -p "$HOME/.local/bin"
+printf '%s\n' '#include <dux-qt-runtime/dux_qt_runtime.h>' 'int main(int argc, char **argv) { return dqr_main(argc, argv); }' |
+	cc -O2 -x c - -o "$HOME/.local/bin/qs" -ldux-qt-runtime ||
+	echo "qs, the shell's command, was not built: install dux-qt-runtime, then run loom-link" >&2

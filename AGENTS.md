@@ -1,8 +1,9 @@
 # AGENTS.md
 
 Loom is an Arch Linux desktop: dwm 6.8 (patched) on X11 (XLibre), slock, and loom-shell, a Quickshell (QML)
-shell for the bar, panels, launcher and settings. Read this before changing anything; README.md says what
-the parts do for a user.
+shell for the bar, panels, launcher and settings. The shell runs on dux-qt-runtime, a Quickshell fork with the same
+QML and IPC; that is only a library, so `loom-link` builds the command everything calls, `~/.local/bin/qs`.
+Read this before changing anything; README.md says what the parts do for a user.
 
 ## The rule
 

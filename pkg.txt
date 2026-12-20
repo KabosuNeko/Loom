@@ -12,8 +12,10 @@ libxinerama
 xorg-xinit
 kitty
 
-# the shell (Quickshell) and the X tools it drives; its Network, Bluetooth and Power pages talk to the daemons
-quickshell
+# the shell's runtime (a Quickshell fork; loom-link builds its command, qs), svg icons for it, and the X tools the
+#   shell drives; its Network, Bluetooth and Power pages talk to the daemons
+dux-qt-runtime
+qt6-svg
 networkmanager
 bluez
 power-profiles-daemon

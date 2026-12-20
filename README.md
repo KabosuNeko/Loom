@@ -151,7 +151,7 @@ sudo pacman -Syu xlibre-meta
 
 yay -S --needed $(grep -v '^#' pkg.txt | grep -v '^$')
 stow --restow --no-folding -t ~ home          # stow -D -t ~ home removes the links
-ln -sfn ../Loom/home/.config/loom-shell ~/.config/loom-shell   # the shell as one folder (stow skips it)
+home/.local/bin/loom-link                     # the shell as one folder, its command qs, GTK and Qt settings
 make -C Suckless/dwm clean install PREFIX="$HOME/.local"
 make -C Suckless/slock clean all && sudo make -C Suckless/slock install
 ```
@@ -163,7 +163,7 @@ make -C Suckless/slock clean all && sudo make -C Suckless/slock install
 
 ```bash
 cd ~/Loom
-stow -D -t ~ home && rm ~/.config/loom-shell                  # dotfiles and the shell
+stow -D -t ~ home && rm ~/.config/loom-shell ~/.local/bin/qs  # dotfiles and the shell
 make -C Suckless/dwm uninstall PREFIX="$HOME/.local"
 sudo make -C Suckless/slock uninstall
 find ~/.mozilla/firefox ~/.config/mozilla/firefox -lname "$HOME/Loom/firefox/*" -delete 2>/dev/null   # Firefox theme
@@ -188,7 +188,7 @@ A Firefox profile's own `userChrome.css` was kept as `.bak` next to it; rename i
 | Part | Job |
 |---|---|
 | **dwm** | Tiling window manager: 6.8 with 5 suckless.org patches and Loom's own `dock.c`, 13 layouts |
-| **loom-shell** | Bar, control center, launcher, notifications, OSD, wallpaper picker, Settings (Quickshell, QML) |
+| **loom-shell** | Bar, control center, launcher, notifications, OSD, wallpaper picker, Settings (QML on dux-qt-runtime) |
 | **slock** | Lock screen, Loom's own drawing |
 | **picom** | Compositor: blur, shadows, rounded corners, fading |
 | **pywal16** | Palette from the wallpaper, and templates for GTK, Qt, nvim, btop, vesktop |
@@ -196,13 +196,15 @@ A Firefox profile's own `userChrome.css` was kept as `.bak` next to it; rename i
 | **fish** | Shell, with short commands that expand as you type: `i` install, `r` remove, `s` search, `u` update, `cl` clean up, `gcl` clone, `v` nvim |
 | **fcitx5, touchegg** | Input methods, touchpad gestures |
 
-Memory, measured on a session up for hours: dwm 11 MiB, loom-shell about 290 MiB, picom about 80 MiB.
+Memory (RSS) in use: dwm 11 MiB, loom-shell about 120 MiB once every panel has been opened, picom about 70 MiB.
 
 ## Why Quickshell
 
 dwm's own bar is tag numbers and a line of text; everything else would be another patch to carry across dwm
 releases. Here dwm stays small: one patch, `dock.c`, publishes its state and takes commands through X properties,
-and loom-shell draws the bar and every panel from that. The trade is a Qt stack, which is most of the memory above.
+and loom-shell draws the bar and every panel from that. The trade is a Qt stack, which is most of the memory above:
+so the shell runs on dux-qt-runtime, a Quickshell fork that takes the same QML and gives memory back once a panel
+closes: after 60 rounds of opening and closing them it rests at about a third of what Quickshell keeps.
 
 ## Keys
 
@@ -238,7 +240,8 @@ password and Caps Lock warnings, in the palette's colours.
 ## Credits
 
 [suckless](https://suckless.org) for dwm and slock, and the authors of the dwm patches above;
-[Quickshell](https://quickshell.org) for the shell; [pywal16](https://github.com/eylles/pywal16) and
+[Quickshell](https://quickshell.org) and its fork [dux-qt-runtime](https://github.com/duxlabs-dev/dux-qt-runtime)
+for the shell; [pywal16](https://github.com/eylles/pywal16) and
 [pywalfox](https://github.com/Frewacom/pywalfox) for the colours; [Reversal](https://github.com/yeyushengfan258/Reversal-icon-theme) for the icons; [XLibre](https://github.com/X11Libre/xserver) for X11.
 
 ## Hacking

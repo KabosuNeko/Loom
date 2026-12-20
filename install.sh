@@ -129,7 +129,7 @@ if ask "Deploy dotfiles via GNU Stow (symlinks)?" n; then
         echo "XXX [ERROR] Stow deployment failed." >&2
         exit 1
     fi
-    echo ":: Later: loom-update pulls, restows and rebuilds; cd $DOTDIR && stow -D -t \$HOME home and rm ~/.config/loom-shell remove the links."
+    echo ":: Later: loom-update pulls, restows and rebuilds; cd $DOTDIR && stow -D -t \$HOME home and rm ~/.config/loom-shell ~/.local/bin/qs remove it."
 else
     echo ":: Skipping dotfiles deployment."
 fi
