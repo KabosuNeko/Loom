@@ -7,7 +7,7 @@ import qs.services
 ColumnLayout {
   id: page
   readonly property var adapter: Bluetooth.defaultAdapter
-  readonly property var devices: adapter ? adapter.devices.values.slice().sort((a, b) => (b.connected - a.connected) || (b.paired - a.paired)) : []
+  readonly property var devices: adapter?.enabled ? adapter.devices.values.slice().sort((a, b) => (b.connected - a.connected) || (b.paired - a.paired)) : []
   spacing: 8
   // a paired device is unpaired on a second click within 3 s
   property var forgetting: null
@@ -37,7 +37,8 @@ ColumnLayout {
     }
   }
 
-  T { visible: page.adapter === null; text: "No Bluetooth adapter"; color: Theme.dim }
+  // BlueZ refuses to connect, pair or forget while the adapter is off, so nothing is listed then
+  T { visible: !page.adapter?.enabled; text: page.adapter ? "Bluetooth is off" : "No Bluetooth adapter"; color: Theme.dim }
 
   ListView {
     // the arrows walk the rows' buttons (nav.js), not the list's own current item

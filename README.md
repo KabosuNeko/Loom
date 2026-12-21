@@ -10,7 +10,7 @@
   <img src="https://img.shields.io/badge/Arch_Linux-1793D1?style=for-the-badge&logo=archlinux&logoColor=white" alt="Arch Linux" />
   <img src="https://img.shields.io/badge/dwm-6.8-5ec8e5?style=for-the-badge&logo=suckless&logoColor=white" alt="dwm 6.8" />
   <img src="https://img.shields.io/badge/X11-XLibre-f2b134?style=for-the-badge&logo=xdotorg&logoColor=black" alt="XLibre" />
-  <img src="https://img.shields.io/badge/Quickshell-QML-41cd52?style=for-the-badge&logo=qt&logoColor=white" alt="Quickshell" />
+  <img src="https://img.shields.io/badge/dux--qt--runtime-QML-41cd52?style=for-the-badge&logo=qt&logoColor=white" alt="dux-qt-runtime" />
   <img src="https://img.shields.io/badge/pywal16-colours-e06c9f?style=for-the-badge&logo=python&logoColor=white" alt="pywal16" />
 </p>
 <p>
@@ -19,7 +19,7 @@
   <img src="https://img.shields.io/github/stars/KabosuNeko/Loom?style=flat-square&color=f2b134" alt="stars" />
 </p>
 
-An Arch Linux desktop: patched **dwm** on X11, **slock**, and **loom-shell**, a Quickshell shell for the bar,
+An Arch Linux desktop: patched **dwm** on X11, **slock**, and **loom-shell**, a QML shell for the bar,
 control center, launcher, notifications and Settings.<br/>
 **Every colour follows the wallpaper.**
 
@@ -198,7 +198,7 @@ A Firefox profile's own `userChrome.css` was kept as `.bak` next to it; rename i
 
 Memory (RSS) in use: dwm 11 MiB, loom-shell about 120 MiB once every panel has been opened, picom about 70 MiB.
 
-## Why Quickshell
+## Why a QML shell
 
 dwm's own bar is tag numbers and a line of text; everything else would be another patch to carry across dwm
 releases. Here dwm stays small: one patch, `dock.c`, publishes its state and takes commands through X properties,

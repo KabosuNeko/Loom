@@ -1,5 +1,7 @@
 //@ pragma UseQApplication
-// tray menus (right click) are platform menus: they need a QApplication
+//@ pragma Env QS_NO_RELOAD_POPUP=1
+// tray menus (right click) are platform menus: they need a QApplication;
+// the "reloaded" popup refuses every IPC call, so every shortcut, for as long as the pointer rests on it
 import QtQuick
 import Quickshell
 import Quickshell.Io
