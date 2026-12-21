@@ -2,6 +2,7 @@
 # What stow leaves out (home/.stow-local-ignore): install.sh and loom-update run this after it.
 set -eu
 repo=$(cd "$(dirname "$(readlink -f "$0")")/../../.." && pwd)
+mkdir -p "$HOME/.config" "$HOME/.local/bin"
 # the shell as one folder link (stow ignores it), so files added to the repo show up without a restow;
 # an older install's folder of per-file links is cleared first, anything else in it is left alone
 s="$HOME/.config/loom-shell"
@@ -16,7 +17,6 @@ for f in gtk-3.0/settings.ini qt6ct/qt6ct.conf; do
 	cp --remove-destination "$src" "$dst"
 done
 # dux-qt-runtime is only a library: this is the command that runs it, and the shell. Without the package the rest still links
-mkdir -p "$HOME/.local/bin"
 printf '%s\n' '#include <dux-qt-runtime/dux_qt_runtime.h>' 'int main(int argc, char **argv) { return dqr_main(argc, argv); }' |
 	cc -O2 -x c - -o "$HOME/.local/bin/qs" -ldux-qt-runtime ||
 	echo "qs, the shell's command, was not built: install dux-qt-runtime, then run loom-link" >&2
