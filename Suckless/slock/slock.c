@@ -18,7 +18,10 @@
 #include <stdint.h>
 #include <time.h>
 #include <spawn.h>
+#include <sys/socket.h>
 #include <sys/types.h>
+#include <sys/wait.h>
+#include <X11/cursorfont.h>
 #include <X11/extensions/Xrandr.h>
 #include <X11/keysym.h>
 #include <X11/Xlib.h>
@@ -31,6 +34,7 @@
 #include "arg.h"
 #include "util.h"
 
+#define POINTERMASK (ButtonPressMask | ButtonReleaseMask | PointerMotionMask)
 #define LIMIT(x, lo, hi) ((x) < (lo) ? (lo) : (x) > (hi) ? (hi) : (x))
 
 char *argv0;
@@ -55,7 +59,25 @@ struct lock {
 
 /* the clock and the password line; no font means no text, never a failed lock */
 static XftFont *timefont, *datefont, *hintfont;
-static XftColor textcolor, dimcolor, inputcolor, failedcolor;
+static XftColor textcolor, dimcolor, inputcolor, failedcolor, bgcolor, cardcolor;
+static Cursor hidden, arrow;
+
+/* the power buttons: what each says at rest, when it asks for a second press, and once sent */
+#define BUTTONW 210
+#define BUTTONH 44
+#define BUTTONGAP 12
+enum { REST, ASK, SENT };
+static const char *labels[][3] = {
+	{ "󰜉  Reboot", "󰜉  Reboot?", "󰜉  Rebooting..." },
+	{ "󰐥  Shutdown", "󰐥  Shutdown?", "󰐥  Shutting down..." },
+};
+static char *powercmds[][3] = {
+	{ "/usr/bin/systemctl", "reboot", NULL },
+	{ "/usr/bin/systemctl", "poweroff", NULL },
+};
+#define NBUTTONS ((int)(sizeof(labels) / sizeof(labels[0])))
+/* tabbed: chosen with Tab, not the pointer; only then does Enter press it */
+static int selected = -1, tabbed, pressed = REST;
 
 struct xrandr {
 	int active;
@@ -143,6 +165,81 @@ gethash(void)
 	return hash;
 }
 
+/* A child that runs the power commands as the caller: slock itself becomes nobody, whom logind refuses.
+ * Forked before the password hash is read. Returns the socket that takes a button's index; closing it ends the child. */
+static int
+powerhelper(void)
+{
+	extern char **environ;
+	int fd[2];
+	unsigned char i;
+	pid_t pid;
+
+	if (socketpair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0, fd) < 0)
+		die("slock: socketpair: %s\n", strerror(errno));
+	if ((pid = fork()) < 0)
+		die("slock: fork: %s\n", strerror(errno));
+	if (pid) {
+		close(fd[1]);
+		return fd[0];
+	}
+	close(fd[0]);
+	if (setuid(getuid()) < 0)
+		_exit(1);
+	while (read(fd[1], &i, 1) == 1)
+		if (i < NBUTTONS && !posix_spawn(&pid, powercmds[i][0], NULL, NULL, powercmds[i], environ))
+			waitpid(pid, NULL, 0);
+	_exit(0);
+}
+
+static void
+selectbutton(int i, int bytab)
+{
+	if (i != selected)
+		pressed = REST;
+	selected = i;
+	tabbed = bytab;
+}
+
+/* the first press asks, the second sends */
+static void
+pressbutton(int fd)
+{
+	unsigned char i = selected;
+
+	if (selected < 0 || pressed == SENT)
+		return;
+	/* no SIGPIPE when the helper is gone: a dead slock is an unlocked screen */
+	if (pressed == ASK && send(fd, &i, 1, MSG_NOSIGNAL) != 1)
+		pressed = REST;
+	else
+		pressed++;
+}
+
+/* the top left corner of button i on a w x h screen, under the lines draw() centres */
+static void
+buttonpos(int w, int h, int i, int *x, int *y)
+{
+	*x = (w - NBUTTONS * BUTTONW - (NBUTTONS - 1) * BUTTONGAP) / 2 + i * (BUTTONW + BUTTONGAP);
+	*y = h / 2 + 38 + datefont->height + 2 * hintfont->height + 40;
+}
+
+/* the button at a point, or -1; without fonts none is drawn */
+static int
+buttonat(int w, int h, int px, int py)
+{
+	int i, x, y;
+
+	if (!timefont || !datefont || !hintfont)
+		return -1;
+	for (i = 0; i < NBUTTONS; i++) {
+		buttonpos(w, h, i, &x, &y);
+		if (px >= x && px < x + BUTTONW && py >= y && py < y + BUTTONH)
+			return i;
+	}
+	return -1;
+}
+
 /* 1 when X has something to read, 0 at the turn of the minute */
 static int
 waitx(Display *dpy)
@@ -161,8 +258,25 @@ centre(Display *dpy, struct lock *lock, XftFont *f, XftColor *c, int w, int y, c
 	XftDrawStringUtf8(lock->draw, c, f, (w - e.xOff) / 2, y, (FcChar8 *)t, strlen(t));
 }
 
+static void
+drawbutton(struct lock *lock, Display *dpy, int w, int h, int i)
+{
+	const char *t = labels[i][i == selected ? pressed : REST];
+	int x, y, on = i == selected && pressed != REST;
+	XGlyphInfo e;
+
+	buttonpos(w, h, i, &x, &y);
+	if (i == selected)
+		XftDrawRect(lock->draw, &inputcolor, x - 1, y - 1, BUTTONW + 2, BUTTONH + 2);
+	if (!on)
+		XftDrawRect(lock->draw, &cardcolor, x, y, BUTTONW, BUTTONH);
+	XftTextExtentsUtf8(dpy, hintfont, (FcChar8 *)t, strlen(t), &e);
+	XftDrawStringUtf8(lock->draw, on ? &bgcolor : &textcolor, hintfont, x + (BUTTONW - e.xOff) / 2,
+	                  y + (BUTTONH + hintfont->ascent - hintfont->descent) / 2, (FcChar8 *)t, strlen(t));
+}
+
 /* the lock screen: wallpaper, time and date, then a dot per typed character (16 at most),
- * "Wrong password" after a failure or a hint when empty, and a Caps Lock warning.
+ * "Wrong password" after a failure or a hint when empty, a Caps Lock warning and the power buttons.
  * state is INIT, INPUT or FAILED.
  * shortcut: centred on the whole X screen, so it straddles two side-by-side monitors; use XRRGetMonitors to centre on each. */
 static void
@@ -220,6 +334,8 @@ draw(Display *dpy, struct lock *lock, unsigned int len, int state, int caps)
 		}
 		if (caps)
 			centre(dpy, lock, hintfont, &failedcolor, w, mid + hintfont->height + 14, "Caps Lock is on");
+		for (i = 0; i < NBUTTONS; i++)
+			drawbutton(lock, dpy, w, h, i);
 	}
 	XCopyArea(dpy, lock->buf, lock->win, gc, 0, 0, w, h, 0, 0);
 	XFlush(dpy);
@@ -327,34 +443,40 @@ background(Display *dpy, struct lock *lock)
 
 static void
 readpw(Display *dpy, struct xrandr *rr, struct lock **locks, int nscreens,
-       const char *hash)
+       const char *hash, int powerfd)
 {
 	XRRScreenChangeNotifyEvent *rre;
 	char buf[32], passwd[256], *inputhash;
-	int num, screen, running, failure;
+	int num, screen, running, failure, held, pointer, i;
 	unsigned int len, color, caps;
 	KeySym ksym;
 	XEvent ev;
 
 	len = 0;
 	running = 1;
-	failure = 0;
+	failure = held = pointer = 0;
 	color = INIT;
 	caps = 0;
 	XkbGetIndicatorState(dpy, XkbUseCoreKbd, &caps);
 	caps &= 1;
+	/* a held key then repeats without releases, so holding Enter is one press of a button */
+	XkbSetDetectableAutoRepeat(dpy, True, NULL);
 	for (screen = 0; screen < nscreens; screen++)
 		draw(dpy, locks[screen], len, color, caps);
 
 	while (running) {
 		/* nothing to read before the next minute: redraw the clock */
 		if (!XPending(dpy) && !waitx(dpy)) {
+			pressed = REST;
 			for (screen = 0; screen < nscreens; screen++)
 				draw(dpy, locks[screen], len, color, caps);
 			continue;
 		}
 		XNextEvent(dpy, &ev);
 		if (ev.type == KeyPress) {
+			if (pointer)
+				XChangeActivePointerGrab(dpy, POINTERMASK, hidden, CurrentTime);
+			pointer = 0;
 			explicit_bzero(&buf, sizeof(buf));
 			num = XLookupString(&ev.xkey, buf, sizeof(buf), &ksym, 0);
 			if (IsKeypadKey(ksym)) {
@@ -372,7 +494,20 @@ readpw(Display *dpy, struct xrandr *rr, struct lock **locks, int nscreens,
 			/* the state is from before this key: Caps Lock itself flips it */
 			caps = !!(ev.xkey.state & LockMask) ^ (ksym == XK_Caps_Lock);
 			switch (ksym) {
+			case XK_Tab:
+			case XK_ISO_Left_Tab:
+				/* through the buttons and back to the password, Shift+Tab the other way */
+				if (timefont && datefont && hintfont)
+					selectbutton((selected + 1 + (ksym == XK_Tab ? 1 : NBUTTONS)) %
+					             (NBUTTONS + 1) - 1, 1);
+				break;
 			case XK_Return:
+				if (tabbed && selected >= 0 && !len) {
+					if (!held)
+						pressbutton(powerfd);
+					held = 1;
+					break;
+				}
 				passwd[len] = '\0';
 				errno = 0;
 				if (!(inputhash = crypt(passwd, hash)))
@@ -387,6 +522,7 @@ readpw(Display *dpy, struct xrandr *rr, struct lock **locks, int nscreens,
 				len = 0;
 				break;
 			case XK_Escape:
+				selectbutton(-1, 0);
 				explicit_bzero(&passwd, sizeof(passwd));
 				len = 0;
 				break;
@@ -400,6 +536,7 @@ readpw(Display *dpy, struct xrandr *rr, struct lock **locks, int nscreens,
 					memcpy(passwd + len, buf, num);
 					len += num;
 					failure = 0;
+					selectbutton(-1, 0);
 				} else if (buf[0] == '\025') { /* ctrl-u clears input */
 					explicit_bzero(&passwd, sizeof(passwd));
 					len = 0;
@@ -410,6 +547,23 @@ readpw(Display *dpy, struct xrandr *rr, struct lock **locks, int nscreens,
 			if (running)
 				for (screen = 0; screen < nscreens; screen++)
 					draw(dpy, locks[screen], len, color, caps);
+		} else if (ev.type == KeyRelease) {
+			held = 0;
+		} else if (ev.type == MotionNotify || ev.type == ButtonPress) {
+			if (!pointer)
+				XChangeActivePointerGrab(dpy, POINTERMASK, arrow, CurrentTime);
+			pointer = 1;
+			num = selected;
+			i = buttonat(locks[0]->bw, locks[0]->bh, ev.xmotion.x_root, ev.xmotion.y_root);
+			/* a pointer elsewhere leaves a button chosen with Tab alone */
+			if (i != selected && (i >= 0 || !tabbed))
+				selectbutton(i, 0);
+			if (ev.type == ButtonPress && ev.xbutton.button == Button1 && i >= 0)
+				pressbutton(powerfd);
+			else if (selected == num)
+				continue;
+			for (screen = 0; screen < nscreens; screen++)
+				draw(dpy, locks[screen], len, color, caps);
 		} else if (rr->active && ev.type == rr->evbase + RRScreenChangeNotify) {
 			rre = (XRRScreenChangeNotifyEvent*)&ev;
 			for (screen = 0; screen < nscreens; screen++) {
@@ -473,7 +627,7 @@ loadclock(Display *dpy)
 	int s = DefaultScreen(dpy);
 	Visual *v = DefaultVisual(dpy, s);
 	Colormap cm = DefaultColormap(dpy, s);
-	XRenderColor faded;
+	XRenderColor faded, card;
 
 	setlocale(LC_TIME, "");
 
@@ -482,13 +636,20 @@ loadclock(Display *dpy)
 	hintfont = XftFontOpenName(dpy, s, hintfontname);
 	if (!XftColorAllocName(dpy, v, cm, textname, &textcolor) ||
 	    !XftColorAllocName(dpy, v, cm, colorname[INPUT], &inputcolor) ||
-	    !XftColorAllocName(dpy, v, cm, colorname[FAILED], &failedcolor)) {
+	    !XftColorAllocName(dpy, v, cm, colorname[FAILED], &failedcolor) ||
+	    !XftColorAllocName(dpy, v, cm, colorname[INIT], &bgcolor)) {
 		timefont = NULL;
 		return;
 	}
 	faded = textcolor.color;
 	faded.alpha = 0xaaaa;
-	if (!XftColorAllocValue(dpy, v, cm, &faded, &dimcolor))
+	/* mixed here: XftDrawRect does not blend */
+	card = bgcolor.color;
+	card.red += (textcolor.color.red - card.red) / 10;
+	card.green += (textcolor.color.green - card.green) / 10;
+	card.blue += (textcolor.color.blue - card.blue) / 10;
+	if (!XftColorAllocValue(dpy, v, cm, &faded, &dimcolor) ||
+	    !XftColorAllocValue(dpy, v, cm, &card, &cardcolor))
 		timefont = NULL;
 }
 
@@ -500,7 +661,6 @@ lockscreen(Display *dpy, struct xrandr *rr, int screen)
 	struct lock *lock;
 	XColor color, dummy;
 	XSetWindowAttributes wa;
-	Cursor invisible;
 
 	if (dpy == NULL || screen < 0 || !(lock = malloc(sizeof(struct lock))))
 		return NULL;
@@ -528,17 +688,16 @@ lockscreen(Display *dpy, struct xrandr *rr, int screen)
 	                          DefaultVisual(dpy, lock->screen),
 	                          CWOverrideRedirect | CWBackPixel, &wa);
 	lock->pmap = XCreateBitmapFromData(dpy, lock->win, curs, 8, 8);
-	invisible = XCreatePixmapCursor(dpy, lock->pmap, lock->pmap,
-	                                &color, &color, 0, 0);
-	XDefineCursor(dpy, lock->win, invisible);
+	hidden = XCreatePixmapCursor(dpy, lock->pmap, lock->pmap,
+	                             &color, &color, 0, 0);
+	XDefineCursor(dpy, lock->win, hidden);
 
 	/* Try to grab mouse pointer *and* keyboard for 600ms, else fail the lock */
 	for (i = 0, ptgrab = kbgrab = -1; i < 6; i++) {
 		if (ptgrab != GrabSuccess) {
 			ptgrab = XGrabPointer(dpy, lock->root, False,
-			                      ButtonPressMask | ButtonReleaseMask |
-			                      PointerMotionMask, GrabModeAsync,
-			                      GrabModeAsync, None, invisible, CurrentTime);
+			                      POINTERMASK, GrabModeAsync,
+			                      GrabModeAsync, None, hidden, CurrentTime);
 		}
 		if (kbgrab != GrabSuccess) {
 			kbgrab = XGrabKeyboard(dpy, lock->root, True,
@@ -590,7 +749,7 @@ main(int argc, char **argv) {
 	gid_t dgid;
 	const char *hash;
 	Display *dpy;
-	int s, nlocks, nscreens;
+	int s, nlocks, nscreens, powerfd;
 
 	ARGBEGIN {
 	case 'v':
@@ -612,6 +771,7 @@ main(int argc, char **argv) {
 		    errno ? strerror(errno) : "group entry not found");
 	dgid = grp->gr_gid;
 
+	powerfd = powerhelper();
 #ifdef __linux__
 	dontkillme();
 #endif
@@ -628,6 +788,7 @@ main(int argc, char **argv) {
 		die("slock: seteuid: %s\n", strerror(errno));
 	loadcolors(dpy);
 	loadclock(dpy);
+	arrow = XCreateFontCursor(dpy, XC_left_ptr);
 	if (seteuid(0) < 0)
 		die("slock: seteuid: %s\n", strerror(errno));
 
@@ -674,7 +835,7 @@ main(int argc, char **argv) {
 		locks[s]->bg = background(dpy, locks[s]);
 
 	/* everything is now blank. Wait for the correct password */
-	readpw(dpy, &rr, locks, nscreens, hash);
+	readpw(dpy, &rr, locks, nscreens, hash, powerfd);
 
 	return 0;
 }

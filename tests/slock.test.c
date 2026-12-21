@@ -1,0 +1,48 @@
+/* slock's power buttons without a display: the second press sends, moving away takes the question back,
+ * a dead helper never kills slock. Built and run by tests/all.sh. */
+#define main slockmain
+#include "../Suckless/slock/slock.c"
+#undef main
+#include <assert.h>
+
+int
+main(void)
+{
+	XftFont f = { .height = 20 };
+	char out[8] = "";
+	int fd, back[2], x, y;
+
+	assert(buttonat(1920, 1080, 960, 700) == -1);
+	timefont = datefont = hintfont = &f;
+	buttonpos(1920, 1080, 1, &x, &y);
+	assert(buttonat(1920, 1080, x, y) == 1);
+	assert(buttonat(1920, 1080, x - 1, y) == -1);
+	assert(buttonat(1920, 1080, x, y + BUTTONH) == -1);
+
+	/* the helper runs these instead of systemctl */
+	assert(!pipe(back) && dup2(back[1], 1) == 1);
+	powercmds[0][0] = powercmds[1][0] = "/bin/echo";
+	fd = powerhelper();
+	pressbutton(fd);
+	assert(pressed == REST);
+	selectbutton(0, 0);
+	pressbutton(fd);
+	assert(pressed == ASK);
+	selectbutton(1, 0);
+	assert(pressed == REST);
+	pressbutton(fd);
+	pressbutton(fd);
+	pressbutton(fd);
+	assert(pressed == SENT);
+	assert(read(back[0], out, sizeof(out)) == 8 && !memcmp(out, "poweroff", 8));
+
+	close(fd);
+	wait(NULL);
+	assert(!socketpair(AF_UNIX, SOCK_STREAM, 0, back) && !close(back[1]));
+	selectbutton(0, 0);
+	pressbutton(back[0]);
+	pressbutton(back[0]);
+	assert(pressed == REST);
+	fputs("slock: ok\n", stderr);
+	return 0;
+}

@@ -12,6 +12,7 @@ sh tests/term.test.sh         # loom-term's flags per terminal
 sh tests/settings.test.sh     # a settings.json that does not parse is never overwritten (runs qs offscreen)
 sh tests/display.test.sh      # leaving Settings > Display before Keep reverts; Keep saves what was applied (qs offscreen)
 bash tests/lock.test.sh       # loom-lock retries a lock a menu blocked, and lets suspend go on once locked
+sh tests/slock.test.sh        # slock's power buttons ask first, and never end the lock
 sh tests/link.test.sh         # the files Settings writes are copies: a picked font leaves the repo clean
 sh tests/capture.test.sh      # screenshots and recordings never overwrite an earlier file
 shellcheck -S warning -e SC1090 install.sh home/.local/bin/* home/.xinitrc tests/*.sh

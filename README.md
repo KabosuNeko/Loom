@@ -100,7 +100,8 @@ Vertical tabs, the buttons and the address box share one sidebar (Ctrl+Alt+Z hid
 #### Lock screen
 <img src="https://github.com/user-attachments/assets/9be26900-eb31-40e8-a716-9ae79aee704e" alt="Lock screen" width="100%" />
 
-slock, drawn by Loom: the wallpaper blurred, time and date, a dot per key, Caps Lock warning.
+slock, drawn by Loom: the wallpaper blurred, time and date, a dot per key, Caps Lock warning, Reboot and Shutdown
+(click twice, or <kbd>Tab</kbd> then <kbd>Enter</kbd> twice).
 
 </td>
 </tr>
@@ -235,7 +236,7 @@ its state on `_DWM_MONITORS` and takes commands through root properties, which i
 The diffs are in [`Suckless/dwm/patches`](Suckless/dwm/patches).
 
 slock is Loom's own lock screen: the wallpaper blurred and dimmed, time and date, a dot per typed key, wrong
-password and Caps Lock warnings, in the palette's colours.
+password and Caps Lock warnings, Reboot and Shutdown buttons, in the palette's colours.
 
 ## Credits
 
