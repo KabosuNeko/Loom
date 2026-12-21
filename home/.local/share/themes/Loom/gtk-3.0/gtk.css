@@ -4,6 +4,9 @@
 @import url("../../../../../.cache/wal/gtk-colors");
 /* the shell's own accent (a preset theme or one picked in Settings), which pywal's colours do not carry */
 @import url("../../../../../.cache/loom/gtk-accent.css");
+/* the names Firefox reads for AccentColor; it takes the darker of the two unless the text is pure black or white */
+@define-color accent_bg_color @accent_color;
+@define-color accent_fg_color #000000;
 
 /* Thunar in the shell's style: square, flat, the accent only on what is picked.
    Text on the accent is the background colour, so it stays readable on light and dark accents. */

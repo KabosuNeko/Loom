@@ -92,7 +92,7 @@ Notifications with actions and history; volume and brightness take the centre of
 #### Firefox
 <img src="https://github.com/user-attachments/assets/d4585deb-848f-4e64-93b3-173daf0a5d64" alt="Firefox following the wallpaper" width="100%" />
 
-A compact, translucent theme in <code>firefox/</code>; pywalfox recolours it with every wallpaper. Its settings can come from <a href="https://github.com/KabosuNeko/YuzuFox">YuzuFox</a>, which install.sh offers.
+Vertical tabs, the buttons and the address box share one sidebar (Ctrl+Alt+Z hides it, the left edge calls it back), and Ctrl+L opens the address bar as Loom's launcher. It lives in <code>firefox/</code>; pywalfox recolours it with every wallpaper. Its settings can come from <a href="https://github.com/KabosuNeko/YuzuFox">YuzuFox</a>, which install.sh offers.
 
 </td>
 <td width="50%" valign="top">
@@ -252,7 +252,7 @@ session. The tests in `tests/` run on every push and pull request.
 ## License
 
 [MIT](LICENSE). dwm and slock keep their own MIT/X licenses ([dwm](Suckless/dwm/LICENSE), [slock](Suckless/slock/LICENSE)),
-and `done.fish` the MIT notice at its top.
+`done.fish` the MIT notice at its top, and `firefox/chrome/userChrome.css` is under the MPL 2.0, as its first lines say.
 
 <div align="center">
 

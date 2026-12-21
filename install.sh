@@ -163,7 +163,7 @@ fi
 
 # Firefox theme (userChrome.css)
 # linked into every profile Firefox has made (start it once first); a profile's own files are kept as .bak,
-# and a user.js of its own is left alone
+# and a user.js of its own is left alone; YuzuFox's install.sh replaces user.js and appends user-overrides.js to it
 if ask "Link Loom's Firefox theme (userChrome.css, userContent.css, user.js) into your Firefox profiles?" n; then
     linked=0
     for base in "$HOME/.config/mozilla/firefox" "$HOME/.mozilla/firefox"; do
@@ -176,11 +176,13 @@ if ask "Link Loom's Firefox theme (userChrome.css, userContent.css, user.js) int
                 [ ! -e "$prof/chrome/$f" ] || [ -L "$prof/chrome/$f" ] || mv "$prof/chrome/$f" "$prof/chrome/$f.bak"
                 ln -sfn "$DOTDIR/firefox/chrome/$f" "$prof/chrome/$f"
             done
-            if [ -e "$prof/user.js" ] && [ ! -L "$prof/user.js" ]; then
-                echo ":: $prof has its own user.js: add the prefs from $DOTDIR/firefox/user.js to it."
-            else
-                ln -sfn "$DOTDIR/firefox/user.js" "$prof/user.js"
-            fi
+            for f in user.js user-overrides.js; do
+                if [ -e "$prof/$f" ] && [ ! -L "$prof/$f" ]; then
+                    grep -q "^// Loom's Firefox look" "$prof/$f" || echo ":: $prof has its own $f: add the prefs from $DOTDIR/firefox/user.js to it."
+                else
+                    ln -sfn "$DOTDIR/firefox/user.js" "$prof/$f"
+                fi
+            done
             linked=$((linked + 1))
         done < <(sed -n 's/^Path=//p' "$base/profiles.ini")
     done
