@@ -90,7 +90,7 @@ Notifications with actions and history; volume and brightness take the centre of
 <td width="50%" valign="top">
 
 #### Firefox
-<img src="https://github.com/user-attachments/assets/d4585deb-848f-4e64-93b3-173daf0a5d64" alt="Firefox following the wallpaper" width="100%" />
+<img src="https://github.com/user-attachments/assets/3879fa1e-3b51-4cea-b9c1-8816fdb59fa8" alt="Firefox: vertical tabs, the Ctrl+L launcher and colours that follow the wallpaper" width="100%" />
 
 Vertical tabs, the buttons and the address box share one sidebar (Ctrl+Alt+Z hides it, the left edge calls it back), and Ctrl+L opens the address bar as Loom's launcher. It lives in <code>firefox/</code>; pywalfox recolours it with every wallpaper. Its settings can come from <a href="https://github.com/KabosuNeko/YuzuFox">YuzuFox</a>, which install.sh offers.
 
