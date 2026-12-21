@@ -637,10 +637,11 @@ toolbarseparator.proton-zap::before { border-image: none !important; }
 #unified-extensions-view {
     width: 236px !important;
     .panel-header, .panel-header + toolbarseparator { display: none !important; }
-    .panel-subview-body { display: flex !important; flex-flow: row wrap; gap: 8px; padding: 12px !important; }
+    .panel-subview-body { display: grid !important; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 12px !important; }
+    #unified-extensions-messages-container, #unified-extensions-empty-state { grid-column: 1 / -1; }
     #overflowed-extensions-list, #unified-extensions-area, .unified-extensions-list { display: contents !important; }
     .unified-extensions-item, .unified-extensions-item-action-button {
-        width: 47px !important;
+        width: auto !important;
         min-width: 0 !important;
         height: 36px !important;
         margin: 0 !important;
