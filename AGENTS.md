@@ -74,8 +74,9 @@ This repo is usually edited on the machine running it. Do not break the user's s
   `/usr/lib/qt6/bin/qmltestrunner`) instead.
 - Never `pkill -USR1 st`: it kills st. kitty reloads its config on USR1, st does not.
 - Restarting the shell: check `loginctl show-session <id> -p LockedHint` is `no` first, stop it with
-  `pkill -x qs` (never `pkill -f` with a pattern your own command line contains), start it again with
-  `setsid qs -n -d -p ~/.config/loom-shell </dev/null >/dev/null 2>&1 &` from ~.
+  `pkill -x qs` (never `pkill -f` with a pattern your own command line contains), start it again from ~
+  with dwm's environment, not your own terminal's (apps opened from the shell inherit it, `SHELL` included):
+  `xargs -0 -a /proc/$(pgrep -xo dwm)/environ sh -c 'exec env -i "$@" setsid -f qs -n -d -p "$HOME/.config/loom-shell"' sh </dev/null >/dev/null 2>&1`.
 - Do not restart dwm or kill user apps (Firefox). dwm applies its own rebuild with Super+Escape (`loom-dwm-apply`).
 - slock is setuid root: building is fine, installing needs the user's `sudo make install`. Never run slock
   to test it: it locks the screen. Render its drawing off-screen instead.

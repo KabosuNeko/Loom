@@ -65,9 +65,10 @@ Singleton {
     sh('edit() { f="$HOME/.config/$1/settings.ini"; shift; mkdir -p "${f%/*}"; [ -f "$f" ] || printf "[Settings]\\n" > "$f"; '
        + 'while [ $# -ge 2 ]; do if grep -q "^$1=" "$f"; then sed -i --follow-symlinks "s|^$1=.*|$1=$2|" "$f"; '
        + 'else printf "%s=%s\\n" "$1" "$2" >> "$f"; fi; shift 2; done; }; edit gtk-3.0 "$@"; edit gtk-4.0 "$@"', ...pairs)
-    // Qt apps and the launcher's app icons take the icon theme from qt6ct
+    // Qt apps and the launcher's app icons take the icon theme from qt6ct; the one Scheme publishes would win over settings.ini
     if (s.iconTheme !== "")
-      sh('sed -i --follow-symlinks "s|^icon_theme=.*|icon_theme=$1|" "$HOME/.config/qt6ct/qt6ct.conf"', s.iconTheme)
+      sh('sed -i --follow-symlinks "s|^icon_theme=.*|icon_theme=$1|" "$HOME/.config/qt6ct/qt6ct.conf"; '
+         + 'sed -i "/IconThemeName/d" "$HOME/.cache/loom/xsettingsd" && pkill -HUP -x xsettingsd', s.iconTheme)
   }
 
   // the stowed picom.conf with the Settings values swapped in, written to the state dir;

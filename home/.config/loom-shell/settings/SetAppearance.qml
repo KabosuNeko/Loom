@@ -13,7 +13,7 @@ ColumnLayout {
   // installed themes: icon themes (index.theme without being cursor-only), cursor themes
   Process {
     running: true
-    command: ["sh", "-c", 'for d in /usr/share/icons ~/.icons ~/.local/share/icons; do for t in "$d"/*/; do t=${t%/}; '
+    command: ["sh", "-c", 'for d in /usr/share/icons ~/.icons ~/.local/share/icons; do for t in "$d"/*/; do t=${t%/}; [ "${t##*/}" = Reversal-Loom-b ] && continue; '
       + '[ -d "$t/cursors" ] && echo "cursors	${t##*/}"; [ -f "$t/index.theme" ] && [ "$(ls "$t" | grep -vxE "cursors|index.theme|cursor.theme" | head -n1)" ] && echo "icons	${t##*/}"; done; done']
     stdout: StdioCollector {
       onStreamFinished: {
