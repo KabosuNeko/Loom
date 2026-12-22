@@ -48,20 +48,21 @@ static const int refreshrate = 120;  /* refresh rate (per second) for client mov
 
 static const Layout layouts[] = {
 	/* symbol     arrange function */
-	{ "[T]",      tile },    /* first entry is default */
-	{ "[M]",      monocle },
-	{ "[@]",      spiral },
-	{ "[\\]",     dwindle },
-	{ "[D]",      deck },
-	{ "[B]",      bstack },
-	{ "[=]",      bstackhoriz },
-	{ "[G]",      grid },
-	{ "[#]",      nrowgrid },
-	{ "[-]",      horizgrid },
-	{ "[:]",      gaplessgrid },
+	{ "[\\]",     dwindle }, /* first entry is default */
+	{ "[T]",      tile },
+	{ "|||",      col },
 	{ "|M|",      centeredmaster },
-	{ ">M>",      centeredfloatingmaster },
 	{ "><>",      NULL },    /* no layout function means floating behavior */
+	{ "[B]",      bstack },
+	{ "[#]",      nrowgrid },
+	{ "[D]",      deck },
+	{ "[:]",      gaplessgrid },
+	{ "[@]",      spiral },
+	{ "[M]",      monocle },
+	{ "[G]",      grid },
+	{ "[=]",      bstackhoriz },
+	{ ">M>",      centeredfloatingmaster },
+	{ "[-]",      horizgrid },
 	{ NULL,       NULL },
 };
 
@@ -166,15 +167,15 @@ static const Key keys[] = {
 	{ MODKEY|Mod1Mask,              XK_0,      togglegaps,     {0} }, /* Gaps on or off */
 	{ MODKEY|Mod1Mask|ShiftMask,    XK_0,      defaultgaps,    {0} }, /* Default gaps */
 	/* layouts */
-	{ MODKEY,                       XK_t,      setlayout,      {.v = &layouts[0]} }, /* Layout: tile */
-	{ MODKEY,                       XK_m,      setlayout,      {.v = &layouts[1]} }, /* Layout: monocle */
-	{ MODKEY|ControlMask|ShiftMask, XK_s,      setlayout,      {.v = &layouts[2]} }, /* Layout: spiral */
-	{ MODKEY|ShiftMask,             XK_d,      setlayout,      {.v = &layouts[3]} }, /* Layout: dwindle */
-	{ MODKEY,                       XK_c,      setlayout,      {.v = &layouts[7]} }, /* Layout: grid */
-	{ MODKEY,                       XK_n,      setlayout,      {.v = &layouts[8]} }, /* Layout: n-row grid */
-	{ MODKEY,                       XK_v,      setlayout,      {.v = &layouts[9]} }, /* Layout: horiz grid */
-	{ MODKEY|ShiftMask,             XK_e,      setlayout,      {.v = &layouts[10]} }, /* Layout: gapless grid */
-	{ MODKEY,                       XK_x,      setlayout,      {.v = &layouts[13]} }, /* Layout: floating */
+	{ MODKEY,                       XK_t,      setlayout,      {.v = &layouts[1]} }, /* Layout: tile */
+	{ MODKEY,                       XK_m,      setlayout,      {.v = &layouts[10]} }, /* Layout: monocle */
+	{ MODKEY|ControlMask|ShiftMask, XK_s,      setlayout,      {.v = &layouts[9]} }, /* Layout: spiral */
+	{ MODKEY|ShiftMask,             XK_d,      setlayout,      {.v = &layouts[0]} }, /* Layout: dwindle */
+	{ MODKEY,                       XK_c,      setlayout,      {.v = &layouts[11]} }, /* Layout: grid */
+	{ MODKEY,                       XK_n,      setlayout,      {.v = &layouts[6]} }, /* Layout: n-row grid */
+	{ MODKEY,                       XK_v,      setlayout,      {.v = &layouts[14]} }, /* Layout: horiz grid */
+	{ MODKEY|ShiftMask,             XK_e,      setlayout,      {.v = &layouts[8]} }, /* Layout: gapless grid */
+	{ MODKEY,                       XK_x,      setlayout,      {.v = &layouts[4]} }, /* Layout: floating */
 	{ MODKEY,                       XK_space,  setlayout,      {0} }, /* Previous layout */
 	{ MODKEY|ShiftMask,             XK_space,  togglefloating, {0} }, /* Float or tile the window */
 	/* tags and monitors */

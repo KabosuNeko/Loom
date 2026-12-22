@@ -7,7 +7,7 @@ GridLayout {
   id: grid
   // the keyboard choice in the layout popup, -1 when it has none
   property int selected: -1
-  columns: 4
+  columns: 3
   rowSpacing: 6
   columnSpacing: 6
 

@@ -74,7 +74,7 @@ control center, launcher, notifications and Settings.<br/>
 #### Layouts
 <img src="https://github.com/user-attachments/assets/fd88cc4b-d9da-4f20-8d3a-d42eeea24bd2" alt="Layout popup switching layouts" width="100%" />
 
-13 dwm layouts with gaps; the layout icon on the bar opens the picker, master size and gaps.
+14 dwm layouts with gaps; the layout icon on the bar opens the picker, master size and gaps.
 
 </td>
 <td width="50%" valign="top">
@@ -188,7 +188,7 @@ A Firefox profile's own `userChrome.css` was kept as `.bak` next to it; rename i
 
 | Part | Job |
 |---|---|
-| **dwm** | Tiling window manager: 6.8 with 5 suckless.org patches and Loom's own `dock.c`, 13 layouts |
+| **dwm** | Tiling window manager: 6.8 with 6 suckless.org patches and Loom's own `dock.c`, 14 layouts |
 | **loom-shell** | Bar, control center, launcher, notifications, OSD, wallpaper picker, Settings (QML on dux-qt-runtime) |
 | **slock** | Lock screen, Loom's own drawing |
 | **picom** | Compositor: blur, shadows, rounded corners, fading |
@@ -231,7 +231,7 @@ closes: after 60 rounds of opening and closing them it rests at about a third of
 
 dwm 6.8 with, in order: **cfacts + vanitygaps** (13 layouts, gaps, per-window size factors), **attachaside**,
 **push_no_master**, **actualfullscreen**, **xrdb** (colours and layout values from X resources, reloaded on
-change), plus kill-twice, a scratchpad and Loom's `dock.c`: EWMH docks get their space reserved, and dwm publishes
+change), **columns** (the masters side by side), plus kill-twice, a scratchpad and Loom's `dock.c`: EWMH docks get their space reserved, and dwm publishes
 its state on `_DWM_MONITORS` and takes commands through root properties, which is how the shell draws the bar.
 The diffs are in [`Suckless/dwm/patches`](Suckless/dwm/patches).
 

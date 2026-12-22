@@ -14,14 +14,15 @@ ColumnLayout {
 
   Keys.onLeftPressed: selected = (selected + count - 1) % count
   Keys.onRightPressed: selected = (selected + 1) % count
-  Keys.onUpPressed: selected = (selected + count - 4) % count
-  Keys.onDownPressed: selected = (selected + 4) % count
+  Keys.onUpPressed: selected = (selected + count - grid.columns) % count
+  Keys.onDownPressed: selected = (selected + grid.columns) % count
   Keys.onReturnPressed: Dwm.setLayout(selected)
   Keys.onEnterPressed: Dwm.setLayout(selected)
 
   T { visible: Dwm.layout < 0; Layout.fillWidth: true; text: "Needs Loom's dwm build (Super+Escape)"; color: Theme.dim; size: -1 }
 
   LayoutGrid {
+    id: grid
     Layout.fillWidth: true
     selected: page.activeFocus ? page.selected : -1
   }
