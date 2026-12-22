@@ -1,0 +1,51 @@
+#!/bin/sh
+# loom-pointers key=value...: Settings > Input on every mouse and touchpad, through their libinput properties.
+# A device without one just refuses it. Values of several numbers are split on purpose.
+# loom-pointers touchpad: true when there is a touchpad.
+set -u
+# touchpads alone have Tapping
+touchpad() { xinput list-props "$1" 2>/dev/null | grep -q "libinput Tapping Enabled ("; }
+if [ "${1:-}" = touchpad ]; then
+    for id in $(xinput list --id-only 2>/dev/null); do touchpad "$id" && exit 0; done
+    exit 1
+fi
+speed=0 flat="1 0 0" left=0 pad_speed=0 natural=0 tap=1 drag=1 typing_off=1 click="1 0" scroll="1 0 0"
+for a; do
+    case ${a%%=*} in
+        speed) speed=${a#*=} ;;
+        flat) flat=${a#*=} ;;
+        left) left=${a#*=} ;;
+        pad_speed) pad_speed=${a#*=} ;;
+        natural) natural=${a#*=} ;;
+        tap) tap=${a#*=} ;;
+        drag) drag=${a#*=} ;;
+        typing_off) typing_off=${a#*=} ;;
+        click) click=${a#*=} ;;
+        scroll) scroll=${a#*=} ;;
+    esac
+done
+
+# set_prop <property> <value>...
+set_prop() { p=$1; shift; xinput set-prop "$id" "libinput $p" "$@" 2>/dev/null; }
+
+xinput list --id-only | while read -r id; do
+    # a mouse wheel keeps its usual direction
+    if touchpad "$id"; then
+        set_prop "Accel Speed" "$pad_speed"
+        set_prop "Natural Scrolling Enabled" "$natural"
+        set_prop "Tapping Enabled" "$tap"
+        set_prop "Tapping Drag Enabled" "$drag"
+        set_prop "Disable While Typing Enabled" "$typing_off"
+        # shellcheck disable=SC2086
+        set_prop "Click Method Enabled" $click
+        # shellcheck disable=SC2086
+        set_prop "Scroll Method Enabled" $scroll
+    else
+        set_prop "Accel Speed" "$speed"
+        set_prop "Natural Scrolling Enabled" 0
+        # adaptive, flat (and custom on newer libinput): three values, or two
+        # shellcheck disable=SC2086
+        set_prop "Accel Profile Enabled" $flat || set_prop "Accel Profile Enabled" ${flat% 0}
+    fi
+    set_prop "Left Handed Enabled" "$left"
+done

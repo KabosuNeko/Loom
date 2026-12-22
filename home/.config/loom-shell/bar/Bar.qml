@@ -379,8 +379,7 @@ PanelWindow {
         visible: Osd.brightnessLevel >= 0 && Settings.shown("brightness")
         icon: "󰃠"
         value: Math.round(Osd.brightnessLevel * 100) + "%"
-        onWheel: delta => Quickshell.execDetached(["sh", "-c",
-          "brightnessctl -q set 5%" + (delta > 0 ? "+" : "-") + " && qs ipc -p ~/.config/loom-shell call osd brightness"])
+        onWheel: delta => Osd.stepBrightness(delta > 0 ? 5 : -5)
       }
       Label {
         visible: Settings.shown("awake")

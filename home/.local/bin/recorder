@@ -3,6 +3,7 @@
 # Settings > Capture decides the folder, name, what to record, audio, frame rate, quality and cursor.
 # The shell's Recorder.qml shows a recording while $XDG_RUNTIME_DIR/loom-recpid exists.
 set -u
+. "${0%/*}/loom-capture"
 pidfile=${XDG_RUNTIME_DIR:-/tmp}/loom-recpid
 log=${XDG_RUNTIME_DIR:-/tmp}/loom-recorder.log
 
@@ -37,14 +38,7 @@ while IFS= read -r line; do
     esac
 done < "$HOME/.local/state/loom-shell/capture" 2>/dev/null || true
 
-# shellcheck disable=SC2088 # a literal "~/" typed in Settings
-case $dir in "") dir="$HOME/Videos" ;; "~/"*) dir="$HOME/${dir#\~/}" ;; esac
-mkdir -p "$dir"
-base="$dir/$(date +"${name:-screencast_%F_%H-%M-%S}")"
-file="$base.mp4"
-# a name without a time in it gives the same file every time: number it, never overwrite
-n=2
-while [ -e "$file" ]; do file="$base-$n.mp4"; n=$((n + 1)); done
+file=$(capture_file "$dir" "$HOME/Videos" "${name:-screencast_%F_%H-%M-%S}" mp4)
 
 case $what in
     region)

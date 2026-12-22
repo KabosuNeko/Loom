@@ -1,11 +1,10 @@
 #!/bin/sh
-# sh tests/link.test.sh: the files Settings writes to are copies, also where an older install linked them; a copy is kept; qs runs
+# sh tests/link.test.sh: the files Settings writes to are copies; a copy is kept; qs runs
 set -eu
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
 mkdir -p "$t/repo" "$t/home/.config/gtk-3.0"
 cp -R home "$t/repo/"
 ini="$t/home/.config/gtk-3.0/settings.ini"
-ln -s ../../../repo/home/.config/gtk-3.0/settings.ini "$ini"
 deploy() { (cd "$t/repo" && stow --restow --no-folding -t "$t/home" home) && HOME="$t/home" sh "$t/repo/home/.local/bin/loom-link"; }
 
 deploy

@@ -71,7 +71,6 @@ ColumnLayout {
     id: clean
     property var sizes: ["", "", ""]
     property var orphans: []
-    property string confirm: ""
   }
   Process {
     id: measure
@@ -87,13 +86,6 @@ ColumnLayout {
     }
   }
   Process { id: cleaner; onExited: measure.running = true }
-  Timer { id: unconfirm; interval: 3000; onTriggered: clean.confirm = "" }
-  // a second press within 3 s does it: for what cannot be undone
-  function twice(what, cmd) {
-    if (clean.confirm !== what) { clean.confirm = what; unconfirm.restart(); return }
-    clean.confirm = ""
-    cleaner.exec(cmd)
-  }
 
   Section { text: "Backup" }
   QtObject {
@@ -152,19 +144,19 @@ ColumnLayout {
   Setting {
     label: "Unused packages"
     hint: clean.orphans.length === 0 ? "None: every dependency is still needed" : clean.orphans.length + " installed as dependencies that nothing needs now: " + clean.orphans.join(", ")
-    Button {
-      text: clean.confirm === "orphans" ? "Sure?" : "Remove"
+    ConfirmButton {
+      label: "Remove"
       enabled: clean.orphans.length > 0
-      onClicked: twice("orphans", ["pkexec", "pacman", "-Rns", "--noconfirm"].concat(clean.orphans))
+      onConfirmed: cleaner.exec(["pkexec", "pacman", "-Rns", "--noconfirm"].concat(clean.orphans))
     }
   }
   Setting {
     label: "Trash"
     hint: clean.sizes[1] ? clean.sizes[1] + ", deleted for good" : "Empty"
-    Button {
-      text: clean.confirm === "trash" ? "Sure?" : "Empty"
+    ConfirmButton {
+      label: "Empty"
       enabled: !!clean.sizes[1]
-      onClicked: twice("trash", ["gio", "trash", "--empty"])
+      onConfirmed: cleaner.exec(["gio", "trash", "--empty"])
     }
   }
   Setting {

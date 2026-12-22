@@ -47,7 +47,8 @@ Where a change goes:
   and a `Cc<Name>.qml` / `Set<Name>.qml` file; tests check that every page and IPC call named anywhere exists.
 - A shortcut: dwm's `config.def.h` calls the shell with `LOOM("<target>", "<fn>")`, the target's function
   lives in `shell.qml`. Touchpad gestures (`home/.config/touchegg/touchegg.conf`) call the same IPC.
-- Colours: `services/Scheme.qml` is the only writer (xrdb, kitty, fish, pywal16 templates, pywalfox).
+- Colours: `services/Scheme.qml` picks them, `loom-colors` is the only writer (xrdb, kitty, fish, pywal16 templates, pywalfox).
+- Shell longer than a line or two goes in a `.local/bin/loom-*` script, where shellcheck and tests see it, not in a QML string.
 - Logic worth testing goes in `lib/*.js` as plain functions, with asserts in `tests/*.test.js`.
 
 ## Checks

@@ -1,0 +1,12 @@
+#!/bin/sh
+# Every window dwm manages, for the launcher's Windows list: id, tag, class and title, tab separated (lib/dwm.js reads it)
+for w in $(xprop -root _NET_CLIENT_LIST | grep -oE '0x[0-9a-f]+'); do
+    echo "=$w"
+    xprop -id "$w" _NET_WM_DESKTOP WM_CLASS _NET_WM_NAME WM_NAME
+done | awk '
+    function out() { if (w != "") printf "%s\t%s\t%s\t%s\n", w, d, c, t }
+    /^=0x/ { out(); w = substr($0, 2); d = c = t = ""; next }
+    /^_NET_WM_DESKTOP.*= [0-9]+$/ { d = $NF }
+    /^WM_CLASS.*", "/ { c = $0; sub(/.*, "/, "", c); sub(/"$/, "", c) }
+    /^(_NET_WM_NAME|WM_NAME)\(.*= "/ && t == "" { t = $0; sub(/^[^=]*= "/, "", t); sub(/"$/, "", t) }
+    END { out() }'

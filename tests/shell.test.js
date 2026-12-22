@@ -2,6 +2,7 @@
 const fs = require("fs"), assert = require("assert")
 const src = f => fs.readFileSync(__dirname + "/../home/.config/loom-shell/" + f, "utf8")
 const lib = f => src("lib/" + f)
+const bin = f => __dirname + "/../home/.local/bin/" + f
 const Qt = { Key_Up: 1, Key_Down: 2, Key_Left: 3, Key_Right: 4, Key_Tab: 5, Key_Backtab: 6, Key_Return: 7, Key_Enter: 8,
              Key_Escape: 9, Key_Space: 10, ShiftModifier: 0x02000000 }
 eval(lib("palette.js") + lib("xrandr.js") + lib("mimeapps.js") + lib("rank.js") + lib("nav.js") + lib("nmcli.js") + lib("calc.js") + lib("link.js") + lib("weather.js") + lib("calendar.js") + lib("notify.js"))
@@ -215,33 +216,29 @@ console.log("power scripts: ok")
 // the saved display layout replays only while every output it names is connected
 {
   const { execFileSync } = require("child_process")
-  const session = src("services/Session.qml")
-  const script = eval(session.match(/property string replayDisplay: ('[^\n]*'(?:\n\s*\+ '[^\n]*')*)/)[1])
-  const bin = fs.mkdtempSync(require("os").tmpdir() + "/loom-xrandr-")
-  fs.writeFileSync(bin + "/xrandr", '#!/bin/sh\nif [ "$1" = --query ]; then printf "eDP-1 connected primary 1920x1080+0+0\\nHDMI-1 disconnected\\n"; else echo "set $*"; fi\n', { mode: 0o755 })
-  const run = (...args) => execFileSync("sh", ["-c", script, "sh", ...args], { env: { PATH: bin + ":/usr/bin:/bin" } }).toString()
+  const fake = fs.mkdtempSync(require("os").tmpdir() + "/loom-xrandr-")
+  fs.writeFileSync(fake + "/xrandr", '#!/bin/sh\nif [ "$1" = --query ]; then printf "eDP-1 connected primary 1920x1080+0+0\\nHDMI-1 disconnected\\n"; else echo "set $*"; fi\n', { mode: 0o755 })
+  const run = (...args) => execFileSync("sh", [bin("loom-display"), ...args], { env: { PATH: fake + ":/usr/bin:/bin" } }).toString()
   assert.strictEqual(run("--output", "eDP-1", "--mode", "1920x1080"), "set --output eDP-1 --mode 1920x1080\n")
   assert.strictEqual(run("--output", "HDMI-1", "--auto", "--output", "eDP-1", "--off"), "", "an unplugged output skips the layout")
   assert.strictEqual(run("--output", "eDP-1", "--rate", "144", "--output", "HDMI-1", "--off"), "set --output eDP-1 --rate 144 --output HDMI-1 --off\n",
     "an unplugged output the layout turns off is no reason to skip it")
   assert.strictEqual(run("--output", "eDP-1", "--auto", "--output", "HDMI-1"), "", "an unplugged output named last skips it too")
-  fs.rmSync(bin, { recursive: true })
+  fs.rmSync(fake, { recursive: true })
 }
 console.log("display replay: ok")
 
 // the wallpaper palette scan is reused while the picture is unchanged
 {
   const { execFileSync } = require("child_process")
-  const scheme = src("services/Scheme.qml")
-  const script = eval(scheme.match(/property string scanScript: ('[^\n]*'(?:\n\s*\+ '[^\n]*')*)/)[1])
   const home = fs.mkdtempSync(require("os").tmpdir() + "/loom-scan-")
-  const bin = home + "/bin"
+  const fake = home + "/bin"
   const calls = home + "/calls", pic = home + "/pic.png"
-  fs.mkdirSync(bin)
+  fs.mkdirSync(fake)
   fs.writeFileSync(pic, "x")
-  fs.writeFileSync(bin + "/wal", '#!/bin/sh\nwhile [ $# -gt 0 ]; do [ "$1" = -i ] && p=$2; shift; done\n'
+  fs.writeFileSync(fake + "/wal", '#!/bin/sh\nwhile [ $# -gt 0 ]; do [ "$1" = -i ] && p=$2; shift; done\n'
     + 'echo "$p" >> "$CALLS"\nmkdir -p "$PYWAL_CACHE_DIR"\nprintf \'{"wallpaper":"%s","colors":{}}\\n\' "$p" > "$PYWAL_CACHE_DIR/colors.json"\n', { mode: 0o755 })
-  const run = () => execFileSync("sh", ["-c", script, "sh", pic], { env: { HOME: home, CALLS: calls, PATH: bin + ":/usr/bin:/bin" } }).toString()
+  const run = () => execFileSync("sh", [bin("loom-colors"), "scan", pic], { env: { HOME: home, CALLS: calls, PATH: fake + ":/usr/bin:/bin" } }).toString()
   const want = JSON.stringify({ wallpaper: pic, colors: {} }) + "\n"
   const scans = () => fs.readFileSync(calls, "utf8").trim().split("\n").length
   assert.strictEqual(run(), want)
@@ -265,11 +262,10 @@ console.log("palette scan cache: ok")
   assert.deepStrictEqual(sh.filter((_, i) => i % 2 === 0), folderYellows)
   for (let i = 1; i < 6; i += 2) assert(Math.abs(toHsl(rgb(sh[i])).h - toHsl(rgb("#c18a74")).h) < 0.02, "accent hue")
   assert.deepStrictEqual(folderShades(""), [])
-  const script = eval(src("services/Scheme.qml").match(/property string folderScript: ('[^\n]*'(?:\n\s*\+ '[^\n]*')*)/)[1])
   const home = fs.mkdtempSync(require("os").tmpdir() + "/loom-icons-"), adw = home + "/adw"
   fs.mkdirSync(adw)
   fs.writeFileSync(adw + "/folder.svg", '<path fill="#f5aa1e"/><path fill="#FFC841"/>')
-  const run = (...a) => execFileSync("sh", ["-c", script, "sh", adw, ...a], { env: { HOME: home, PATH: "/usr/bin:/bin" } })
+  const run = (...a) => execFileSync("sh", [bin("loom-colors"), "folders", ...a], { env: { HOME: home, LOOM_FOLDER_ICONS: adw, PATH: "/usr/bin:/bin" } })
   const out = home + "/.local/share/icons/Reversal-Loom"
   run(...sh)
   assert.strictEqual(fs.readFileSync(out + "/scalable/places/folder.svg", "utf8"), `<path fill="${sh[3]}"/><path fill="${sh[1]}"/>`)
@@ -280,7 +276,7 @@ console.log("palette scan cache: ok")
   run(...folderShades("#e0789f"))
   assert.notStrictEqual(fs.statSync(out + "/index.theme").mtimeMs, t, "new colours: written again")
   // no Reversal: only the index, which hands every icon to Adwaita
-  execFileSync("sh", ["-c", script, "sh", home + "/none", ...sh], { env: { HOME: home, PATH: "/usr/bin:/bin" } })
+  execFileSync("sh", [bin("loom-colors"), "folders", ...sh], { env: { HOME: home, LOOM_FOLDER_ICONS: home + "/none", PATH: "/usr/bin:/bin" } })
   assert.match(fs.readFileSync(out + "/index.theme", "utf8"), /Adwaita/)
   assert.deepStrictEqual(fs.readdirSync(out + "/scalable/places"), [], "no Reversal: no icons of its own")
   fs.rmSync(home, { recursive: true })

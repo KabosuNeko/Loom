@@ -10,6 +10,7 @@ main(void)
 {
 	XftFont f = { .height = 20 };
 	char out[8] = "";
+	static char x11[4096];
 	int fd, back[2], x, y;
 
 	assert(buttonat(1920, 1080, 960, 700) == -1);
@@ -36,13 +37,27 @@ main(void)
 	assert(pressed == SENT);
 	assert(read(back[0], out, sizeof(out)) == 8 && !memcmp(out, "poweroff", 8));
 
+	/* a command that fails shows on the button, which can then be pressed again */
+	((_XPrivDisplay)x11)->fd = -1;
+	powercmds[0][0] = "/bin/false";
+	close(fd);
+	wait(NULL);
+	fd = powerhelper();
+	selectbutton(0, 0);
+	pressbutton(fd);
+	pressbutton(fd);
+	assert(!waitx((Display *)x11, &fd) && pressed == REFUSED);
+	pressbutton(fd);
+	assert(pressed == ASK);
+
 	close(fd);
 	wait(NULL);
 	assert(!socketpair(AF_UNIX, SOCK_STREAM, 0, back) && !close(back[1]));
-	selectbutton(0, 0);
+	selectbutton(1, 0);
 	pressbutton(back[0]);
 	pressbutton(back[0]);
 	assert(pressed == REST);
+	assert(!waitx((Display *)x11, back) && back[0] == -1);
 	fputs("slock: ok\n", stderr);
 	return 0;
 }

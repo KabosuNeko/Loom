@@ -1,0 +1,29 @@
+#!/bin/sh
+# loom-gtk <icon theme> [<key> <value>]...: Settings > Appearance for GTK apps started after it, through GTK 3 and 4's
+# settings.ini; the icon theme ("" for none picked) also for Qt apps and the launcher, which read qt6ct's
+set -u
+icons=$1
+shift
+
+# one file after the other: parallel sed -i on one file loses writes
+edit() {
+    f="$HOME/.config/$1/settings.ini"
+    shift
+    mkdir -p "${f%/*}"
+    [ -f "$f" ] || printf '[Settings]\n' > "$f"
+    while [ $# -ge 2 ]; do
+        if grep -q "^$1=" "$f"; then
+            sed -i --follow-symlinks "s|^$1=.*|$1=$2|" "$f"
+        else
+            printf '%s=%s\n' "$1" "$2" >> "$f"
+        fi
+        shift 2
+    done
+}
+edit gtk-3.0 "$@"
+edit gtk-4.0 "$@"
+
+[ -n "$icons" ] || exit 0
+sed -i --follow-symlinks "s|^icon_theme=.*|icon_theme=$icons|" "$HOME/.config/qt6ct/qt6ct.conf"
+# the icon theme loom-colors publishes through xsettingsd would win over settings.ini
+sed -i "/IconThemeName/d" "$HOME/.cache/loom/xsettingsd" && pkill -HUP -x xsettingsd

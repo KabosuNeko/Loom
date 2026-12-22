@@ -7,6 +7,7 @@ import qs.services
 // A fastfetch-style summary of the machine
 GridLayout {
   readonly property var i: SysInfo.info
+  Component.onCompleted: SysInfo.findGpu()
   columns: 2
   columnSpacing: 14
   rowSpacing: 6

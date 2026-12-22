@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Loom - Automated Install Script
 set -euo pipefail
 
 DOTDIR="$(dirname "$(realpath "$0")")"
@@ -15,7 +14,6 @@ ask() { # ask "question" default(y/n): returns 0 for yes
     [[ ${a:-$2} == [yY]* ]]
 }
 
-# Install XLibre (official method)
 if ask "Install XLibre (official repository)?" n; then
     echo "==> Adding XLibre signing key..."
     if ! curl -O https://xlibre-arch.github.io/xlibre-archlinux.asc; then
@@ -35,7 +33,7 @@ if ask "Install XLibre (official repository)?" n; then
 Server = https://packages.xlibre.net/arch/stable/$arch
 EOF
     else
-        echo ":: [xlibre] already in /etc/pacman.conf — skipping."
+        echo ":: [xlibre] already in /etc/pacman.conf, skipping."
     fi
 
     echo "==> Updating and installing xlibre-meta..."
@@ -45,7 +43,6 @@ else
     echo ":: Skipping XLibre installation."
 fi
 
-# Install yay (AUR helper)
 if ask "Install $AUR_HELPER (AUR helper)?" n; then
     sudo pacman -S --needed --noconfirm git base-devel
     # a failed build leaves its clone behind, and git clone refuses an existing folder
@@ -63,7 +60,6 @@ else
     echo ":: Skipping $AUR_HELPER installation."
 fi
 
-# Install all packages via yay
 if command -v yay >/dev/null 2>&1; then
     if ask "Install all packages from pkg.txt via yay?" n; then
         mapfile -t pkgs < <(grep -vE '^[[:space:]]*(#|$)' "$PKGLIST")
@@ -72,10 +68,9 @@ if command -v yay >/dev/null 2>&1; then
         echo ":: Skipping package installation."
     fi
 else
-    echo ":: yay not found — skipping package installation."
+    echo ":: yay not found, skipping package installation."
 fi
 
-# Laptop extras
 # asked with a default from what the machine reports: a battery means a laptop, the DMI vendor an ASUS
 is_laptop=n; ls /sys/class/power_supply/BAT* >/dev/null 2>&1 && is_laptop=y
 is_asus=n; grep -qi asus /sys/class/dmi/id/sys_vendor 2>/dev/null && is_asus=y
@@ -109,13 +104,7 @@ if [ -n "${charge_limit:-}" ]; then
     echo ":: Charging stops at $charge_limit% (/etc/udev/rules.d/99-loom-charge-limit.rules)."
 fi
 
-# Deploy dotfiles via GNU Stow
 if ask "Deploy dotfiles via GNU Stow (symlinks)?" n; then
-    echo ":: Checking for stow..."
-    if ! command -v stow &>/dev/null; then
-        echo "XXX [ERROR] stow is not installed. Install it first (it's in pkg.txt)." >&2
-        exit 1
-    fi
     echo ":: Deploying configs and scripts to \$HOME via stow..."
     cd "$DOTDIR"
     if stow --restow --no-folding -t "$HOME" home; then
@@ -149,7 +138,6 @@ if command -v yay >/dev/null 2>&1 && ask "Install YuzuFox (Firefox settings for 
     yay -S --needed --noconfirm yuzufox-git || echo "XXX [ERROR] YuzuFox failed to install; the rest goes on." >&2
 fi
 
-# Firefox colours (pywalfox)
 # pywalfox registers its native host under ~/.mozilla; a Firefox using XDG dirs reads ~/.config/mozilla
 if command -v pywalfox &>/dev/null && ask "Let pywalfox recolour Firefox with the wallpaper (registers its native host)?" y; then
     if pywalfox install >/dev/null; then
@@ -161,7 +149,6 @@ if command -v pywalfox &>/dev/null && ask "Let pywalfox recolour Firefox with th
     fi
 fi
 
-# Firefox theme (userChrome.css)
 # linked into every profile Firefox has made (start it once first); a profile's own files are kept as .bak,
 # and a user.js of its own is left alone; YuzuFox's install.sh replaces user.js and appends user-overrides.js to it
 if ask "Link Loom's Firefox theme (userChrome.css, userContent.css, user.js) into your Firefox profiles?" n; then
@@ -193,33 +180,17 @@ if ask "Link Loom's Firefox theme (userChrome.css, userContent.css, user.js) int
     fi
 fi
 
-# Install Custom Fonts (Maple Mono NF Unhinted)
 # the shell draws every bar, panel and launcher icon with this Nerd Font
 echo "===> Maple Mono NF draws loom-shell's icons; without it (or another Nerd Font set in Settings) they show as boxes."
-if ask "Install Maple Mono NF (Unhinted) from GitHub (pacman also installs unzip and jq for it)?" y; then
-    echo "==> Downloading and installing Maple Mono NF Unhinted..."
-
-    sudo pacman -S --needed --noconfirm unzip jq
-
-    FONT_DIR="$HOME/.local/share/fonts/MapleMono"
-    mkdir -p "$FONT_DIR"
-
-    echo ":: Fetching latest release link..."
-    # an answer without assets (rate limit) or none at all leaves this empty: the error below, not the end of the script
-    DOWNLOAD_URL=$(curl -s https://api.github.com/repos/subframe7536/Maple-font/releases/latest | jq -r '.assets[]? | select(.name == "MapleMono-NF-unhinted.zip") | .browser_download_url') || true
-
-    if [ -n "$DOWNLOAD_URL" ] && [ "$DOWNLOAD_URL" != "null" ]; then
-        echo ":: Downloading MapleMono-NF-unhinted.zip into $FONT_DIR..."
-        # a failed download must not end the script under set -e: dwm and slock are built below
-        if curl -fL "$DOWNLOAD_URL" -o /tmp/MapleMono.zip && unzip -o -q /tmp/MapleMono.zip -d "$FONT_DIR"; then
-            fc-cache -f
-            echo ":: Maple Mono Unhinted installed successfully."
-        else
-            echo "XXX [ERROR] Maple Mono download failed: run this again later, the rest goes on." >&2
-        fi
-        rm -f /tmp/MapleMono.zip
+if ask "Install Maple Mono NF (Unhinted) from GitHub?" y; then
+    mkdir -p "$HOME/.local/share/fonts/MapleMono"
+    # a failed download must not end the script under set -e: dwm and slock are built below
+    if curl -fL https://github.com/subframe7536/Maple-font/releases/latest/download/MapleMono-NF-unhinted.zip \
+        | bsdtar -xf - -C "$HOME/.local/share/fonts/MapleMono"; then
+        fc-cache -f
+        echo ":: Maple Mono NF installed in ~/.local/share/fonts."
     else
-        echo "XXX [ERROR] Failed to find the download link. Please check GitHub API." >&2
+        echo "XXX [ERROR] Maple Mono download failed: run this again later, the rest goes on." >&2
     fi
 else
     echo ":: Skipping Maple Mono: pick another Nerd Font in Settings > Appearance > Font and in ~/.config/kitty/kitty.conf."
@@ -236,7 +207,6 @@ if [ ! -d "$HOME/.local/share/icons/Bibata-Modern-Amber" ] && ask "Install the B
     fi
 fi
 
-# Build suckless tools
 if ask "Build and install suckless tools (dwm, slock)?" n; then
     echo "==> Building suckless tools..."
     # dwm goes to ~/.local/bin, where .xinitrc starts it and Super+Escape rebuilds it, no root needed;

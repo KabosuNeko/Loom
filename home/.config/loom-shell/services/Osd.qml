@@ -41,7 +41,9 @@ Singleton {
 
   // -1 until brightnessctl has answered (or with no backlight); the bar shows it
   property real brightnessLevel: -1
-  function brightness() { bright.running = true }
+  function brightness() { bright.exec(["brightnessctl", "-m"]) }
+  // its answer after a set is the new level
+  function stepBrightness(d) { bright.exec(["brightnessctl", "-m", "set", Math.abs(d) + "%" + (d > 0 ? "+" : "-")]) }
   Component.onCompleted: brightness()
 
   onSinkChanged: { armed = false; arm.restart() }
@@ -59,7 +61,6 @@ Singleton {
   // brightnessctl -m: name,class,current,percent,max
   Process {
     id: bright
-    command: ["brightnessctl", "-m"]
     stdout: StdioCollector {
       onStreamFinished: {
         const f = text.trim().split(",")

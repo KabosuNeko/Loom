@@ -1,0 +1,122 @@
+#!/bin/sh
+# The palette's shell side, for the shell's Scheme.qml:
+#   loom-colors scan <picture>     pywal16's colors.json for a picture, on stdout
+#   loom-colors apply <xrdb lines> <kitty colours> <pywal colour file> <accent> [<from> <to>]...
+#                                  hands the palette to every app; the pairs recolour the folder icons
+#   loom-colors folders [<from> <to>]...   those icons alone
+set -u
+cache="$HOME/.cache/loom"
+mkdir -p "$cache"
+
+# pywal's answer is cached for the last picture: a login reuses it while the picture is unchanged.
+# Its own cache dir: a scan renders templates too, and only apply writes the ones apps read
+scan() {
+    f="$cache/scan.json"
+    if [ -s "$f" ] && [ "$(head -n1 "$f")" = "$1" ] && [ -z "$(find "$1" -cnewer "$f")" ]; then
+        tail -n +2 "$f"
+        return
+    fi
+    export PYWAL_CACHE_DIR="$cache/wal-scan"
+    wal -i "$1" -n -s -t -e -q >/dev/null 2>&1 || return 0
+    { printf '%s\n' "$1"; cat "$PYWAL_CACHE_DIR/colors.json"; } > "$f.tmp" && mv "$f.tmp" "$f" && tail -n +2 "$f"
+}
+
+# Reversal's folder icons in the accent, as the icon theme "Reversal-Loom" (the rest comes from Reversal-dark);
+# written again only when the colours change. Without Reversal the theme is only its index: it hands every icon to Adwaita
+folders() {
+    from=${LOOM_FOLDER_ICONS:-/usr/share/icons/Reversal/places/scalable}
+    t="$HOME/.local/share/icons/Reversal-Loom"
+    shades="$*"
+    [ -d "$from" ] || shades=none
+    [ "$(cat "$t/shades" 2>/dev/null)" = "$shades" ] && return
+    edits=
+    while [ $# -ge 2 ]; do edits="$edits;s/$1/$2/gi"; shift 2; done
+    rm -rf "$t/scalable"
+    mkdir -p "$t/scalable/places"
+    if [ -n "$edits" ]; then
+        for f in "$from"/*.svg; do
+            [ -e "$f" ] && sed "${edits#;}" "$f" > "$t/scalable/places/${f##*/}"
+        done
+    fi
+    cat > "$t/index.theme" <<'INDEX'
+[Icon Theme]
+Name=Reversal-Loom
+Comment=Reversal with folders in the wallpaper colours
+Inherits=Reversal-dark,Reversal,Adwaita,hicolor
+Directories=scalable/places
+
+[scalable/places]
+Context=Places
+Size=128
+MinSize=8
+MaxSize=512
+Type=Scalable
+INDEX
+    echo "$shades" > "$t/shades"
+    touch "$t"
+}
+
+# write <file> <text>: true when that changed the file
+write() {
+    [ "$(cat "$1" 2>/dev/null)" != "$2" ] && mkdir -p "${1%/*}" && printf '%s\n' "$2" > "$1"
+}
+
+# pywal16 renders its templates (GTK, qt6ct, nvim, vesktop, btop...) and ~/.cache/wal/colors.json, which pywalfox reads
+render() {
+    # no wallpaper, terminals, tty or xrdb
+    wal -f "$1" -n -s -t -e -q
+    # as universal variables: fish hands them to every open fish
+    ! command -v fish >/dev/null || fish -c 'string replace "set " "set -U " < ~/.cache/wal/colors.fish | source'
+    # apps that read a theme only from their own folder, once the app is set up; copied, not linked:
+    # vesktop reloads a theme when its themes folder changes, and a link's target changes elsewhere
+    for l in vesktop/themes/pywal-vencord.theme.css btop/themes/btopwal.theme; do
+        d="$HOME/.config/${l%/*}"
+        [ ! -d "${d%/*}" ] || { mkdir -p "$d" && cp --remove-destination ~/.cache/wal/"${l##*/}" "$d/"; }
+    done
+}
+
+# GTK rereads a theme, and icons sooner than 5 s, only when its name changes: open apps (Thunar)
+# recolour when xsettingsd switches between two names for the same theme
+switch_gtk() {
+    ln -sfn Loom "$HOME/.local/share/themes/Loom-b"
+    ln -sfn Reversal-Loom "$HOME/.local/share/icons/Reversal-Loom-b"
+    x="$cache/xsettingsd"
+    grep -q Loom-b "$x" 2>/dev/null && b= || b=-b
+    {
+        echo "Net/ThemeName \"Loom$b\""
+        ! grep -qx "gtk-icon-theme-name=Reversal-Loom" "$HOME/.config/gtk-3.0/settings.ini" || echo "Net/IconThemeName \"Reversal-Loom$b\""
+    } > "$x"
+    pkill -HUP -x xsettingsd
+}
+
+apply() {
+    xrdb=$1 kitty=$2 wal=$3 accent=$4
+    shift 4
+    # one at a time: browsing wallpapers starts the next before this one ends
+    exec 9> "$cache/lock"
+    flock 9
+    folders "$@" &
+
+    # only when it lacks one of these lines: every merge makes dwm reload its colours (and refocus)
+    printf '%s\n' "$xrdb" > "$cache/xrdb"
+    [ "$(xrdb -query | sed 's/:\t/: /' | grep -cxFf "$cache/xrdb")" = "$(wc -l < "$cache/xrdb")" ] || xrdb -merge "$cache/xrdb"
+
+    # kitty reloads its config on USR1 (safely, unlike st)
+    write "$HOME/.config/kitty/loom-colors.conf" "$kitty" && pkill -USR1 -x kitty
+
+    gtk=
+    write "$cache/gtk-accent.css" "@define-color accent_color $accent;" && gtk=1
+    if write "$cache/wal.json" "$wal"; then
+        gtk=1
+        render "$cache/wal.json"
+        ! command -v pywalfox >/dev/null || pywalfox update
+    fi
+    # the folders written by then
+    wait
+    [ -z "$gtk" ] || switch_gtk
+}
+
+case ${1:-} in
+    scan | folders | apply) "$@" ;;
+    *) sed -n '2,6s/^# \{0,1\}//p' "$0" >&2; exit 2 ;;
+esac

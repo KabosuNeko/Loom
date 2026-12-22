@@ -7,16 +7,15 @@ import Quickshell.Io
 Singleton {
   id: root
 
-  // no trailing slash: thumbnails are named by the md5 of "<dir>/<file>", as the grid and the shell must both spell it
+  // no trailing slash: thumbnails are named by the md5 of "<dir>/<file>", as the picker and the shell must both spell it
   readonly property string dir: Settings.home(Settings.s.wallpaperDir).replace(/(.)\/+$/, "$1")
   readonly property string current: Settings.s.wallpaper
   readonly property var fits: ["fill", "max", "scale", "center", "tile"]
-  readonly property bool busy: paint.running
   property string error: ""
 
   function apply(path) { Settings.s.wallpaper = path }
 
-  // grid thumbnails: 480x300 JPEGs named by the md5 of the wallpaper's path, made again when a picture was replaced since
+  // thumbnails: 480x300 JPEGs named by the md5 of the wallpaper's path, made again when a picture was replaced since
   // (its ctime: mv keeps an old mtime); thumbsMade bumps when a pass ends
   readonly property string thumbDir: Quickshell.env("HOME") + "/.cache/loom/thumbs"
   property int thumbsMade: 0

@@ -9,33 +9,25 @@ Singleton {
   id: root
 
   readonly property var s: Settings.s
-  readonly property string picomState: Quickshell.env("HOME") + "/.local/state/loom-shell/picom.conf"
 
   function sh(script, ...args) { Quickshell.execDetached(["sh", "-c", script, "sh"].concat(args.map(String))) }
+  function bin(name, ...args) { Quickshell.execDetached([Settings.home("~/.local/bin/" + name)].concat(args.map(String))) }
+  // -nocpp: the lock message is text, not cpp input
+  function xrdb(...lines) { sh('printf "%s\\n" "$@" | xrdb -nocpp -merge', ...lines.filter(l => l !== "")) }
 
   function applyInput() {
     sh('xset r rate "$1" "$2"; setxkbmap -layout "$3" -option "" ${4:+-option "$4"}', s.repeatDelay, s.repeatRate, s.kbLayout, s.kbOptions)
-    // libinput properties on every pointer; a device without one just refuses it.
-    // Touchpads (they alone have Tapping) get the touchpad settings; a mouse wheel keeps its usual direction.
-    // $8 and $9 are two and three values, split on purpose: "1 0" bottom areas, "0 1" fingers; "1 0 0" two fingers, "0 1 0" edge
-    sh('command -v xinput >/dev/null || exit 0; xinput list --id-only | while read -r id; do '
-       + 'if xinput list-props "$id" | grep -q "libinput Tapping Enabled ("; then '
-       + 'xinput set-prop "$id" "libinput Accel Speed" "$5"; xinput set-prop "$id" "libinput Natural Scrolling Enabled" "$2"; '
-       + 'xinput set-prop "$id" "libinput Tapping Enabled" "$3"; xinput set-prop "$id" "libinput Tapping Drag Enabled" "$6"; '
-       + 'xinput set-prop "$id" "libinput Disable While Typing Enabled" "$7"; '
-       + 'xinput set-prop "$id" "libinput Click Method Enabled" $8; xinput set-prop "$id" "libinput Scroll Method Enabled" $9; '
-       + 'else xinput set-prop "$id" "libinput Accel Speed" "$1"; xinput set-prop "$id" "libinput Natural Scrolling Enabled" 0; '
-       // adaptive, flat (and custom on newer libinput): three values, or the older two
-       + 'xinput set-prop "$id" "libinput Accel Profile Enabled" ${10} || xinput set-prop "$id" "libinput Accel Profile Enabled" ${10% 0}; fi; '
-       + 'xinput set-prop "$id" "libinput Left Handed Enabled" "$4"; done 2>/dev/null',
-       s.pointerSpeed.toFixed(2), s.naturalScroll ? 1 : 0, s.tapToClick ? 1 : 0, s.leftHanded ? 1 : 0,
-       s.touchpadSpeed.toFixed(2), s.tapDrag ? 1 : 0, s.typingOff ? 1 : 0, s.clickFingers ? "0 1" : "1 0", s.edgeScroll ? "0 1 0" : "1 0 0",
-       s.pointerFlat ? "0 1 0" : "1 0 0")
+    const on = v => v ? 1 : 0
+    // two and three values: bottom areas or fingers; two fingers or edge; adaptive or flat
+    bin("loom-pointers", "speed=" + s.pointerSpeed.toFixed(2),
+      "flat=" + (s.pointerFlat ? "0 1 0" : "1 0 0"), "left=" + on(s.leftHanded), "pad_speed=" + s.touchpadSpeed.toFixed(2),
+      "natural=" + on(s.naturalScroll), "tap=" + on(s.tapToClick), "drag=" + on(s.tapDrag), "typing_off=" + on(s.typingOff),
+      "click=" + (s.clickFingers ? "0 1" : "1 0"), "scroll=" + (s.edgeScroll ? "0 1 0" : "1 0 0"))
   }
 
   function applyLayout() {
-    sh('printf "%s\\n" "$@" | xrdb -merge', "dwm.mfact: " + s.mfact.toFixed(2), "dwm.nmaster: " + s.nmaster,
-       "dwm.gapinner: " + s.gapInner, "dwm.gapouter: " + s.gapOuter, "dwm.borderpx: " + s.borderPx)
+    xrdb("dwm.mfact: " + s.mfact.toFixed(2), "dwm.nmaster: " + s.nmaster, "dwm.gapinner: " + s.gapInner,
+         "dwm.gapouter: " + s.gapOuter, "dwm.borderpx: " + s.borderPx)
   }
 
   function applyPower() {
@@ -46,11 +38,11 @@ Singleton {
     sh(off > 0 ? 'xset +dpms dpms "$1" "$1" "$1"' : "xset -dpms", off)
   }
 
-  function applyDpi() { sh('printf "Xft.dpi: %s\\n" "$1" | xrdb -merge', s.dpi) }
+  function applyDpi() { xrdb("Xft.dpi: " + s.dpi) }
 
   function applyCursor() {
     // no theme picked: .Xresources' own stands
-    sh('printf "%s\\n" "Xcursor.size: $1" ${2:+"Xcursor.theme: $2"} | xrdb -merge', s.cursorSize, s.cursorTheme)
+    xrdb("Xcursor.size: " + s.cursorSize, s.cursorTheme && "Xcursor.theme: " + s.cursorTheme)
   }
 
   // GTK reads settings.ini at start: new apps get the icons, cursor and font. Only on a change in
@@ -61,34 +53,15 @@ Singleton {
     const pairs = []
     for (const k in keys)
       if (keys[k] !== "") pairs.push(k, keys[k])
-    // one process editing both files in turn: parallel sed -i on one file loses writes
-    sh('edit() { f="$HOME/.config/$1/settings.ini"; shift; mkdir -p "${f%/*}"; [ -f "$f" ] || printf "[Settings]\\n" > "$f"; '
-       + 'while [ $# -ge 2 ]; do if grep -q "^$1=" "$f"; then sed -i --follow-symlinks "s|^$1=.*|$1=$2|" "$f"; '
-       + 'else printf "%s=%s\\n" "$1" "$2" >> "$f"; fi; shift 2; done; }; edit gtk-3.0 "$@"; edit gtk-4.0 "$@"', ...pairs)
-    // Qt apps and the launcher's app icons take the icon theme from qt6ct; the one Scheme publishes would win over settings.ini
-    if (s.iconTheme !== "")
-      sh('sed -i --follow-symlinks "s|^icon_theme=.*|icon_theme=$1|" "$HOME/.config/qt6ct/qt6ct.conf"; '
-         + 'sed -i "/IconThemeName/d" "$HOME/.cache/loom/xsettingsd" && pkill -HUP -x xsettingsd', s.iconTheme)
+    bin("loom-gtk", s.iconTheme, ...pairs)
   }
 
-  // the stowed picom.conf with the Settings values swapped in, written to the state dir;
-  // .xinitrc starts picom from that copy when it exists
-  // atStart: only when disabled, or when the stowed picom.conf is newer than the copy.
-  // A picom already on the copy rereads it on SIGUSR1: a shorter blank than a restart (~170 ms against ~230)
+  // atStart: loom-picom then leaves a copy that is up to date alone
   function applyPicom(atStart) {
-    const b = v => v ? "true" : "false"
-    sh('if [ "$9" = start ] && [ "$1" = true ] && [ "$8" -nt "$HOME/.config/picom/picom.conf" ]; then exit 0; fi; '
-       + 'if [ "$1" != true ]; then pkill -x picom; exit 0; fi; mkdir -p "${8%/*}"; sed '
-       + '-e "s/^shadow = .*/shadow = $2;/" -e "s/^blur-background = .*/blur-background = $3;/" -e "s/^fading = .*/fading = $4;/" '
-       + '-e "s/^corner-radius = .*/corner-radius = $5;/" '
-       + '-e "s/match = \\"focused\\"; opacity = [0-9.]*/match = \\"focused\\"; opacity = $6/" '
-       + '-e "s/match = \\"!focused\\"; opacity = [0-9.]*/match = \\"!focused\\"; opacity = $7/" '
-       + '"$HOME/.config/picom/picom.conf" | awk -v r="${10}" \'{ print } /per-app opacity from Settings/ { printf "%s", r }\' > "$8" || exit 1; '
-       + 'p=$(pgrep -x picom | head -n1); if [ -n "$p" ] && tr "\\0" " " < "/proc/$p/cmdline" | grep -qF -- "--config $8"; then kill -USR1 "$p"; exit 0; fi; '
-       + 'pkill -x picom; sleep 0.3; exec picom --config "$8"',
-       b(s.picomEnabled), b(s.shadows), b(s.blur), b(s.fading), s.cornerRadius, s.activeOpacity.toFixed(2), s.inactiveOpacity.toFixed(2), picomState,
-       atStart ? "start" : "", Object.keys(s.appOpacity).filter(c => /^[\w. -]+$/.test(c))
-         .map(c => "    { match = \"class_g = '" + c + "'\"; opacity = " + (s.appOpacity[c] / 100).toFixed(2) + "; },\n").join(""))
+    const rules = Object.keys(s.appOpacity).filter(c => /^[\w. -]+$/.test(c))
+      .map(c => "    { match = \"class_g = '" + c + "'\"; opacity = " + (s.appOpacity[c] / 100).toFixed(2) + "; },\n").join("")
+    bin("loom-picom", s.picomEnabled, s.shadows, s.blur, s.fading, s.cornerRadius,
+      s.activeOpacity.toFixed(2), s.inactiveOpacity.toFixed(2), rules, atStart ? "start" : "")
   }
 
   // the launcher's "Window opacity": the focused window's app (WM_CLASS class) at n%, 100 back to the rules
@@ -112,14 +85,8 @@ Singleton {
     }
   }
 
-  // the saved layout only while every output it turns on is plugged in: one saved docked, with the laptop panel off,
-  // would otherwise leave no screen on at an undocked login. An output it turns off may be missing.
-  // tests/shell.test.js runs it with a fake xrandr
-  readonly property string replayDisplay: 'q=$(xrandr --query) || exit 0; on() { printf "%s\\n" "$q" | grep -q "^$1 connected"; }; n=; o=; for a; do '
-    + 'if [ -n "$o" ]; then [ "$a" = --off ] || on "$o" || exit 0; o=; fi; '
-    + '[ -n "$n" ] && o=$a; [ "$a" = --output ] && n=1 || n=; done; '
-    + '[ -z "$o" ] || on "$o" || exit 0; exec xrandr "$@"'
-  function applyDisplay() { if (s.displayArgs.length > 0) sh(replayDisplay, ...s.displayArgs) }
+  // tests/shell.test.js runs loom-display with a fake xrandr
+  function applyDisplay() { if (s.displayArgs.length > 0) bin("loom-display", ...s.displayArgs) }
 
   // ~/.local/bin/screenshot and recorder are started by dwm, not the shell: they read this file,
   // key=value a line, matched by name, so nothing in it is ever run
@@ -129,22 +96,22 @@ Singleton {
     rec_dir: s.recordDir, rec_name: s.recordName, rec_what: s.recordWhat, rec_audio: s.recordAudio, rec_fps: s.recordFps,
     rec_quality: s.recordQuality, rec_cursor: s.recordCursor
   })
-  onCaptureChanged: captureTimer.restart()
+  onCaptureChanged: later(captureTimer)
   function applyCapture() {
     const lines = Object.keys(capture).map(k => k + "=" + String(capture[k]).replace(/\n/g, " "))
     sh('f="$HOME/.local/state/loom-shell/capture"; mkdir -p "${f%/*}"; printf "%s\\n" "$@" > "$f"', ...lines)
   }
 
-  // loom-term reads the chosen terminal from here; slock its look from xrdb (-nocpp: the message is text, not cpp input)
+  // loom-term reads the chosen terminal from here; slock its look from xrdb
   function applyTerminal() { sh('f="$HOME/.local/state/loom-shell/terminal"; mkdir -p "${f%/*}"; printf "%s\\n" "$1" > "$f"', s.terminal) }
   function applyLock() {
-    sh('printf "%s\\n" "$@" | xrdb -nocpp -merge', "slock.blur: " + s.lockBlur, "slock.dim: " + s.lockDim,
-       "slock.clock: " + (s.lockClock ? 1 : 0), "slock.message: " + s.lockMessage.replace(/\n/g, " "))
+    xrdb("slock.blur: " + s.lockBlur, "slock.dim: " + s.lockDim, "slock.clock: " + (s.lockClock ? 1 : 0), "slock.message: " + s.lockMessage.replace(/\n/g, " "))
   }
 
   function applyAll() {
     applyDisplay(); applyInput(); applyLayout(); applyPower(); applyDpi(); applyCursor(); applyPicom(true); applyCapture()
     applyTerminal(); applyLock()
+    applied = true
   }
 
   Connections {
@@ -153,7 +120,9 @@ Singleton {
   }
   Component.onCompleted: if (Settings.loaded) applyAll()
 
-  // per-part debounce: a Timer per group of keys
+  // each group of settings waits for its Timer; what loads at startup is applyAll's
+  property bool applied: false
+  function later(timer) { if (applied) timer.restart() }
   Timer { id: input; interval: 400; onTriggered: root.applyInput() }
   // X brings a new pointer or keyboard up with its defaults, and pacman's udev trigger re-adds every one: apply again
   Process {
@@ -168,47 +137,22 @@ Singleton {
   Timer { id: captureTimer; interval: 400; onTriggered: root.applyCapture() }
   Timer { id: lock; interval: 400; onTriggered: root.applyLock() }
 
+  readonly property var inputKeys: [s.repeatDelay, s.repeatRate, s.kbLayout, s.kbOptions, s.pointerSpeed, s.pointerFlat, s.leftHanded,
+    s.touchpadSpeed, s.naturalScroll, s.tapToClick, s.tapDrag, s.typingOff, s.clickFingers, s.edgeScroll]
+  onInputKeysChanged: later(input)
+  readonly property var layoutKeys: [s.mfact, s.nmaster, s.gapInner, s.gapOuter, s.borderPx]
+  onLayoutKeysChanged: later(layout)
+  readonly property var powerKeys: [s.blankMinutes, s.screenOffMinutes]
+  onPowerKeysChanged: later(power)
+  readonly property var lookKeys: [s.iconTheme, s.cursorTheme, s.cursorSize, s.font, s.fontSize]
+  onLookKeysChanged: later(look)
+  readonly property var picomKeys: [s.picomEnabled, s.activeOpacity, s.inactiveOpacity, s.shadows, s.blur, s.fading, s.cornerRadius, s.appOpacity]
+  onPicomKeysChanged: later(picom)
+  readonly property var lockKeys: [s.lockBlur, s.lockDim, s.lockClock, s.lockMessage]
+  onLockKeysChanged: later(lock)
   Connections {
     target: Settings.s
     function onTerminalChanged() { root.applyTerminal() }
-    function onLockBlurChanged() { lock.restart() }
-    function onLockDimChanged() { lock.restart() }
-    function onLockClockChanged() { lock.restart() }
-    function onLockMessageChanged() { lock.restart() }
-    function onRepeatDelayChanged() { input.restart() }
-    function onRepeatRateChanged() { input.restart() }
-    function onKbLayoutChanged() { input.restart() }
-    function onKbOptionsChanged() { input.restart() }
-    function onPointerSpeedChanged() { input.restart() }
-    function onPointerFlatChanged() { input.restart() }
-    function onNaturalScrollChanged() { input.restart() }
-    function onTapToClickChanged() { input.restart() }
-    function onLeftHandedChanged() { input.restart() }
-    function onTouchpadSpeedChanged() { input.restart() }
-    function onTapDragChanged() { input.restart() }
-    function onTypingOffChanged() { input.restart() }
-    function onClickFingersChanged() { input.restart() }
-    function onEdgeScrollChanged() { input.restart() }
-    function onMfactChanged() { layout.restart() }
-    function onNmasterChanged() { layout.restart() }
-    function onGapInnerChanged() { layout.restart() }
-    function onGapOuterChanged() { layout.restart() }
-    function onBorderPxChanged() { layout.restart() }
-    function onBlankMinutesChanged() { power.restart() }
-    function onScreenOffMinutesChanged() { power.restart() }
-    function onIconThemeChanged() { look.restart() }
-    function onCursorThemeChanged() { look.restart() }
-    function onCursorSizeChanged() { look.restart() }
-    function onFontChanged() { look.restart() }
-    function onFontSizeChanged() { look.restart() }
     function onDpiChanged() { root.applyDpi() }
-    function onPicomEnabledChanged() { picom.restart() }
-    function onActiveOpacityChanged() { picom.restart() }
-    function onInactiveOpacityChanged() { picom.restart() }
-    function onShadowsChanged() { picom.restart() }
-    function onBlurChanged() { picom.restart() }
-    function onFadingChanged() { picom.restart() }
-    function onCornerRadiusChanged() { picom.restart() }
-    function onAppOpacityChanged() { picom.restart() }
   }
 }

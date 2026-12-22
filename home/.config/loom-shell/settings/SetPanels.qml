@@ -12,9 +12,7 @@ ColumnLayout {
     label: "Opens on"
     hint: "The mode Super+D and the three-finger gesture start in"
     Select {
-      options: [{ value: "apps", label: "Apps" }, { value: "windows", label: "Windows" }, { value: "files", label: "Files" },
-                { value: "clipboard", label: "Clipboard" }, { value: "repos", label: "Repos" },
-                { value: "tmux", label: "Tmux" }, { value: "keybinds", label: "Keys" }]
+      options: Panels.pickerModes.map(m => ({ value: m.id, label: m.name }))
       current: Settings.s.launcherMode
       onPicked: v => Settings.s.launcherMode = v
     }

@@ -7,16 +7,14 @@ import qs.services
 ColumnLayout {
   id: page
   readonly property var s: Settings.s
-  property bool hasXinput: true
   property bool hasTouchpad: false
   // gestures: touchegg's client runs in the session (.xinitrc), its daemon as a system service
   property string gestures: ""
   spacing: 10
 
-  Process { running: true; command: ["sh", "-c", "command -v xinput"]; onExited: code => page.hasXinput = code === 0 }
   Process {
     running: true
-    command: ["sh", "-c", 'for id in $(xinput list --id-only 2>/dev/null); do xinput list-props "$id" | grep -q "libinput Tapping Enabled (" && exit 0; done; exit 1']
+    command: [Settings.home("~/.local/bin/loom-pointers"), "touchpad"]
     onExited: code => page.hasTouchpad = code === 0
   }
   Process {
@@ -53,7 +51,6 @@ ColumnLayout {
   }
 
   Section { text: "Mouse" }
-  T { visible: !page.hasXinput; text: "Needs xinput (pacman -S xorg-xinput)"; color: Theme.accent }
   Setting {
     label: "Pointer speed"
     Range { value: page.s.pointerSpeed; from: -1; to: 1; step: 0.1; decimals: 1; onMoved: v => page.s.pointerSpeed = v }

@@ -11,11 +11,9 @@ ColumnLayout {
   readonly property var devices: adapter ? adapter.devices.values : []
   readonly property var paired: devices.filter(d => d.paired || d.bonded).sort((a, b) => (b.connected - a.connected) || a.name.localeCompare(b.name))
   readonly property var others: devices.filter(d => !d.paired && !d.bonded)
-  property var confirm: null
   spacing: 10
 
   Component.onDestruction: if (adapter?.discovering) adapter.discovering = false
-  Timer { id: unconfirm; interval: 3000; onTriggered: page.confirm = null }
 
   T { visible: page.adapter === null; text: "No Bluetooth adapter"; color: Theme.dim }
 
@@ -50,14 +48,7 @@ ColumnLayout {
         Toggle { checked: row.modelData.trusted; onToggled: c => row.modelData.trusted = c }
         Button { text: row.modelData.connected ? "Disconnect" : "Connect"; onClicked: row.modelData.connected ? row.modelData.disconnect() : row.modelData.connect() }
         // two presses: a forgotten device has to be paired again
-        Button {
-          text: page.confirm === row.modelData ? "Sure?" : "Forget"
-          onClicked: {
-            if (page.confirm !== row.modelData) { page.confirm = row.modelData; unconfirm.restart(); return }
-            page.confirm = null
-            row.modelData.forget()
-          }
-        }
+        ConfirmButton { label: "Forget"; onConfirmed: row.modelData.forget() }
       }
     }
   }

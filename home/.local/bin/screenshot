@@ -2,6 +2,7 @@
 # screenshot [full]: a region picked with the mouse (Esc cancels), or every screen.
 # Settings > Capture decides the folder, name, format, delay, cursor, clipboard copy and notification.
 set -eu
+. "${0%/*}/loom-capture"
 export DISPLAY="${DISPLAY:-:0}"
 mode=${1:-region}
 
@@ -10,7 +11,7 @@ for cmd in maim xclip notify-send; do
 done
 
 dir="" name="%Y%m%d_%H%M%S" format=png delay=0 cursor=false clip=true note=true
-trap '[ $? -eq 0 ] || notify-send -u critical "Screenshot failed" "Folder: $dir"' EXIT
+trap '[ $? -eq 0 ] || notify-send -u critical "Screenshot failed" "Folder: ${dir:-$HOME/Pictures/Screenshots}"' EXIT
 # key=value lines written by the shell; matched by name, never run
 while IFS= read -r line; do
     case ${line%%=*} in
@@ -24,16 +25,9 @@ while IFS= read -r line; do
     esac
 done < "$HOME/.local/state/loom-shell/capture" 2>/dev/null || true
 
-# shellcheck disable=SC2088 # a literal "~/" typed in Settings
-case $dir in "") dir="$HOME/Pictures/Screenshots" ;; "~/"*) dir="$HOME/${dir#\~/}" ;; esac
 case $format in png | jpg) ;; *) format=png ;; esac
 case $delay in '' | *[!0-9]*) delay=0 ;; esac
-mkdir -p "$dir"
-base="$dir/$(date +"${name:-%Y%m%d_%H%M%S}")"
-file="$base.$format"
-# a name without a time in it gives the same file every time: number it, never overwrite
-n=2
-while [ -e "$file" ]; do file="$base-$n.$format"; n=$((n + 1)); done
+file=$(capture_file "$dir" "$HOME/Pictures/Screenshots" "${name:-%Y%m%d_%H%M%S}" "$format")
 
 set -- -f "$format"
 [ "$cursor" = true ] || set -- "$@" -u

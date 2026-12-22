@@ -62,14 +62,14 @@ static XftFont *timefont, *datefont, *hintfont;
 static XftColor textcolor, dimcolor, inputcolor, failedcolor, bgcolor, cardcolor;
 static Cursor hidden, arrow;
 
-/* the power buttons: what each says at rest, when it asks for a second press, and once sent */
+/* the power buttons: what each says at rest, when it asks for a second press, once sent, and when refused */
 #define BUTTONW 210
 #define BUTTONH 44
 #define BUTTONGAP 12
-enum { REST, ASK, SENT };
-static const char *labels[][3] = {
-	{ "󰜉  Reboot", "󰜉  Reboot?", "󰜉  Rebooting..." },
-	{ "󰐥  Shutdown", "󰐥  Shutdown?", "󰐥  Shutting down..." },
+enum { REST, ASK, SENT, REFUSED };
+static const char *labels[][4] = {
+	{ "󰜉  Reboot", "󰜉  Reboot?", "󰜉  Rebooting...", "󰜉  Refused" },
+	{ "󰐥  Shutdown", "󰐥  Shutdown?", "󰐥  Shutting down...", "󰐥  Refused" },
 };
 static char *powercmds[][3] = {
 	{ "/usr/bin/systemctl", "reboot", NULL },
@@ -166,12 +166,14 @@ gethash(void)
 }
 
 /* A child that runs the power commands as the caller: slock itself becomes nobody, whom logind refuses.
- * Forked before the password hash is read. Returns the socket that takes a button's index; closing it ends the child. */
+ * Forked before the password hash is read. Returns the socket that takes a button's index and answers
+ * with a byte when its command failed; closing it ends the child. */
 static int
 powerhelper(void)
 {
 	extern char **environ;
 	int fd[2];
+	int status;
 	unsigned char i;
 	pid_t pid;
 
@@ -187,8 +189,9 @@ powerhelper(void)
 	if (setuid(getuid()) < 0)
 		_exit(1);
 	while (read(fd[1], &i, 1) == 1)
-		if (i < NBUTTONS && !posix_spawn(&pid, powercmds[i][0], NULL, NULL, powercmds[i], environ))
-			waitpid(pid, NULL, 0);
+		if (i < NBUTTONS && (posix_spawn(&pid, powercmds[i][0], NULL, NULL, powercmds[i], environ) ||
+		    waitpid(pid, &status, 0) < 0 || status) && send(fd[1], &i, 1, MSG_NOSIGNAL) != 1)
+			break;
 	_exit(0);
 }
 
@@ -210,10 +213,10 @@ pressbutton(int fd)
 	if (selected < 0 || pressed == SENT)
 		return;
 	/* no SIGPIPE when the helper is gone: a dead slock is an unlocked screen */
-	if (pressed == ASK && send(fd, &i, 1, MSG_NOSIGNAL) != 1)
-		pressed = REST;
+	if (pressed != ASK)
+		pressed = ASK;
 	else
-		pressed++;
+		pressed = send(fd, &i, 1, MSG_NOSIGNAL) == 1 ? SENT : REST;
 }
 
 /* the top left corner of button i on a w x h screen, under the lines draw() centres */
@@ -240,13 +243,26 @@ buttonat(int w, int h, int px, int py)
 	return -1;
 }
 
-/* 1 when X has something to read, 0 at the turn of the minute */
+/* 1 when X has something to read, 0 to redraw: the minute turned or a power command was refused */
 static int
-waitx(Display *dpy)
+waitx(Display *dpy, int *powerfd)
 {
-	struct pollfd p = { .fd = ConnectionNumber(dpy), .events = POLLIN };
+	struct pollfd p[] = {
+		{ .fd = ConnectionNumber(dpy), .events = POLLIN }, { .fd = *powerfd, .events = POLLIN },
+	};
+	unsigned char i;
 
-	return poll(&p, 1, 1000 * (60 - time(NULL) % 60)) > 0;
+	if (poll(p, 2, 1000 * (60 - time(NULL) % 60)) <= 0) {
+		pressed = REST;
+		return 0;
+	}
+	if (!p[1].revents)
+		return 1;
+	if (read(*powerfd, &i, 1) != 1)
+		*powerfd = -1; /* the helper is gone: poll skips it, a press goes back to rest */
+	else if (pressed == SENT)
+		pressed = REFUSED;
+	return 0;
 }
 
 static void
@@ -465,9 +481,7 @@ readpw(Display *dpy, struct xrandr *rr, struct lock **locks, int nscreens,
 		draw(dpy, locks[screen], len, color, caps);
 
 	while (running) {
-		/* nothing to read before the next minute: redraw the clock */
-		if (!XPending(dpy) && !waitx(dpy)) {
-			pressed = REST;
+		if (!XPending(dpy) && !waitx(dpy, &powerfd)) {
 			for (screen = 0; screen < nscreens; screen++)
 				draw(dpy, locks[screen], len, color, caps);
 			continue;

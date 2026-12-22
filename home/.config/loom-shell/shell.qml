@@ -150,7 +150,6 @@ ShellRoot {
 
   IpcHandler {
     target: "layout"
-    function toggle(): void { Panels.layoutAt = Panels.layoutAt >= 0 ? -1 : 0 }
     function next(): void { Dwm.cycleLayout(1) }
     function prev(): void { Dwm.cycleLayout(-1) }
   }

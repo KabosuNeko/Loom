@@ -1,0 +1,29 @@
+#!/bin/sh
+# loom-picom <on> <shadow> <blur> <fading> <corner radius> <focused opacity> <other opacity> <app rules> [start]
+# picom with the values of Settings > Windows: the stowed picom.conf with them swapped in, written to the state dir
+# (.xinitrc starts picom from that copy when it exists). "start", at login, only when the stowed file is newer than the copy.
+set -u
+conf="$HOME/.config/picom/picom.conf"
+copy="$HOME/.local/state/loom-shell/picom.conf"
+
+[ "$1" = true ] || { pkill -x picom; exit 0; }
+[ "${9:-}" = start ] && [ "$copy" -nt "$conf" ] && exit 0
+
+mkdir -p "${copy%/*}"
+sed -e "s/^shadow = .*/shadow = $2;/" \
+    -e "s/^blur-background = .*/blur-background = $3;/" \
+    -e "s/^fading = .*/fading = $4;/" \
+    -e "s/^corner-radius = .*/corner-radius = $5;/" \
+    -e "s/match = \"focused\"; opacity = [0-9.]*/match = \"focused\"; opacity = $6/" \
+    -e "s/match = \"!focused\"; opacity = [0-9.]*/match = \"!focused\"; opacity = $7/" "$conf" \
+    | awk -v rules="$8" '{ print } /per-app opacity from Settings/ { printf "%s", rules }' > "$copy" || exit 1
+
+# a picom already on the copy rereads it on SIGUSR1: a shorter blank than a restart (~170 ms against ~230)
+p=$(pgrep -x picom | head -n1)
+if [ -n "$p" ] && tr '\0' ' ' < "/proc/$p/cmdline" | grep -qF -- "--config $copy"; then
+    kill -USR1 "$p"
+    exit 0
+fi
+pkill -x picom
+sleep 0.3
+exec picom --config "$copy"

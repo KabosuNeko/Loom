@@ -29,14 +29,10 @@ ColumnLayout {
   }
 
   Section { text: "Wallpaper" }
-  Loader {
-    id: wallpapers
-    // thumbnails across the whole row (about 300 px each), two rows in view; the grid scrolls for more
-    readonly property int columns: Math.max(3, Math.round(width / 300))
-    Layout.fillWidth: true
-    Layout.preferredHeight: (item ? item.children[0].implicitHeight + 8 : 24) + 2 * Math.round(Math.floor(width / columns) * 0.62)
-    source: "../controlcenter/CcWallpaper.qml"
-    onLoaded: item.columns = Qt.binding(() => wallpapers.columns)
+  Setting {
+    label: "Picture"
+    hint: Wallpaper.error || Wallpaper.current.split("/").pop()
+    Button { text: "Choose…"; onClicked: Panels.wallpaperOpen = true }
   }
   Setting {
     label: "Folder"

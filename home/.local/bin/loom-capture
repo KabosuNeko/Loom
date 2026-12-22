@@ -1,0 +1,14 @@
+# shellcheck shell=sh
+# Sourced by screenshot and recorder.
+
+# capture_file <folder> <default folder> <strftime name> <extension>: makes the folder, prints a path no file has.
+# A name without a time in it gives the same file every time: number it, never overwrite
+capture_file() {
+    # shellcheck disable=SC2088 # a literal "~/" typed in Settings
+    case $1 in "") dir=$2 ;; "~/"*) dir="$HOME/${1#\~/}" ;; *) dir=$1 ;; esac
+    mkdir -p "$dir" || return
+    base="$dir/$(date +"$3")"
+    file="$base.$4" n=2
+    while [ -e "$file" ]; do file="$base-$n.$4"; n=$((n + 1)); done
+    printf '%s\n' "$file"
+}

@@ -52,51 +52,57 @@ ColumnLayout {
     hint: "Off: no transparency, shadows or blur (the bar islands lose their translucency)"
     Toggle { checked: s.picomEnabled; onToggled: c => s.picomEnabled = c }
   }
-  Setting {
-    enabled: s.picomEnabled
-    label: "Focused window opacity"
-    Range { value: s.activeOpacity; from: 0.5; to: 1; step: 0.05; decimals: 2; onMoved: v => s.activeOpacity = v }
-  }
-  Setting {
-    label: "Other windows opacity"
-    Range { value: s.inactiveOpacity; from: 0.5; to: 1; step: 0.05; decimals: 2; onMoved: v => s.inactiveOpacity = v }
-  }
-  Setting {
-    label: "Shadows"
-    Toggle { checked: s.shadows; onToggled: c => s.shadows = c }
-  }
-  Setting {
-    label: "Blur behind translucent windows"
-    Toggle { checked: s.blur; onToggled: c => s.blur = c }
-  }
-  Setting {
-    label: "Fade in and out"
-    Toggle { checked: s.fading; onToggled: c => s.fading = c }
-  }
-  Setting {
-    label: "Rounded corners"
-    Range { value: s.cornerRadius; from: 0; to: 16; suffix: " px"; onMoved: v => s.cornerRadius = v }
-  }
-
-  Section { text: "App opacity" }
-  T {
+  // all picom's: without it none of these does anything
+  ColumnLayout {
+    visible: s.picomEnabled
     Layout.fillWidth: true
-    text: "Set from the launcher (Window opacity) on the focused app; over the opacities above"
-    color: Theme.dim
-    size: -2
-  }
-  Repeater {
-    model: Object.keys(s.appOpacity).sort()
+    spacing: 10
+
     Setting {
-      id: app
-      required property string modelData
-      label: modelData
-      RowLayout {
-        spacing: 8
-        Range { value: s.appOpacity[app.modelData]; from: 20; to: 100; step: 5; suffix: "%"; onMoved: v => s.appOpacity = Object.assign({}, s.appOpacity, { [app.modelData]: v }) }
-        Button {
-          text: "Remove"
-          onClicked: { const o = Object.assign({}, s.appOpacity); delete o[app.modelData]; s.appOpacity = o }
+      label: "Focused window opacity"
+      Range { value: s.activeOpacity; from: 0.5; to: 1; step: 0.05; decimals: 2; onMoved: v => s.activeOpacity = v }
+    }
+    Setting {
+      label: "Other windows opacity"
+      Range { value: s.inactiveOpacity; from: 0.5; to: 1; step: 0.05; decimals: 2; onMoved: v => s.inactiveOpacity = v }
+    }
+    Setting {
+      label: "Shadows"
+      Toggle { checked: s.shadows; onToggled: c => s.shadows = c }
+    }
+    Setting {
+      label: "Blur behind translucent windows"
+      Toggle { checked: s.blur; onToggled: c => s.blur = c }
+    }
+    Setting {
+      label: "Fade in and out"
+      Toggle { checked: s.fading; onToggled: c => s.fading = c }
+    }
+    Setting {
+      label: "Rounded corners"
+      Range { value: s.cornerRadius; from: 0; to: 16; suffix: " px"; onMoved: v => s.cornerRadius = v }
+    }
+
+    Section { text: "App opacity" }
+    T {
+      Layout.fillWidth: true
+      text: "Set from the launcher (Window opacity) on the focused app; over the opacities above"
+      color: Theme.dim
+      size: -2
+    }
+    Repeater {
+      model: Object.keys(s.appOpacity).sort()
+      Setting {
+        id: app
+        required property string modelData
+        label: modelData
+        RowLayout {
+          spacing: 8
+          Range { value: s.appOpacity[app.modelData]; from: 20; to: 100; step: 5; suffix: "%"; onMoved: v => s.appOpacity = Object.assign({}, s.appOpacity, { [app.modelData]: v }) }
+          Button {
+            text: "Remove"
+            onClicked: { const o = Object.assign({}, s.appOpacity); delete o[app.modelData]; s.appOpacity = o }
+          }
         }
       }
     }

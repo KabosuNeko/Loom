@@ -17,7 +17,6 @@ ColumnLayout {
   property var conf: ({})
   readonly property var active: devices[0] ?? null
   property string error: ""
-  property string confirm: ""
   readonly property var dnsPresets: [
     { value: "auto", label: "Automatic" },
     { value: "1.1.1.1 1.0.0.1", label: "Cloudflare" },
@@ -43,7 +42,6 @@ ColumnLayout {
   Component.onCompleted: refresh()
   onActiveChanged: { manualIp = false; if (active) { conf = ({}); cfg.running = true } }
   Timer { interval: 5000; running: true; repeat: true; onTriggered: page.refresh() }
-  Timer { id: unconfirm; interval: 3000; onTriggered: page.confirm = "" }
 
   Process {
     id: devs
@@ -184,14 +182,7 @@ ColumnLayout {
         spacing: 8
         Toggle { checked: row.modelData.auto; onToggled: c => page.nmcli(["connection", "modify", row.modelData.uuid, "connection.autoconnect", c ? "yes" : "no"]) }
         // two presses: forgetting drops the saved password
-        Button {
-          text: page.confirm === row.modelData.uuid ? "Sure?" : "Forget"
-          onClicked: {
-            if (page.confirm !== row.modelData.uuid) { page.confirm = row.modelData.uuid; unconfirm.restart(); return }
-            page.confirm = ""
-            page.nmcli(["connection", "delete", row.modelData.uuid])
-          }
-        }
+        ConfirmButton { label: "Forget"; onConfirmed: page.nmcli(["connection", "delete", row.modelData.uuid]) }
       }
     }
   }

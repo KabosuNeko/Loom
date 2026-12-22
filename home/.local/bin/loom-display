@@ -1,0 +1,17 @@
+#!/bin/sh
+# loom-display <xrandr arguments>: the saved layout, only while every output it turns on is plugged in. One saved docked,
+# with the laptop panel off, would otherwise leave no screen on at an undocked login. An output it turns off may be missing.
+q=$(xrandr --query) || exit 0
+on() { printf '%s\n' "$q" | grep -q "^$1 connected"; }
+# n: the last argument was --output; o: the output it named, until its next argument shows whether that is --off
+n='' o=''
+for a; do
+    if [ -n "$o" ]; then
+        [ "$a" = --off ] || on "$o" || exit 0
+        o=
+    fi
+    [ -n "$n" ] && o=$a
+    [ "$a" = --output ] && n=1 || n=
+done
+[ -z "$o" ] || on "$o" || exit 0
+exec xrandr "$@"

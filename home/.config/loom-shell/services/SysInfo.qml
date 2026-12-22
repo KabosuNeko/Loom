@@ -38,9 +38,10 @@ Singleton {
     }
   }
 
-  // once, apart from the rest: lspci wakes a sleeping NVIDIA card, which takes about 2 s
+  // once, when a page shows it: lspci wakes a sleeping NVIDIA card, which takes about 2 s
+  function findGpu() { if (gpu === "") lspci.running = true }
   Process {
-    running: true
+    id: lspci
     command: ["sh", "-c", 'lspci 2>/dev/null | sed -n "s/^.*\\(VGA compatible\\|3D\\|Display\\) controller: //p" | sed "s/ (rev .*//" | paste -sd "," | sed "s/,/, /g"']
     stdout: StdioCollector { onStreamFinished: root.gpu = text.trim() }
   }

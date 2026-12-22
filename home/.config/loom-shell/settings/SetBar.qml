@@ -26,8 +26,7 @@ ColumnLayout {
     label: "Shape"
     Select {
       options: [{ value: "islands", label: "Islands" }, { value: "flush", label: "One strip" }]
-      // anything but flush (an older "square" too) is islands
-      current: Settings.s.barStyle === "flush" ? "flush" : "islands"
+      current: Settings.s.barStyle
       onPicked: v => Settings.s.barStyle = v
     }
   }

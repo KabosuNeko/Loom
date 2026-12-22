@@ -70,12 +70,6 @@ PanelWindow {
   }
   property string hoveredMode: ""
   function recent(id) { const i = Dwm.recent.indexOf(id); return i < 0 ? 1e9 : i }
-  readonly property var modes: [
-    { id: "apps", glyph: "󰀻", name: "Apps" }, { id: "windows", glyph: "󰖯", name: "Windows" },
-    { id: "files", glyph: "󰈔", name: "Files" }, { id: "clipboard", glyph: "󰅍", name: "Clipboard" },
-    { id: "repos", glyph: "󰉋", name: "Repos" }, { id: "tmux", glyph: "", name: "Tmux" },
-    { id: "keybinds", glyph: "󰌌", name: "Keys" }
-  ]
   // "12*7" in the apps list: the answer first, Enter copies it
   readonly property var answer: mode === "apps" && Calc.looksLikeMath(search.text) ? Calc.calc(search.text) : null
   // a typed or pasted link: open it, or download it like Super+Shift+Y
@@ -106,6 +100,7 @@ PanelWindow {
   Connections { target: Panels; function onAltTabChanged() { win.syncAltTab() } }
 
   function step(d) {
+    const modes = Panels.pickerModes
     const i = modes.findIndex(m => m.id === mode)
     // switch in place: reopening the window would replay its entrance on every Tab
     Panels.picker = modes[(i + d + modes.length) % modes.length].id
@@ -157,15 +152,7 @@ PanelWindow {
       : mode === "repos"
         ? ["sh", "-c", 'for d in "$HOME"/Projects/*/; do [ -d "$d" ] && basename "$d"; done']
         : mode === "windows"
-          // dwm's _NET_CLIENT_LIST, each with its tag (_NET_WM_DESKTOP), class and title: one xprop a window
-          ? ["sh", "-c", 'for w in $(xprop -root _NET_CLIENT_LIST | grep -oE "0x[0-9a-f]+"); do echo "=$w"; '
-             + 'xprop -id "$w" _NET_WM_DESKTOP WM_CLASS _NET_WM_NAME WM_NAME; done | awk "$1"', "sh",
-             'function out() { if (w != "") printf "%s\\t%s\\t%s\\t%s\\n", w, d, c, t } '
-             + '/^=0x/ { out(); w = substr($0, 2); d = c = t = ""; next } '
-             + '/^_NET_WM_DESKTOP.*= [0-9]+$/ { d = $NF } '
-             + '/^WM_CLASS.*", "/ { c = $0; sub(/.*, "/, "", c); sub(/"$/, "", c) } '
-             + '/^(_NET_WM_NAME|WM_NAME)\\(.*= "/ && t == "" { t = $0; sub(/^[^=]*= "/, "", t); sub(/"$/, "", t) } '
-             + 'END { out() }']
+          ? [Settings.home("~/.local/bin/loom-windows")]
           : ["tmux", "list-sessions", "-F", "#S"]
   }
   // each run's output starts with its mode: a run cut short by a mode switch can still finish after the next one
@@ -207,7 +194,7 @@ PanelWindow {
       spacing: 2
 
       Repeater {
-        model: win.modes
+        model: Panels.pickerModes
         Rectangle {
           id: tab
           required property var modelData
