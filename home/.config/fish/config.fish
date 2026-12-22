@@ -93,8 +93,6 @@ abbr -a gcl git clone
 abbr -a v nvim
 abbr -a ... cd ../..
 
-alias sudachi='bash -c "$(curl -sL https://raw.githubusercontent.com/KabosuNeko/sudachi/main/sudachi.sh)"'
-
 if type -q eza
     alias ls='eza -al --color=always --group-directories-first --icons'
     alias la='eza -a --color=always --group-directories-first --icons'
