@@ -1,5 +1,5 @@
-/* slock's power buttons without a display: the second press sends, moving away takes the question back,
- * a dead helper never kills slock. Built and run by tests/all.sh. */
+/* slock without a display (slock.test.sh makes the X calls below do nothing): the second press of a power button sends,
+ * moving away takes the question back, a dead helper or an X error never kills slock. Built and run by tests/all.sh. */
 #define main slockmain
 #include "../Suckless/slock/slock.c"
 #undef main
@@ -8,6 +8,8 @@
 int
 main(void)
 {
+	Screen screen = { 0 };
+	struct xrandr rr = { 0 };
 	XftFont f = { .height = 20 };
 	char out[8] = "";
 	static char x11[4096];
@@ -58,6 +60,10 @@ main(void)
 	pressbutton(back[0]);
 	assert(pressed == REST);
 	assert(!waitx((Display *)x11, back) && back[0] == -1);
+
+	((_XPrivDisplay)x11)->screens = &screen;
+	assert(lockscreen((Display *)x11, &rr, 0));
+	assert(XSetErrorHandler(NULL) == ignorexerror);
 	fputs("slock: ok\n", stderr);
 	return 0;
 }

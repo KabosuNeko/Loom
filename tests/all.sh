@@ -13,7 +13,7 @@ sh tests/settings.test.sh     # a settings.json that does not parse is never ove
 sh tests/display.test.sh      # leaving Settings > Display before Keep reverts; Keep saves what was applied (qs offscreen)
 bash tests/lock.test.sh       # loom-lock retries a lock a menu blocked, and lets suspend go on once locked
 sh tests/dwm.test.sh          # a bar stays under a fullscreen window, the scratchpad shows when picked
-sh tests/slock.test.sh        # slock's power buttons ask first, and never end the lock
+sh tests/slock.test.sh        # slock's power buttons ask first, and never end the lock; no X error does
 sh tests/link.test.sh         # the files Settings writes are copies: a picked font leaves the repo clean
 sh tests/capture.test.sh      # screenshots and recordings never overwrite an earlier file
 sh tests/apply.test.sh        # loom-picom, loom-pointers, loom-gtk, loom-windows and loom-colors, with stand-ins for what they call

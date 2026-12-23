@@ -395,7 +395,6 @@ static Pixmap
 background(Display *dpy, struct lock *lock)
 {
 	Atom prop = XInternAtom(dpy, "_XROOTPMAP_ID", True), type;
-	XErrorHandler old;
 	XImage *img = NULL;
 	Visual *vis;
 	XColor c;
@@ -415,14 +414,9 @@ background(Display *dpy, struct lock *lock)
 	XFree(data);
 	if (!src)
 		return None;
-	/* a stale pixmap id is an X error: the default handler would exit, and a dead slock is an unlocked screen */
-	XSync(dpy, False);
-	old = XSetErrorHandler(ignorexerror);
 	if (XGetGeometry(dpy, src, &r, &x, &y, &w, &h, &b, &depth) &&
 	    depth == (unsigned int)DefaultDepth(dpy, lock->screen))
 		img = XGetImage(dpy, src, 0, 0, w, h, AllPlanes, ZPixmap);
-	XSync(dpy, False);
-	XSetErrorHandler(old);
 	if (!img)
 		return None;
 	/* a pixmap's image carries no channel masks: the screen's visual has them */
@@ -726,6 +720,8 @@ lockscreen(Display *dpy, struct xrandr *rr, int screen)
 				XRRSelectInput(dpy, lock->win, RRScreenChangeNotifyMask);
 
 			XSelectInput(dpy, lock->root, SubstructureNotifyMask);
+			/* the default handler exits on an X error, and a dead slock is an unlocked screen */
+			XSetErrorHandler(ignorexerror);
 			return lock;
 		}
 
