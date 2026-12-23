@@ -106,6 +106,12 @@ main(void)
 	/* a window opened meanwhile takes the tag in view, not the scratchpad's */
 	manage(12, &(XWindowAttributes){ .width = 100, .height = 100 });
 	assert(wintoclient(12)->tags == 1 << 3);
+
+	/* nor does one sent to a monitor showing the scratchpad */
+	a->tagset[a->seltags] |= scratchtag;
+	sendmon(wintoclient(12), b);
+	sendmon(wintoclient(12), a);
+	assert(wintoclient(12)->tags == 1 << 3);
 	puts("dwm: ok");
 	return 0;
 }

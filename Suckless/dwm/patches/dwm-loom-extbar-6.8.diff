@@ -382,7 +382,7 @@ index 0000000..3a0175e
 +	return 1;
 +}
 diff --git a/dwm.c b/dwm.c
-index 7fd3cab..546de75 100644
+index 7fd3cab..a72c4aa 100644
 --- a/dwm.c
 +++ b/dwm.c
 @@ -23,6 +23,8 @@
@@ -747,6 +747,15 @@ index 7fd3cab..546de75 100644
  }
  
  void
+@@ -1560,7 +1642,7 @@ sendmon(Client *c, Monitor *m)
+ 	detach(c);
+ 	detachstack(c);
+ 	c->mon = m;
+-	c->tags = m->tagset[m->seltags]; /* assign tags of target monitor */
++	c->tags = m->tagset[m->seltags] & TAGMASK; /* assign tags of target monitor */
+ 	attachaside(c);
+ 	attachstack(c);
+ 	focus(NULL);
 @@ -1604,6 +1686,10 @@ sendevent(Client *c, Atom proto)
  void
  setfocus(Client *c)

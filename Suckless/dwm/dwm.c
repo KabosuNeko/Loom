@@ -1642,7 +1642,7 @@ sendmon(Client *c, Monitor *m)
 	detach(c);
 	detachstack(c);
 	c->mon = m;
-	c->tags = m->tagset[m->seltags]; /* assign tags of target monitor */
+	c->tags = m->tagset[m->seltags] & TAGMASK; /* assign tags of target monitor */
 	attachaside(c);
 	attachstack(c);
 	focus(NULL);
