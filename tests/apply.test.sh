@@ -71,4 +71,20 @@ apply "color0 #000000"
 grep -qE '^(wal|fish|pywalfox|pkill)' "$t/ran" && fail "the same colours were handed out again"
 apply "color0 #111111"
 grep -q "USR1 -x kitty" "$t/ran" || fail "kitty did not hear of a change"
+
+# at login the shell's merges and loom-colors' run at once: each reads the whole database and writes it back
+merge=$(sed -n "s/^  function xrdb(.*{ sh('\\(.*\\)', .*/\\1/p" home/.config/loom-shell/services/Session.qml | sed 's/\\\\n/\\n/')
+[ -n "$merge" ] || fail "Session.qml's xrdb command was not found"
+cat > "$t/bin/xrdb" <<SH
+#!/bin/sh
+[ "\$1" = -query ] && exec cat "$t/db"
+for f; do :; done
+[ -f "\$f" ] || f=-
+new=\$(cat "$t/db" "\$f"); sleep 0.1; echo "\$new" > "$t/db"
+SH
+: > "$t/db"
+for l in "Xft.dpi: 96" "slock.blur: 3" "dwm.mfact: 0.5"; do HOME="$t/home" PATH="$t/bin:/usr/bin:/bin" sh -c "$merge" sh "$l" & done
+apply "color0 #111111"
+wait
+[ "$(grep -c : "$t/db")" = 4 ] || fail "merges at once lost some: $(cat "$t/db")"
 echo "apply: ok"

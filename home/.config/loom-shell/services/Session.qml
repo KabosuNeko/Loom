@@ -12,8 +12,8 @@ Singleton {
 
   function sh(script, ...args) { Quickshell.execDetached(["sh", "-c", script, "sh"].concat(args.map(String))) }
   function bin(name, ...args) { Quickshell.execDetached([Settings.home("~/.local/bin/" + name)].concat(args.map(String))) }
-  // -nocpp: the lock message is text, not cpp input
-  function xrdb(...lines) { sh('printf "%s\\n" "$@" | xrdb -nocpp -merge', ...lines.filter(l => l !== "")) }
+  // -nocpp: the lock message is text, not cpp input; flock: a merge writes the whole database back, and login starts several
+  function xrdb(...lines) { sh('printf "%s\\n" "$@" | flock "$HOME" xrdb -nocpp -merge', ...lines.filter(l => l !== "")) }
 
   function applyInput() {
     sh('xset r rate "$1" "$2"; setxkbmap -layout "$3" -option "" ${4:+-option "$4"}', s.repeatDelay, s.repeatRate, s.kbLayout, s.kbOptions)

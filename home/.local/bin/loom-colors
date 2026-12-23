@@ -97,9 +97,9 @@ apply() {
     flock 9
     folders "$@" &
 
-    # only when it lacks one of these lines: every merge makes dwm reload its colours (and refocus)
+    # only when it lacks one of these lines: every merge makes dwm reload its colours (and refocus); locked as in Session.qml
     printf '%s\n' "$xrdb" > "$cache/xrdb"
-    [ "$(xrdb -query | sed 's/:\t/: /' | grep -cxFf "$cache/xrdb")" = "$(wc -l < "$cache/xrdb")" ] || xrdb -merge "$cache/xrdb"
+    [ "$(xrdb -query | sed 's/:\t/: /' | grep -cxFf "$cache/xrdb")" = "$(wc -l < "$cache/xrdb")" ] || flock "$HOME" xrdb -merge "$cache/xrdb"
 
     # kitty reloads its config on USR1 (safely, unlike st)
     write "$HOME/.config/kitty/loom-colors.conf" "$kitty" && pkill -USR1 -x kitty
