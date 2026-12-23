@@ -99,6 +99,10 @@ main(void)
 	spawn(&(Arg){ .v = (const char *[]){ "/bin/true", NULL } });
 	assert(a->tagset[a->seltags] & scratchtag);
 
+	/* the last tag in view stays: with the scratchpad's alone, a new window would have none and be lost */
+	toggleview(&(Arg){ .ui = 1 << 3 });
+	assert(a->tagset[a->seltags] == (1 << 3 | scratchtag));
+
 	/* a window opened meanwhile takes the tag in view, not the scratchpad's */
 	manage(12, &(XWindowAttributes){ .width = 100, .height = 100 });
 	assert(wintoclient(12)->tags == 1 << 3);

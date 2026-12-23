@@ -382,7 +382,7 @@ index 0000000..3a0175e
 +	return 1;
 +}
 diff --git a/dwm.c b/dwm.c
-index 7fd3cab..575e832 100644
+index 7fd3cab..546de75 100644
 --- a/dwm.c
 +++ b/dwm.c
 @@ -23,6 +23,8 @@
@@ -817,6 +817,15 @@ index 7fd3cab..575e832 100644
  void
  tag(const Arg *arg)
  {
+@@ -1886,7 +1999,7 @@ toggleview(const Arg *arg)
+ {
+ 	unsigned int newtagset = selmon->tagset[selmon->seltags] ^ (arg->ui & TAGMASK);
+ 
+-	if (newtagset) {
++	if (newtagset & TAGMASK) {
+ 		selmon->tagset[selmon->seltags] = newtagset;
+ 		focus(NULL);
+ 		arrange(selmon);
 @@ -1900,7 +2013,7 @@ unfocus(Client *c, int setfocus)
  		return;
  	grabbuttons(c, 0);
