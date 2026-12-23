@@ -80,7 +80,7 @@ if ask "Set up laptop extras (touchpad gestures, battery charge limit)?" "$is_la
         yay -S --needed --noconfirm touchegg && sudo systemctl enable --now touchegg.service \
             && echo ":: touchegg on: log in again so .xinitrc starts its client."
     fi
-    bat=$(ls -d /sys/class/power_supply/BAT* 2>/dev/null | head -n 1)
+    bat=$(ls -d /sys/class/power_supply/BAT* 2>/dev/null | head -n 1) || true
     if [ -n "$bat" ] && [ -f "$bat/charge_control_end_threshold" ] && ask "Stop charging at 80% (longer battery life)?" y; then
         charge_limit=80
     fi
@@ -160,7 +160,7 @@ if ask "Link Loom's Firefox theme (userChrome.css, userContent.css, user.js) int
             [ -d "$prof" ] || continue
             mkdir -p "$prof/chrome"
             for f in userChrome.css userContent.css; do
-                [ ! -e "$prof/chrome/$f" ] || [ -L "$prof/chrome/$f" ] || mv "$prof/chrome/$f" "$prof/chrome/$f.bak"
+                [ ! -e "$prof/chrome/$f" ] || [ -L "$prof/chrome/$f" ] || mv --backup=numbered "$prof/chrome/$f" "$prof/chrome/$f.bak"
                 ln -sfn "$DOTDIR/firefox/chrome/$f" "$prof/chrome/$f"
             done
             for f in user.js user-overrides.js; do

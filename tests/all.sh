@@ -15,6 +15,7 @@ bash tests/lock.test.sh       # loom-lock retries a lock a menu blocked, and let
 sh tests/dwm.test.sh          # a bar stays under a fullscreen window, the scratchpad shows when picked
 sh tests/slock.test.sh        # slock's power buttons ask first, and never end the lock; no X error does
 sh tests/link.test.sh         # the files Settings writes are copies: a picked font leaves the repo clean
+bash tests/install.test.sh     # install.sh twice in a temporary home: the user's Firefox files are kept
 sh tests/capture.test.sh      # screenshots and recordings never overwrite an earlier file
 sh tests/apply.test.sh        # loom-picom, loom-pointers, loom-gtk, loom-windows and loom-colors, with stand-ins for what they call
 shellcheck -S warning -e SC1090 install.sh home/.local/bin/* home/.xinitrc tests/*.sh
