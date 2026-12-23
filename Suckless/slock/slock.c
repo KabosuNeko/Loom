@@ -669,6 +669,7 @@ lockscreen(Display *dpy, struct xrandr *rr, int screen)
 	struct lock *lock;
 	XColor color, dummy;
 	XSetWindowAttributes wa;
+	XClassHint class = { "slock", "slock" };
 
 	if (dpy == NULL || screen < 0 || !(lock = malloc(sizeof(struct lock))))
 		return NULL;
@@ -695,6 +696,8 @@ lockscreen(Display *dpy, struct xrandr *rr, int screen)
 	                          CopyFromParent,
 	                          DefaultVisual(dpy, lock->screen),
 	                          CWOverrideRedirect | CWBackPixel, &wa);
+	/* picom.conf keeps the lock opaque by this */
+	XSetClassHint(dpy, lock->win, &class);
 	lock->pmap = XCreateBitmapFromData(dpy, lock->win, curs, 8, 8);
 	hidden = XCreatePixmapCursor(dpy, lock->pmap, lock->pmap,
 	                             &color, &color, 0, 0);

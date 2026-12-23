@@ -5,6 +5,15 @@
 #undef main
 #include <assert.h>
 
+static char *class;
+
+int
+XSetClassHint(Display *dpy, Window w, XClassHint *h)
+{
+	class = h->res_class;
+	return 0;
+}
+
 int
 main(void)
 {
@@ -64,6 +73,7 @@ main(void)
 	((_XPrivDisplay)x11)->screens = &screen;
 	assert(lockscreen((Display *)x11, &rr, 0));
 	assert(XSetErrorHandler(NULL) == ignorexerror);
+	assert(class && !strcmp(class, "slock")); /* picom.conf keeps it opaque by this */
 	fputs("slock: ok\n", stderr);
 	return 0;
 }

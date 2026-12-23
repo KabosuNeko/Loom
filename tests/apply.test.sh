@@ -36,6 +36,8 @@ grep -q 'match = "focused"; opacity = 0.95;' "$copy" || fail "focused opacity"
 grep -q 'match = "!focused"; opacity = 0.80;' "$copy" || fail "other windows' opacity"
 grep -A1 'per-app opacity' "$copy" | grep -q "'mpv'" || fail "an app's own opacity"
 grep -qxF "picom --config $copy" "$t/ran" || fail "picom was not started"
+# last, so no opacity from Settings shows the windows behind the lock
+grep 'match = ' "$copy" | tail -n1 | grep -q "class_g = 'slock'.*opacity = 1.0" || fail "the lock screen is see-through"
 : > "$t/ran"
 run loom-picom true true true true 0 1 1 "" start
 [ ! -s "$t/ran" ] || fail "a login with a fresh copy restarted picom"
