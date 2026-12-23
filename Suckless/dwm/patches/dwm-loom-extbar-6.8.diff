@@ -12,10 +12,10 @@ index ffa69b4..0c084ee 100644
  	cp config.def.h $@
 diff --git a/dock.c b/dock.c
 new file mode 100644
-index 0000000..891291c
+index 0000000..3a0175e
 --- /dev/null
 +++ b/dock.c
-@@ -0,0 +1,363 @@
+@@ -0,0 +1,365 @@
 +/* See LICENSE file for copyright and license details.
 + *
 + * External bar support (loom-shell's bar, or any EWMH dock).
@@ -226,8 +226,10 @@ index 0000000..891291c
 +	for (i = 0; i < ndocks; i++) {
 +		if (!XGetWindowAttributes(dpy, docks[i], &wa))
 +			continue;
-+		m = recttomon(wa.x, wa.y, wa.width, wa.height);
-+		if (!m->sel || !m->sel->isfullscreen)
++		/* not recttomon(): that measures the window area, which a bar's own strut is taken off */
++		for (m = mons; m && (wa.x + wa.width / 2 < m->mx || wa.x + wa.width / 2 >= m->mx + m->mw
++			|| wa.y + wa.height / 2 < m->my || wa.y + wa.height / 2 >= m->my + m->mh); m = m->next);
++		if (!m || !m->sel || !m->sel->isfullscreen)
 +			XRaiseWindow(dpy, docks[i]);
 +	}
 +}
@@ -380,7 +382,7 @@ index 0000000..891291c
 +	return 1;
 +}
 diff --git a/dwm.c b/dwm.c
-index 7fd3cab..33e73ae 100644
+index 7fd3cab..575e832 100644
 --- a/dwm.c
 +++ b/dwm.c
 @@ -23,6 +23,8 @@
@@ -663,7 +665,15 @@ index 7fd3cab..33e73ae 100644
  	c = ecalloc(1, sizeof(Client));
  	c->win = w;
  	/* geometry */
-@@ -1134,6 +1186,8 @@ manage(Window w, XWindowAttributes *wa)
+@@ -1128,12 +1180,16 @@ manage(Window w, XWindowAttributes *wa)
+ 	c->cfact = 1.0;
+ 
+ 	updatetitle(c);
++	/* before applyrules() gives the window the tags in view */
++	selmon->tagset[selmon->seltags] &= ~scratchtag;
+ 	if (XGetTransientForHint(dpy, w, &trans) && (t = wintoclient(trans))) {
+ 		c->mon = t->mon;
+ 		c->tags = t->tags;
  	} else {
  		c->mon = selmon;
  		applyrules(c);
@@ -672,14 +682,13 @@ index 7fd3cab..33e73ae 100644
  	}
  
  	if (c->x + WIDTH(c) > c->mon->wx + c->mon->ww)
-@@ -1142,7 +1196,18 @@ manage(Window w, XWindowAttributes *wa)
+@@ -1142,7 +1198,17 @@ manage(Window w, XWindowAttributes *wa)
  		c->y = c->mon->wy + c->mon->wh - HEIGHT(c);
  	c->x = MAX(c->x, c->mon->wx);
  	c->y = MAX(c->y, c->mon->wy);
 -	c->bw = borderpx;
 +	c->bw = xborderpx;
 +
-+	selmon->tagset[selmon->seltags] &= ~scratchtag;
 +	if (!strcmp(c->name, scratchpadname)) {
 +		c->mon->tagset[c->mon->seltags] |= c->tags = scratchtag;
 +		c->isfloating = True;
@@ -692,7 +701,7 @@ index 7fd3cab..33e73ae 100644
  
  	wc.border_width = c->bw;
  	XConfigureWindow(dpy, w, CWBorderWidth, &wc);
-@@ -1330,8 +1395,14 @@ propertynotify(XEvent *e)
+@@ -1330,8 +1396,14 @@ propertynotify(XEvent *e)
  
  	if ((ev->window == root) && (ev->atom == XA_WM_NAME))
  		updatestatus();
@@ -707,7 +716,7 @@ index 7fd3cab..33e73ae 100644
  	else if ((c = wintoclient(ev->window))) {
  		switch(ev->atom) {
  		default: break;
-@@ -1509,6 +1580,7 @@ restack(Monitor *m)
+@@ -1509,6 +1581,7 @@ restack(Monitor *m)
  				wc.sibling = c->win;
  			}
  	}
@@ -715,7 +724,7 @@ index 7fd3cab..33e73ae 100644
  	XSync(dpy, False);
  	while (XCheckMaskEvent(dpy, EnterWindowMask, &ev));
  }
-@@ -1531,6 +1603,7 @@ scan(void)
+@@ -1531,6 +1604,7 @@ scan(void)
  	Window d1, d2, *wins = NULL;
  	XWindowAttributes wa;
  
@@ -723,7 +732,7 @@ index 7fd3cab..33e73ae 100644
  	if (XQueryTree(dpy, root, &d1, &d2, &wins, &num)) {
  		for (i = 0; i < num; i++) {
  			if (!XGetWindowAttributes(dpy, wins[i], &wa)
-@@ -1549,6 +1622,14 @@ scan(void)
+@@ -1549,6 +1623,14 @@ scan(void)
  		if (wins)
  			XFree(wins);
  	}
@@ -738,7 +747,7 @@ index 7fd3cab..33e73ae 100644
  }
  
  void
-@@ -1604,6 +1685,10 @@ sendevent(Client *c, Atom proto)
+@@ -1604,6 +1686,10 @@ sendevent(Client *c, Atom proto)
  void
  setfocus(Client *c)
  {
@@ -749,7 +758,7 @@ index 7fd3cab..33e73ae 100644
  	if (!c->neverfocus) {
  		XSetInputFocus(dpy, c->win, RevertToPointerRoot, CurrentTime);
  		XChangeProperty(dpy, root, netatom[NetActiveWindow],
-@@ -1701,6 +1786,9 @@ setup(void)
+@@ -1701,6 +1787,9 @@ setup(void)
  	sa.sa_flags = SA_NOCLDSTOP | SA_NOCLDWAIT | SA_RESTART;
  	sa.sa_handler = SIG_IGN;
  	sigaction(SIGCHLD, &sa, NULL);
@@ -759,7 +768,7 @@ index 7fd3cab..33e73ae 100644
  
  	/* clean up any zombies (inherited from .xinitrc etc) immediately */
  	while (waitpid(-1, NULL, WNOHANG) > 0);
-@@ -1731,6 +1819,10 @@ setup(void)
+@@ -1731,6 +1820,10 @@ setup(void)
  	netatom[NetWMWindowType] = XInternAtom(dpy, "_NET_WM_WINDOW_TYPE", False);
  	netatom[NetWMWindowTypeDialog] = XInternAtom(dpy, "_NET_WM_WINDOW_TYPE_DIALOG", False);
  	netatom[NetClientList] = XInternAtom(dpy, "_NET_CLIENT_LIST", False);
@@ -770,7 +779,7 @@ index 7fd3cab..33e73ae 100644
  	/* init cursors */
  	cursor[CurNormal] = drw_cur_create(drw, XC_left_ptr);
  	cursor[CurResize] = drw_cur_create(drw, XC_sizing);
-@@ -1801,8 +1893,6 @@ spawn(const Arg *arg)
+@@ -1801,8 +1894,6 @@ spawn(const Arg *arg)
  {
  	struct sigaction sa;
  
@@ -779,7 +788,7 @@ index 7fd3cab..33e73ae 100644
  	if (fork() == 0) {
  		if (dpy)
  			close(ConnectionNumber(dpy));
-@@ -1818,6 +1908,28 @@ spawn(const Arg *arg)
+@@ -1818,6 +1909,28 @@ spawn(const Arg *arg)
  	}
  }
  
@@ -808,7 +817,7 @@ index 7fd3cab..33e73ae 100644
  void
  tag(const Arg *arg)
  {
-@@ -1900,7 +2012,7 @@ unfocus(Client *c, int setfocus)
+@@ -1900,7 +2013,7 @@ unfocus(Client *c, int setfocus)
  		return;
  	grabbuttons(c, 0);
  	XSetWindowBorder(dpy, c->win, scheme[SchemeNorm][ColBorder].pixel);
@@ -817,7 +826,7 @@ index 7fd3cab..33e73ae 100644
  		XSetInputFocus(dpy, root, RevertToPointerRoot, CurrentTime);
  		XDeleteProperty(dpy, root, netatom[NetActiveWindow]);
  	}
-@@ -1912,6 +2024,8 @@ unmanage(Client *c, int destroyed)
+@@ -1912,6 +2025,8 @@ unmanage(Client *c, int destroyed)
  	Monitor *m = c->mon;
  	XWindowChanges wc;
  
@@ -826,7 +835,7 @@ index 7fd3cab..33e73ae 100644
  	detach(c);
  	detachstack(c);
  	if (!destroyed) {
-@@ -1943,7 +2057,8 @@ unmapnotify(XEvent *e)
+@@ -1943,7 +2058,8 @@ unmapnotify(XEvent *e)
  			setclientstate(c, WithdrawnState);
  		else
  			unmanage(c, 0);
@@ -836,7 +845,7 @@ index 7fd3cab..33e73ae 100644
  }
  
  void
-@@ -1979,6 +2094,7 @@ updatebarpos(Monitor *m)
+@@ -1979,6 +2095,7 @@ updatebarpos(Monitor *m)
  		m->wy = m->topbar ? m->wy + bh : m->wy;
  	} else
  		m->by = -bh;
@@ -844,7 +853,7 @@ index 7fd3cab..33e73ae 100644
  }
  
  void
-@@ -2262,12 +2378,30 @@ xerrorstart(Display *dpy, XErrorEvent *ee)
+@@ -2262,12 +2379,30 @@ xerrorstart(Display *dpy, XErrorEvent *ee)
  void
  xrdb(const Arg *arg)
  {
@@ -881,7 +890,7 @@ index 7fd3cab..33e73ae 100644
  }
  
  void
-@@ -2296,6 +2430,7 @@ main(int argc, char *argv[])
+@@ -2296,6 +2431,7 @@ main(int argc, char *argv[])
  	checkotherwm();
          XrmInitialize();
          loadxrdb();
@@ -889,7 +898,7 @@ index 7fd3cab..33e73ae 100644
  	setup();
  #ifdef __OpenBSD__
  	if (pledge("stdio rpath proc exec", NULL) == -1)
-@@ -2305,5 +2440,7 @@ main(int argc, char *argv[])
+@@ -2305,5 +2441,7 @@ main(int argc, char *argv[])
  	run();
  	cleanup();
  	XCloseDisplay(dpy);

@@ -208,8 +208,10 @@ dockraise(void)
 	for (i = 0; i < ndocks; i++) {
 		if (!XGetWindowAttributes(dpy, docks[i], &wa))
 			continue;
-		m = recttomon(wa.x, wa.y, wa.width, wa.height);
-		if (!m->sel || !m->sel->isfullscreen)
+		/* not recttomon(): that measures the window area, which a bar's own strut is taken off */
+		for (m = mons; m && (wa.x + wa.width / 2 < m->mx || wa.x + wa.width / 2 >= m->mx + m->mw
+			|| wa.y + wa.height / 2 < m->my || wa.y + wa.height / 2 >= m->my + m->mh); m = m->next);
+		if (!m || !m->sel || !m->sel->isfullscreen)
 			XRaiseWindow(dpy, docks[i]);
 	}
 }

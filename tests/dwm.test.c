@@ -63,7 +63,10 @@ main(void)
 	a = mons = selmon = createmon();
 	b = a->next = createmon();
 	a->mw = b->mw = b->mx = b->wx = a->ww = b->ww = 800;
-	a->mh = b->mh = a->wh = b->wh = 600;
+	a->mh = b->mh = 600;
+	/* the bars take their strip */
+	a->wy = b->wy = 20;
+	a->wh = b->wh = 580;
 	a->showbar = b->showbar = 0;
 	docks[ndocks++] = 1;
 	docks[ndocks++] = 2;
@@ -73,8 +76,12 @@ main(void)
 	attach(&full);
 	attachstack(&full);
 	a->sel = &full;
-	dockraise();
-	assert(nraised == 1 && raised[0] == 2);
+	for (selmon = b; selmon; selmon = selmon == b ? a : NULL) {
+		nraised = 0;
+		dockraise();
+		assert(nraised == 1 && raised[0] == 2);
+	}
+	selmon = a;
 	detach(&full);
 	detachstack(&full);
 
@@ -91,6 +98,10 @@ main(void)
 	/* a key that runs a command (volume) leaves it there */
 	spawn(&(Arg){ .v = (const char *[]){ "/bin/true", NULL } });
 	assert(a->tagset[a->seltags] & scratchtag);
+
+	/* a window opened meanwhile takes the tag in view, not the scratchpad's */
+	manage(12, &(XWindowAttributes){ .width = 100, .height = 100 });
+	assert(wintoclient(12)->tags == 1 << 3);
 	puts("dwm: ok");
 	return 0;
 }
