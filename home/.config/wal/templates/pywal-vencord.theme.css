@@ -1,6 +1,6 @@
 /**
  * @name pywal
- * @description Loom's colour scheme (rendered by pywal16 from the shell's palette)
+ * @description Loom's colour scheme (rendered by pywal16 from the shell's palette), square like the shell
  */
 /* pywal template: {{ }} are literal braces */
 :root, .theme-dark, .visual-refresh {{
@@ -33,4 +33,8 @@
   --brand-experiment: {color1};
   --brand-500: {color1};
   --border-subtle: color-mix(in srgb, {color8} 30%, transparent);
+}}
+/* square like the rest of Loom; avatars and server icons are clipped by SVG masks, not border-radius, so they stay round */
+*, *::before, *::after {{
+  border-radius: 0 !important;
 }}
