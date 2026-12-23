@@ -1,10 +1,18 @@
 #!/bin/bash
-# bash tests/lock.test.sh: loom-lock tries again when slock could not lock, and holds suspend back only until it has
+# bash tests/lock.test.sh: loom-lock tries again when slock could not lock or was killed, and holds suspend back only until it has
 set -eu
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
 mkdir "$t/bin"
-# gives up once, as with a menu open, then locks for 3 s
-printf '#!/bin/sh\necho x >> "%s/tries"\n[ "$(wc -l < "%s/tries")" -gt 1 ] || exit 1\nsleep 3\n' "$t" "$t" > "$t/bin/slock"
+# gives up once, as with a menu open, is killed once, then locks for 3 s
+cat > "$t/bin/slock" <<SH
+#!/bin/sh
+echo x >> "$t/tries"
+case \$(wc -l < "$t/tries") in
+    1) exit 1 ;;
+    2) kill -KILL \$\$ ;;
+esac
+sleep 3
+SH
 printf '#!/bin/sh\n' > "$t/bin/xset"
 chmod +x "$t"/bin/*
 start=$SECONDS
@@ -15,6 +23,18 @@ cat "$t/held"
 held=$((SECONDS - start))
 wait $!
 { [ "$held" -ge 1 ] && [ "$held" -le 2 ]; } || { echo "lock: suspend held back for $held s"; exit 1; }
-[ "$(wc -l < "$t/tries")" -eq 2 ] || { echo "lock: slock ran $(wc -l < "$t/tries") times, not 2"; exit 1; }
+[ "$(wc -l < "$t/tries")" -eq 3 ] || { echo "lock: slock ran $(wc -l < "$t/tries") times, not 3"; exit 1; }
 [ $((SECONDS - start)) -ge 4 ] || { echo "lock: ended before slock did"; exit 1; }
+
+# no slock to run, or no X left: once, then done
+once() {
+    : > "$t/tries"
+    printf '#!/bin/sh\necho x >> "%s/tries"\n%s\n' "$t" "$1" > "$t/bin/slock"
+    HOME="$t" PATH="$t/bin:$PATH" timeout 5 home/.local/bin/loom-lock || { echo "lock: did not end after '$1'"; exit 1; }
+    [ "$(wc -l < "$t/tries")" -eq 1 ] || { echo "lock: tried again after '$1'"; exit 1; }
+}
+once "exit 126"
+once "exit 127"
+printf '#!/bin/sh\nexit 1\n' > "$t/bin/xset"
+once 'kill -KILL $$'
 echo "lock: ok"

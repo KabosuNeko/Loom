@@ -4,8 +4,9 @@ set -u
 m=$(sed -n 's/^ *"suspendMinutes": *\([0-9]*\).*/\1/p' "$HOME/.local/state/loom-shell/settings.json" 2>/dev/null | head -n1)
 # xss-lock -l: suspend is held back while anything keeps this open
 release() { [ -z "${XSS_SLEEP_LOCK_FD:-}" ] || exec {XSS_SLEEP_LOCK_FD}<&-; }
-# an open menu holds the keyboard and slock gives up with 1 after 0.6 s: again until it locks, or X is gone
-(release; while slock; [ $? -eq 1 ] && xset q >/dev/null 2>&1; do sleep 1; done) &
+# only the right password ends slock with 0. An open menu holds the keyboard and it gives up after 0.6 s, or it is killed:
+# again until it locks, unless it cannot run (126, 127) or X is gone
+(release; while slock; s=$?; [ "$s" -ne 0 ] && [ "$s" -ne 126 ] && [ "$s" -ne 127 ] && xset q >/dev/null 2>&1; do sleep 1; done) &
 lock=$!
 timer=
 if [ "${m:-0}" -gt 0 ]; then
