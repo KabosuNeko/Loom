@@ -34,7 +34,8 @@
   --brand-500: {color1};
   --border-subtle: color-mix(in srgb, {color8} 30%, transparent);
 }}
-/* square like the rest of Loom; avatars and server icons are clipped by SVG masks, not border-radius, so they stay round */
-*, *::before, *::after {{
+/* square like the rest of Loom, but avatars and server icons stay round: in chat they are images rounded by
+   border-radius, elsewhere SVG masks clip them */
+*:not(img, [class*="avatar"], [class*="Avatar"]), *::before, *::after {{
   border-radius: 0 !important;
 }}
