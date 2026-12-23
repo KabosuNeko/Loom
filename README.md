@@ -117,7 +117,7 @@ slock, drawn by Loom: the wallpaper blurred, time and date, a dot per key, Caps 
   panels (launcher, clipboard, control center toggles), input (flat mouse acceleration), windows (layout, compositor, border colour),
   apps (terminal, default apps, startup), capture, account, updates, system (settings backup; clean up caches, unused
   packages and the trash; health checks).
-- **Palette**: pywal16 reads the wallpaper, the shell lifts the accents to stay readable, then colours the shell, dwm, slock, kitty, fish, GTK, Qt, nvim, btop, equibop and Firefox. Preset themes too.
+- **Palette**: pywal16 reads the wallpaper, the shell lifts the accents to stay readable, then colours the shell, dwm, slock, kitty, fish, GTK, Qt, nvim, btop, Equicord and Firefox. Preset themes too.
 - **Capture**: <kbd>Print</kbd> frosts the screen while you pick a region, saved and copied; <kbd>Super</kbd> <kbd>Shift</kbd> <kbd>R</kbd> records with gpu-screen-recorder.
 - **Gestures**: three fingers for tags, launcher and control center, four for layouts (touchegg).
 - **Keyboard first**: every panel and Settings page works without a mouse.
@@ -192,7 +192,7 @@ A Firefox profile's own `userChrome.css` was kept as `.bak` next to it; rename i
 | **loom-shell** | Bar, control center, launcher, notifications, OSD, wallpaper picker, Settings (QML on dux-qt-runtime) |
 | **slock** | Lock screen, Loom's own drawing |
 | **picom** | Compositor: blur, shadows, rounded corners, fading |
-| **pywal16** | Palette from the wallpaper, and templates for GTK, Qt, nvim, btop, equibop |
+| **pywal16** | Palette from the wallpaper, and templates for GTK, Qt, nvim, btop, Equicord |
 | **kitty** | Terminal, one process for every window |
 | **fish** | Shell, with short commands that expand as you type: `i` install, `r` remove, `s` search, `u` update, `cl` clean up, `gcl` clone, `v` nvim |
 | **fcitx5, touchegg** | Input methods, touchpad gestures |
