@@ -12,10 +12,10 @@ index ffa69b4..0c084ee 100644
  	cp config.def.h $@
 diff --git a/dock.c b/dock.c
 new file mode 100644
-index 0000000..695dd15
+index 0000000..4995516
 --- /dev/null
 +++ b/dock.c
-@@ -0,0 +1,358 @@
+@@ -0,0 +1,363 @@
 +/* See LICENSE file for copyright and license details.
 + *
 + * External bar support (loom-shell's bar, or any EWMH dock).
@@ -41,7 +41,7 @@ index 0000000..695dd15
 +static int isdockwin(Window w);
 +static void dockproperty(Window w, Atom prop);
 +static void dockstruts(Monitor *m);
-+static void dockraise(Monitor *m);
++static void dockraise(void);
 +static int dockfocus(Window w);
 +static void dockrootmessage(XClientMessageEvent *cme);
 +static void dockpublish(void);
@@ -215,16 +215,21 @@ index 0000000..695dd15
 +	m->wh -= MAX(t, 0) + MAX(b, 0);
 +}
 +
-+/* docks sit above tiled and floating windows, but not above a fullscreen one */
++/* docks sit above tiled and floating windows, but not above a fullscreen one on their monitor */
 +static void
-+dockraise(Monitor *m)
++dockraise(void)
 +{
 +	int i;
++	Monitor *m;
++	XWindowAttributes wa;
 +
-+	if (m->sel && m->sel->isfullscreen)
-+		return;
-+	for (i = 0; i < ndocks; i++)
-+		XRaiseWindow(dpy, docks[i]);
++	for (i = 0; i < ndocks; i++) {
++		if (!XGetWindowAttributes(dpy, docks[i], &wa))
++			continue;
++		m = recttomon(wa.x, wa.y, wa.width, wa.height);
++		if (!m->sel || !m->sel->isfullscreen)
++			XRaiseWindow(dpy, docks[i]);
++	}
 +}
 +
 +/* a dock asking for focus (a launcher's text field) gets it; dwm's
@@ -375,7 +380,7 @@ index 0000000..695dd15
 +	return 1;
 +}
 diff --git a/dwm.c b/dwm.c
-index 7fd3cab..76f31f8 100644
+index 7fd3cab..3e0d1a6 100644
 --- a/dwm.c
 +++ b/dwm.c
 @@ -23,6 +23,8 @@
@@ -706,7 +711,7 @@ index 7fd3cab..76f31f8 100644
  				wc.sibling = c->win;
  			}
  	}
-+	dockraise(m);
++	dockraise();
  	XSync(dpy, False);
  	while (XCheckMaskEvent(dpy, EnterWindowMask, &ev));
  }

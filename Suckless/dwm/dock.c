@@ -23,7 +23,7 @@ static int dockunmap(Window w);
 static int isdockwin(Window w);
 static void dockproperty(Window w, Atom prop);
 static void dockstruts(Monitor *m);
-static void dockraise(Monitor *m);
+static void dockraise(void);
 static int dockfocus(Window w);
 static void dockrootmessage(XClientMessageEvent *cme);
 static void dockpublish(void);
@@ -197,16 +197,21 @@ dockstruts(Monitor *m)
 	m->wh -= MAX(t, 0) + MAX(b, 0);
 }
 
-/* docks sit above tiled and floating windows, but not above a fullscreen one */
+/* docks sit above tiled and floating windows, but not above a fullscreen one on their monitor */
 static void
-dockraise(Monitor *m)
+dockraise(void)
 {
 	int i;
+	Monitor *m;
+	XWindowAttributes wa;
 
-	if (m->sel && m->sel->isfullscreen)
-		return;
-	for (i = 0; i < ndocks; i++)
-		XRaiseWindow(dpy, docks[i]);
+	for (i = 0; i < ndocks; i++) {
+		if (!XGetWindowAttributes(dpy, docks[i], &wa))
+			continue;
+		m = recttomon(wa.x, wa.y, wa.width, wa.height);
+		if (!m->sel || !m->sel->isfullscreen)
+			XRaiseWindow(dpy, docks[i]);
+	}
 }
 
 /* a dock asking for focus (a launcher's text field) gets it; dwm's

@@ -1580,7 +1580,7 @@ restack(Monitor *m)
 				wc.sibling = c->win;
 			}
 	}
-	dockraise(m);
+	dockraise();
 	XSync(dpy, False);
 	while (XCheckMaskEvent(dpy, EnterWindowMask, &ev));
 }

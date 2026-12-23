@@ -1,0 +1,81 @@
+/* dwm without a display: dwm.test.sh makes the other X calls do nothing. Built and run by tests/all.sh. */
+#define main dwmmain
+#include "dwm.c"
+#include <assert.h>
+#undef main
+
+static Window raised[8];
+static int nraised;
+static long rootvalue;
+
+int
+XRaiseWindow(Display *d, Window w)
+{
+	raised[nraised++ % 8] = w;
+	return 0;
+}
+
+/* the bar of the monitor at x = 0 is window 1, the other's is 2 */
+Status
+XGetWindowAttributes(Display *d, Window w, XWindowAttributes *wa)
+{
+	*wa = (XWindowAttributes){ .x = w == 1 ? 0 : 800, .width = 800, .height = 20 };
+	return 1;
+}
+
+int
+XGetWindowProperty(Display *d, Window w, Atom p, long o, long l, Bool del, Atom t,
+	Atom *at, int *fmt, unsigned long *n, unsigned long *after, unsigned char **data)
+{
+	*n = w == root;
+	*data = NULL;
+	if (w == root) {
+		*data = malloc(sizeof(long));
+		*(long *)*data = rootvalue;
+	}
+	return Success;
+}
+
+XModifierKeymap *
+XGetModifierMapping(Display *d)
+{
+	static XModifierKeymap none;
+
+	return &none;
+}
+
+int
+main(void)
+{
+	static char x11[4096];
+	static Clr cols[3];
+	Clr *schemes[] = { cols, cols, cols };
+	Fnt font = { 0 };
+	Drw d = { .fonts = &font };
+	Monitor *a, *b;
+	Client full = { .win = 10, .tags = 1, .isfullscreen = 1, .isfloating = 1 };
+
+	dpy = (Display *)x11;
+	root = 99;
+	scheme = schemes;
+	drw = &d;
+	a = mons = selmon = createmon();
+	b = a->next = createmon();
+	a->mw = b->mw = b->mx = b->wx = a->ww = b->ww = 800;
+	a->mh = b->mh = a->wh = b->wh = 600;
+	a->showbar = b->showbar = 0;
+	docks[ndocks++] = 1;
+	docks[ndocks++] = 2;
+
+	/* windows moving on b leave a's bar under a's fullscreen window */
+	full.mon = a;
+	attach(&full);
+	attachstack(&full);
+	a->sel = &full;
+	dockraise();
+	assert(nraised == 1 && raised[0] == 2);
+	detach(&full);
+	detachstack(&full);
+	puts("dwm: ok");
+	return 0;
+}
