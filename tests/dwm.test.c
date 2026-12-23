@@ -54,6 +54,7 @@ main(void)
 	Drw d = { .fonts = &font };
 	Monitor *a, *b;
 	Client full = { .win = 10, .tags = 1, .isfullscreen = 1, .isfloating = 1 };
+	Client scratch = { .win = 11, .tags = scratchtag, .isfloating = 1 };
 
 	dpy = (Display *)x11;
 	root = 99;
@@ -76,6 +77,16 @@ main(void)
 	assert(nraised == 1 && raised[0] == 2);
 	detach(&full);
 	detachstack(&full);
+
+	/* picked from a window list, the scratchpad shows on the tag in view */
+	atomactivate = 7;
+	rootvalue = scratch.win;
+	scratch.mon = a;
+	attach(&scratch);
+	attachstack(&scratch);
+	a->tagset[a->seltags] = 1 << 3;
+	dockrootproperty(atomactivate);
+	assert(a->tagset[a->seltags] == (1 << 3 | scratchtag) && a->sel == &scratch);
 	puts("dwm: ok");
 	return 0;
 }

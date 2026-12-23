@@ -355,7 +355,7 @@ dockrootproperty(Atom prop)
 			selmon = c->mon;
 		}
 		if (!ISVISIBLE(c))
-			view(&(Arg){ .ui = c->tags });
+			c->tags & TAGMASK ? view(&(Arg){ .ui = c->tags }) : togglescratch(NULL);
 		focus(c);
 		restack(selmon);
 	}

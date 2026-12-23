@@ -12,7 +12,7 @@ index ffa69b4..0c084ee 100644
  	cp config.def.h $@
 diff --git a/dock.c b/dock.c
 new file mode 100644
-index 0000000..4995516
+index 0000000..891291c
 --- /dev/null
 +++ b/dock.c
 @@ -0,0 +1,363 @@
@@ -373,7 +373,7 @@ index 0000000..4995516
 +			selmon = c->mon;
 +		}
 +		if (!ISVISIBLE(c))
-+			view(&(Arg){ .ui = c->tags });
++			c->tags & TAGMASK ? view(&(Arg){ .ui = c->tags }) : togglescratch(NULL);
 +		focus(c);
 +		restack(selmon);
 +	}
