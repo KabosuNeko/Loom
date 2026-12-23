@@ -23,7 +23,7 @@ An Arch Linux desktop: patched **dwm** on X11, **slock**, and **loom-shell**, a 
 control center, launcher, notifications and Settings.<br/>
 **Every colour follows the wallpaper.**
 
-<img src="https://github.com/user-attachments/assets/245908e9-7df8-4a99-91f4-8a5b884488a7" alt="Loom desktop: Firefox, nvim and cava tiled under the bar" width="100%" />
+<img src="https://github.com/user-attachments/assets/87e84ba0-c700-4985-9a3d-f6e0d2a876db" alt="Loom desktop: Firefox on its new tab, btop, cava and nvim tiled under the bar" width="100%" />
 
 [Features](#features) - [Install](#install) - [Good to know](#good-to-know) - [Keys](#keys) - [dwm and slock](#dwm-and-slock) - [Credits](#credits) - [Hacking](#hacking)
 
