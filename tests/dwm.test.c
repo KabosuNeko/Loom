@@ -87,6 +87,10 @@ main(void)
 	a->tagset[a->seltags] = 1 << 3;
 	dockrootproperty(atomactivate);
 	assert(a->tagset[a->seltags] == (1 << 3 | scratchtag) && a->sel == &scratch);
+
+	/* a key that runs a command (volume) leaves it there */
+	spawn(&(Arg){ .v = (const char *[]){ "/bin/true", NULL } });
+	assert(a->tagset[a->seltags] & scratchtag);
 	puts("dwm: ok");
 	return 0;
 }
