@@ -10,6 +10,7 @@ Text {
   signal clicked(var mouse)
   signal wheel(int delta)
 
+  textFormat: Text.PlainText
   text: [icon, value].filter(s => s !== "").join(" ")
   color: Theme.fg
   font.family: Theme.font

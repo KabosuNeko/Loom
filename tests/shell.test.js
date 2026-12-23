@@ -213,6 +213,9 @@ console.log("nav.js: ok")
 }
 console.log("power scripts: ok")
 
+// titles, network names and notifications come from outside: as markup an <img> in one would be fetched
+for (const f of ["components/T.qml", "bar/Label.qml"]) assert.match(src(f), /^  textFormat: Text\.PlainText$/m, f)
+
 // the saved display layout replays only while every output it names is connected
 {
   const { execFileSync } = require("child_process")

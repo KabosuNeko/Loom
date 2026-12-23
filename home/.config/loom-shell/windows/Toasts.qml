@@ -49,7 +49,6 @@ PanelWindow {
             text: toast.modelData.body
             wrapMode: Text.Wrap
             maximumLineCount: 4
-            textFormat: Text.PlainText
           }
           NoteActions { id: actions; width: parent.width; topPadding: 4; note: toast.modelData; onInvoked: Notifs.closePopup(toast.modelData) }
         }
