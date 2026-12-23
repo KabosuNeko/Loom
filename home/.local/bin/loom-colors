@@ -61,15 +61,15 @@ write() {
     [ "$(cat "$1" 2>/dev/null)" != "$2" ] && mkdir -p "${1%/*}" && printf '%s\n' "$2" > "$1"
 }
 
-# pywal16 renders its templates (GTK, qt6ct, nvim, vesktop, btop...) and ~/.cache/wal/colors.json, which pywalfox reads
+# pywal16 renders its templates (GTK, qt6ct, nvim, equibop, btop...) and ~/.cache/wal/colors.json, which pywalfox reads
 render() {
     # no wallpaper, terminals, tty or xrdb
     wal -f "$1" -n -s -t -e -q
     # as universal variables: fish hands them to every open fish
     ! command -v fish >/dev/null || fish -c 'string replace "set " "set -U " < ~/.cache/wal/colors.fish | source'
     # apps that read a theme only from their own folder, once the app is set up; copied, not linked:
-    # vesktop reloads a theme when its themes folder changes, and a link's target changes elsewhere
-    for l in vesktop/themes/pywal-vencord.theme.css btop/themes/btopwal.theme; do
+    # equibop reloads a theme when its themes folder changes, and a link's target changes elsewhere
+    for l in equibop/themes/pywal-vencord.theme.css btop/themes/btopwal.theme; do
         d="$HOME/.config/${l%/*}"
         [ ! -d "${d%/*}" ] || { mkdir -p "$d" && cp --remove-destination ~/.cache/wal/"${l##*/}" "$d/"; }
     done
