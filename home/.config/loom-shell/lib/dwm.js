@@ -39,7 +39,7 @@ function parseKeys(src) {
   return out
 }
 
-// "<id>\t<desktop>\t<class>\t<title>" lines (Picker.qml's window lister) -> [{ id, tag, cls, title }]
+// "<id>\t<desktop>\t<class>\t<title>" lines (loom-windows) -> [{ id, tag, cls, title }]
 function parseWindows(text) {
   return text.split("\n").map(l => l.split("\t")).filter(f => f.length >= 4 && /^0x[0-9a-f]+$/i.test(f[0]))
     .map(f => ({ id: parseInt(f[0], 16), tag: f[1] === "" ? -1 : Number(f[1]), cls: f[2], title: f.slice(3).join("\t") }))
