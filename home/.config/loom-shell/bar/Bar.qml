@@ -213,8 +213,7 @@ PanelWindow {
           model: Settings.shown("visualizer") && !Settings.s.reduceMotion ? 24 : 0
           Rectangle {
             required property int index
-            readonly property var levels: Cava.levels
-            readonly property real v: levels.length === 12 ? levels[index < 12 ? 11 - index : index - 12] / 100 : 0
+            readonly property real v: Cava.level(index)
             anchors.verticalCenter: parent.verticalCenter
             width: 1
             height: 1 + v * 12

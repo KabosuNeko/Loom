@@ -41,7 +41,7 @@ Singleton {
 
   Connections {
     target: root.on && Settings.s.nightSchedule === "sun" ? Weather : null
-    function onLatlonChanged() { if (root.on && Settings.s.nightSchedule === "sun") root.apply() }
+    function onLatlonChanged() { root.apply() }
   }
 
   Timer { id: noPlace; property bool fired: false; interval: 30000; onTriggered: { fired = true; if (root.on) root.apply() } }

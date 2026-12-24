@@ -1,0 +1,12 @@
+#!/bin/sh
+# loom-thumbs <thumbnail folder> <picture folder>: 480x300 JPEGs named by the md5 of the picture's path (Wallpaper.qml
+# spells it the same), made again when a picture was replaced since (its ctime: mv keeps an old mtime)
+set -u
+mkdir -p "$1"
+for f in "$2"/*; do
+    case $f in *.[jJ][pP][gG] | *.[jJ][pP][eE][gG] | *.[pP][nN][gG] | *.[wW][eE][bB][pP]) ;; *) continue ;; esac
+    sum=$(printf %s "$f" | md5sum)
+    thumb="$1/${sum%% *}.jpg"
+    [ -s "$thumb" ] && [ -z "$(find "$f" -cnewer "$thumb")" ] ||
+        magick "${f}[0]" -thumbnail 480x300^ -gravity center -extent 480x300 -quality 85 "$thumb"
+done

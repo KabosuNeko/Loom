@@ -32,13 +32,9 @@ Singleton {
 
   readonly property string imageDir: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/loom-clipboard"
   Component.onCompleted: Quickshell.execDetached(["rm", "-rf", imageDir])
-  // the clipboard's picture into a file named by its content: the same one copied again is the same entry
   Process {
     id: grab
-    command: ["sh", "-c", 'umask 077; x() { timeout 5 xclip -selection clipboard -o -t "$1" 2>/dev/null; }; '
-      + 't=$(x TARGETS | grep -xm1 -e image/png -e image/jpeg) || exit 0; mkdir -p "$1" && f=$(mktemp "$1/XXXXXX") || exit 1; '
-      + 'if x "$t" > "$f" && [ -s "$f" ]; then n="$1/$(md5sum < "$f" | cut -d" " -f1).${t#image/}"; mv "$f" "$n" && printf %s "$n"; else rm -f "$f"; fi',
-      "sh", root.imageDir]
+    command: [Settings.home("~/.local/bin/loom-clip-image"), root.imageDir]
     stdout: StdioCollector { onStreamFinished: if (text !== "" && Settings.s.clipboardHistory) root.add({ image: text, at: Date.now() }) }
   }
 

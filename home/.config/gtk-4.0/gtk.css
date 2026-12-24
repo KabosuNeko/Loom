@@ -2,5 +2,5 @@
 
 /* The palette and the libadwaita rules live in the wal template
    (~/.config/wal/templates/gtk4-colors), which pywal renders into
-   ~/.cache/wal/ on every wallpaper change -- same scheme as gtk-3.0/gtk.css.
+   ~/.cache/wal/ on every wallpaper change.
    Add application specific tweaks below the import. */
