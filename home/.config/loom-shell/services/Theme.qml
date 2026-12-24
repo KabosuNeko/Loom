@@ -13,8 +13,8 @@ Singleton {
   // the windows' corners (picom, Settings > Windows): the shell matches them
   readonly property int radius: Settings.s.cornerRadius
 
-  readonly property color bg: (Scheme.colors ?? [])[0] ?? "#161616"
-  readonly property color fg: (Scheme.colors ?? [])[7] ?? "#dadada"
+  readonly property color bg: Scheme.colors[0] ?? "#161616"
+  readonly property color fg: Scheme.colors[7] ?? "#dadada"
   readonly property color accent: Scheme.accent || "#979797"
   // warnings (low battery) stay red whatever the wallpaper's palette: they have to read as warnings
   readonly property color danger: "#e5484d"
