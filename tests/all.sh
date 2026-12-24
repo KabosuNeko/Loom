@@ -17,6 +17,6 @@ sh tests/slock.test.sh        # slock's power buttons ask first, and never end t
 sh tests/link.test.sh         # the files Settings writes are copies: a picked font leaves the repo clean
 bash tests/install.test.sh     # install.sh twice in a temporary home: the user's Firefox files are kept
 sh tests/capture.test.sh      # screenshots and recordings never overwrite an earlier file
-sh tests/apply.test.sh        # loom-picom, loom-pointers, loom-gtk, loom-windows and loom-colors, with stand-ins for what they call
+sh tests/apply.test.sh        # loom-picom, -pointers, -gtk, -windows, -clip-image, -thumbs and -colors, with stand-ins for what they call
 shellcheck -S warning -e SC1090 install.sh home/.local/bin/* home/.xinitrc tests/*.sh
 echo "all checks passed"

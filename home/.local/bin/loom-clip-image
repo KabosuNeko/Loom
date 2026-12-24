@@ -1,0 +1,15 @@
+#!/bin/sh
+# loom-clip-image <folder>: the clipboard's picture into the folder, its path on stdout; nothing for any other content.
+# Named by its content: the same picture copied again gives the same path
+set -u
+umask 077
+clip() { timeout 5 xclip -selection clipboard -o -t "$1" 2>/dev/null; }
+type=$(clip TARGETS | grep -xm1 -e image/png -e image/jpeg) || exit 0
+mkdir -p "$1" && f=$(mktemp "$1/XXXXXX") || exit 1
+if clip "$type" > "$f" && [ -s "$f" ]; then
+    sum=$(md5sum < "$f")
+    file="$1/${sum%% *}.${type#image/}"
+    mv "$f" "$file" && printf %s "$file"
+else
+    rm -f "$f"
+fi

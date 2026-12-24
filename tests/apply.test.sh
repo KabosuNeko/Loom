@@ -1,6 +1,7 @@
 #!/bin/sh
 # sh tests/apply.test.sh: loom-picom puts the values of Settings in a copy of picom.conf, loom-pointers tells a touchpad from
-# a mouse, loom-gtk edits settings.ini, loom-windows prints what lib/dwm.js reads, loom-colors tells an app only about colours that changed
+# a mouse, loom-gtk edits settings.ini, loom-windows prints what lib/dwm.js reads,
+# loom-clip-image and loom-thumbs name files by md5, loom-colors tells an app only about colours that changed
 set -eu
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
 mkdir -p "$t/bin" "$t/home/.config/picom" "$t/home/.config/gtk-3.0" "$t/home/.local/share/themes" "$t/home/.local/share/icons"
@@ -61,6 +62,27 @@ run loom-gtk "" gtk-font-name "New 12" gtk-cursor-theme-size 32
 grep -qx "gtk-font-name=New 12" "$t/home/.config/gtk-4.0/settings.ini" || fail "GTK 4 was left out"
 
 [ "$(run loom-windows)" = "$(printf '0x1a\t2\tkitty\ta = "b"\n0x2b\t\tB\told')" ] || fail "window list: $(run loom-windows)"
+
+# a clipboard with $t/clip, a png
+cat > "$t/bin/xclip" <<SH
+#!/bin/sh
+case \$* in *TARGETS) printf 'TIMESTAMP\nimage/bmp\nimage/png\n' ;; *image/png) cat "$t/clip" ;; *) exit 1 ;; esac
+SH
+printf '#!/bin/sh\necho "$1" >> "%s/ran"\nfor f; do :; done\necho jpg > "$f"\n' "$t" > "$t/bin/magick"
+chmod +x "$t/bin/xclip" "$t/bin/magick"
+echo picture > "$t/clip"
+for _ in 1 2; do [ "$(run loom-clip-image "$t/pics")" = "$t/pics/$(md5sum < "$t/clip" | cut -d' ' -f1).png" ] || fail "the clipboard's picture"; done
+: > "$t/clip"
+[ -z "$(run loom-clip-image "$t/pics")" ] || fail "an empty picture was kept"
+[ "$(ls "$t/pics" | wc -l)" = 1 ] || fail "a copied picture left files behind: $(ls "$t/pics")"
+
+mkdir "$t/walls"; : > "$t/walls/a b.JPG"; : > "$t/walls/c.webp"; : > "$t/walls/notes.txt"
+thumbs() { : > "$t/ran"; sleep 0.05; run loom-thumbs "$t/thumbs" "$t/walls"; sort "$t/ran"; }
+[ "$(thumbs)" = "$(printf '%s\n' "$t/walls/a b.JPG[0]" "$t/walls/c.webp[0]")" ] || fail "thumbnails: $(cat "$t/ran")"
+[ -s "$t/thumbs/$(printf %s "$t/walls/c.webp" | md5sum | cut -d' ' -f1).jpg" ] || fail "a thumbnail's name"
+[ -z "$(thumbs)" ] || fail "thumbnails were made again"
+echo new > "$t/new"; touch -d @1 "$t/new"; mv "$t/new" "$t/walls/c.webp"
+[ "$(thumbs)" = "$t/walls/c.webp[0]" ] || fail "a replaced picture kept its old thumbnail"
 
 apply() { : > "$t/ran"; run loom-colors apply "dwm.x: 1" "$1" '{"c": 1}' "#aabbcc"; }
 mkdir -p "$t/home/.cache/wal"; : > "$t/home/.cache/wal/colors.fish"; : > "$t/home/.config/gtk-3.0/settings.ini"
