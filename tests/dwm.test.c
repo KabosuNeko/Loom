@@ -7,6 +7,7 @@
 static Window raised[8];
 static int nraised;
 static long rootvalue;
+static int mapped;
 
 int
 XRaiseWindow(Display *d, Window w)
@@ -19,7 +20,7 @@ XRaiseWindow(Display *d, Window w)
 Status
 XGetWindowAttributes(Display *d, Window w, XWindowAttributes *wa)
 {
-	*wa = (XWindowAttributes){ .x = w == 1 ? 0 : 800, .width = 800, .height = 20 };
+	*wa = (XWindowAttributes){ .x = w == 1 ? 0 : 800, .width = 800, .height = 20, .map_state = mapped };
 	return 1;
 }
 
@@ -112,6 +113,16 @@ main(void)
 	sendmon(wintoclient(12), b);
 	sendmon(wintoclient(12), a);
 	assert(wintoclient(12)->tags == 1 << 3);
+
+	/* slock unmaps a window for an instant to end its grab: still managed when it is back, dropped when it is not */
+	mapped = IsViewable;
+	unmapnotify(&(XEvent){ .xunmap = { .window = 12 } });
+	unmapnotify(&(XEvent){ .xunmap = { .window = 2 } });
+	assert(wintoclient(12) && isdockwin(2));
+	mapped = IsUnmapped;
+	unmapnotify(&(XEvent){ .xunmap = { .window = 12 } });
+	unmapnotify(&(XEvent){ .xunmap = { .window = 2 } });
+	assert(!wintoclient(12) && !isdockwin(2));
 	puts("dwm: ok");
 	return 0;
 }

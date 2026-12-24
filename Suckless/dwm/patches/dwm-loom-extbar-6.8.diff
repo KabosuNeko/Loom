@@ -382,7 +382,7 @@ index 0000000..3a0175e
 +	return 1;
 +}
 diff --git a/dwm.c b/dwm.c
-index 7fd3cab..a72c4aa 100644
+index 7fd3cab..9a10e06 100644
 --- a/dwm.c
 +++ b/dwm.c
 @@ -23,6 +23,8 @@
@@ -609,7 +609,11 @@ index 7fd3cab..a72c4aa 100644
 -  XrmDatabase xrdb;
 -  char *type;
 -  XrmValue value;
--
++	Display *display;
++	char *resm, *type;
++	XrmDatabase xrdb;
++	XrmValue value;
+ 
 -  display = XOpenDisplay(NULL);
 -
 -  if (display != NULL) {
@@ -617,11 +621,7 @@ index 7fd3cab..a72c4aa 100644
 -
 -    if (resm != NULL) {
 -      xrdb = XrmGetStringDatabase(resm);
-+	Display *display;
-+	char *resm, *type;
-+	XrmDatabase xrdb;
-+	XrmValue value;
- 
+-
 -      if (xrdb != NULL) {
 -        XRDB_LOAD_COLOR("dwm.normbordercolor", normbordercolor);
 -        XRDB_LOAD_COLOR("dwm.normbgcolor", normbgcolor);
@@ -853,7 +853,17 @@ index 7fd3cab..a72c4aa 100644
  	detach(c);
  	detachstack(c);
  	if (!destroyed) {
-@@ -1943,7 +2058,8 @@ unmapnotify(XEvent *e)
+@@ -1937,13 +2052,18 @@ unmapnotify(XEvent *e)
+ {
+ 	Client *c;
+ 	XUnmapEvent *ev = &e->xunmap;
++	XWindowAttributes wa;
+ 
++	/* already back: slock unmaps a window for an instant to end its grab */
++	if (!ev->send_event && XGetWindowAttributes(dpy, ev->window, &wa) && wa.map_state != IsUnmapped)
++		return;
+ 	if ((c = wintoclient(ev->window))) {
+ 		if (ev->send_event)
  			setclientstate(c, WithdrawnState);
  		else
  			unmanage(c, 0);
@@ -863,7 +873,7 @@ index 7fd3cab..a72c4aa 100644
  }
  
  void
-@@ -1979,6 +2095,7 @@ updatebarpos(Monitor *m)
+@@ -1979,6 +2099,7 @@ updatebarpos(Monitor *m)
  		m->wy = m->topbar ? m->wy + bh : m->wy;
  	} else
  		m->by = -bh;
@@ -871,7 +881,7 @@ index 7fd3cab..a72c4aa 100644
  }
  
  void
-@@ -2262,12 +2379,30 @@ xerrorstart(Display *dpy, XErrorEvent *ee)
+@@ -2262,12 +2383,30 @@ xerrorstart(Display *dpy, XErrorEvent *ee)
  void
  xrdb(const Arg *arg)
  {
@@ -908,7 +918,7 @@ index 7fd3cab..a72c4aa 100644
  }
  
  void
-@@ -2296,6 +2431,7 @@ main(int argc, char *argv[])
+@@ -2296,6 +2435,7 @@ main(int argc, char *argv[])
  	checkotherwm();
          XrmInitialize();
          loadxrdb();
@@ -916,7 +926,7 @@ index 7fd3cab..a72c4aa 100644
  	setup();
  #ifdef __OpenBSD__
  	if (pledge("stdio rpath proc exec", NULL) == -1)
-@@ -2305,5 +2441,7 @@ main(int argc, char *argv[])
+@@ -2305,5 +2445,7 @@ main(int argc, char *argv[])
  	run();
  	cleanup();
  	XCloseDisplay(dpy);

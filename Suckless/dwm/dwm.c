@@ -2052,7 +2052,11 @@ unmapnotify(XEvent *e)
 {
 	Client *c;
 	XUnmapEvent *ev = &e->xunmap;
+	XWindowAttributes wa;
 
+	/* already back: slock unmaps a window for an instant to end its grab */
+	if (!ev->send_event && XGetWindowAttributes(dpy, ev->window, &wa) && wa.map_state != IsUnmapped)
+		return;
 	if ((c = wintoclient(ev->window))) {
 		if (ev->send_event)
 			setclientstate(c, WithdrawnState);

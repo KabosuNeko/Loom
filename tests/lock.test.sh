@@ -3,7 +3,7 @@
 set -eu
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
 mkdir "$t/bin"
-# gives up once, as with a menu open, is killed once, then locks for 3 s
+# gives up once, is killed once, then takes 1 s to lock, runs its command as slock does, and unlocks 3 s later
 cat > "$t/bin/slock" <<SH
 #!/bin/sh
 echo x >> "$t/tries"
@@ -11,6 +11,8 @@ case \$(wc -l < "$t/tries") in
     1) exit 1 ;;
     2) kill -KILL \$\$ ;;
 esac
+sleep 1
+"\$@"
 sleep 3
 SH
 printf '#!/bin/sh\n' > "$t/bin/xset"
@@ -22,9 +24,9 @@ mkfifo "$t/held"
 cat "$t/held"
 held=$((SECONDS - start))
 wait $!
-{ [ "$held" -ge 1 ] && [ "$held" -le 2 ]; } || { echo "lock: suspend held back for $held s"; exit 1; }
+{ [ "$held" -ge 4 ] && [ "$held" -le 5 ]; } || { echo "lock: suspend held back for $held s"; exit 1; }
 [ "$(wc -l < "$t/tries")" -eq 3 ] || { echo "lock: slock ran $(wc -l < "$t/tries") times, not 3"; exit 1; }
-[ $((SECONDS - start)) -ge 4 ] || { echo "lock: ended before slock did"; exit 1; }
+[ $((SECONDS - start)) -ge 6 ] || { echo "lock: ended before slock did"; exit 1; }
 
 # no slock to run, or no X left: once, then done
 once() {

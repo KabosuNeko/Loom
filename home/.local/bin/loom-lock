@@ -4,19 +4,16 @@ set -u
 m=$(sed -n 's/^ *"suspendMinutes": *\([0-9]*\).*/\1/p' "$HOME/.local/state/loom-shell/settings.json" 2>/dev/null | head -n1)
 # xss-lock -l: suspend is held back while anything keeps this open
 release() { [ -z "${XSS_SLEEP_LOCK_FD:-}" ] || exec {XSS_SLEEP_LOCK_FD}<&-; }
-# only the right password ends slock with 0. An open menu holds the keyboard and it gives up after 0.6 s, or it is killed:
-# again until it locks, unless it cannot run (126, 127) or X is gone
-(release; while slock; s=$?; [ "$s" -ne 0 ] && [ "$s" -ne 126 ] && [ "$s" -ne 127 ] && xset q >/dev/null 2>&1; do sleep 1; done) &
-lock=$!
 timer=
 if [ "${m:-0}" -gt 0 ]; then
   # pgrep, not kill -0: slock runs as nobody, so a signal to it is refused
   (release; sleep "$((m * 60))" && pgrep -x slock >/dev/null && systemctl suspend) &
   timer=$!
 fi
-# slock has the screen well within this
-sleep 1
-release
-wait "$lock"
+# slock runs echo once it has the screen: suspend may go on 1 s later, when the lock is painted, or when slock cannot run
+# (logind waits 5 s at most).
+# Only the right password ends slock with 0. It gives up while something holds the keyboard, or it is killed:
+# again until it locks, unless it cannot run (126, 127) or X is gone
+{ read -r _; sleep 1; release; cat >/dev/null; } < <(release; while slock echo locked; s=$?; [ "$s" -ne 0 ] && [ "$s" -ne 126 ] && [ "$s" -ne 127 ] && xset q >/dev/null 2>&1; do sleep 1; done)
 [ -n "$timer" ] && kill "$timer" 2>/dev/null
 exit 0

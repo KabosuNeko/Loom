@@ -661,11 +661,60 @@ loadclock(Display *dpy)
 		timefont = NULL;
 }
 
+/* how many of the pointer and the keyboard are grabbed, after trying for those that are not */
+static int
+grabinput(Display *dpy, Window root, int *ptgrab, int *kbgrab)
+{
+	if (*ptgrab != GrabSuccess)
+		*ptgrab = XGrabPointer(dpy, root, False, POINTERMASK, GrabModeAsync,
+		                       GrabModeAsync, None, hidden, CurrentTime);
+	if (*kbgrab != GrabSuccess)
+		*kbgrab = XGrabKeyboard(dpy, root, True, GrabModeAsync, GrabModeAsync, CurrentTime);
+	return (*ptgrab == GrabSuccess) + (*kbgrab == GrabSuccess);
+}
+
+/* X ends a grab when its window is unmapped: an open menu's, on the popup (Qt) or the app's own window (GTK).
+ * Unmap each window for an instant until the input is free; the server is held, so nobody sees one missing
+ * (dwm's unmapnotify looks again).
+ * shortcut: a grab on the root window (slop, dmenu) cannot be ended and still stops the lock. */
+static int
+breakgrabs(Display *dpy, Window root, int held, int *ptgrab, int *kbgrab)
+{
+	XWindowAttributes wa;
+	XSetWindowAttributes own;
+	Window r, parent, focus, *wins = NULL;
+	unsigned int n = 0;
+	int revert;
+
+	XGrabServer(dpy);
+	XGetInputFocus(dpy, &focus, &revert);
+	if (!XQueryTree(dpy, root, &r, &parent, &wins, &n))
+		n = 0;
+	while (held < 2 && n--) {
+		if (!XGetWindowAttributes(dpy, wins[n], &wa) || wa.map_state != IsViewable)
+			continue;
+		/* without this flag X asks the window manager to map it */
+		own.override_redirect = True;
+		XChangeWindowAttributes(dpy, wins[n], CWOverrideRedirect, &own);
+		XUnmapWindow(dpy, wins[n]);
+		held = grabinput(dpy, root, ptgrab, kbgrab);
+		XMapWindow(dpy, wins[n]);
+		own.override_redirect = wa.override_redirect;
+		XChangeWindowAttributes(dpy, wins[n], CWOverrideRedirect, &own);
+	}
+	/* unmapping the focused window dropped the focus */
+	XSetInputFocus(dpy, focus, revert, CurrentTime);
+	XUngrabServer(dpy);
+	if (wins)
+		XFree(wins);
+	return held;
+}
+
 static struct lock *
 lockscreen(Display *dpy, struct xrandr *rr, int screen)
 {
 	char curs[] = {0, 0, 0, 0, 0, 0, 0, 0};
-	int i, ptgrab, kbgrab;
+	int i, held, ptgrab, kbgrab;
 	struct lock *lock;
 	XColor color, dummy;
 	XSetWindowAttributes wa;
@@ -703,37 +752,25 @@ lockscreen(Display *dpy, struct xrandr *rr, int screen)
 	                             &color, &color, 0, 0);
 	XDefineCursor(dpy, lock->win, hidden);
 
-	/* Try to grab mouse pointer *and* keyboard for 600ms, else fail the lock */
-	for (i = 0, ptgrab = kbgrab = -1; i < 6; i++) {
-		if (ptgrab != GrabSuccess) {
-			ptgrab = XGrabPointer(dpy, lock->root, False,
-			                      POINTERMASK, GrabModeAsync,
-			                      GrabModeAsync, None, hidden, CurrentTime);
-		}
-		if (kbgrab != GrabSuccess) {
-			kbgrab = XGrabKeyboard(dpy, lock->root, True,
-			                       GrabModeAsync, GrabModeAsync, CurrentTime);
-		}
+	/* the default handler exits on an X error, and a dead slock is an unlocked screen */
+	XSetErrorHandler(ignorexerror);
 
-		/* input is grabbed: we can lock the screen */
-		if (ptgrab == GrabSuccess && kbgrab == GrabSuccess) {
-			XSelectInput(dpy, lock->win, ExposureMask);
-			XMapRaised(dpy, lock->win);
-			if (rr->active)
-				XRRSelectInput(dpy, lock->win, RRScreenChangeNotifyMask);
-
-			XSelectInput(dpy, lock->root, SubstructureNotifyMask);
-			/* the default handler exits on an X error, and a dead slock is an unlocked screen */
-			XSetErrorHandler(ignorexerror);
-			return lock;
-		}
-
-		/* retry on AlreadyGrabbed but fail on other errors */
-		if ((ptgrab != AlreadyGrabbed && ptgrab != GrabSuccess) ||
-		    (kbgrab != AlreadyGrabbed && kbgrab != GrabSuccess))
-			break;
-
+	/* Try to grab mouse pointer *and* keyboard for 600ms, then take them from an open menu, else fail the lock */
+	ptgrab = kbgrab = -1;
+	for (i = 0; (held = grabinput(dpy, lock->root, &ptgrab, &kbgrab)) < 2 && i < 6; i++)
 		usleep(100000);
+	if (held < 2)
+		held = breakgrabs(dpy, lock->root, held, &ptgrab, &kbgrab);
+
+	/* input is grabbed: we can lock the screen */
+	if (held == 2) {
+		XSelectInput(dpy, lock->win, ExposureMask);
+		XMapRaised(dpy, lock->win);
+		if (rr->active)
+			XRRSelectInput(dpy, lock->win, RRScreenChangeNotifyMask);
+
+		XSelectInput(dpy, lock->root, SubstructureNotifyMask);
+		return lock;
 	}
 
 	/* we couldn't grab all input: fail out */
