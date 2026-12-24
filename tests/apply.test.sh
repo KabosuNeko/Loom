@@ -6,7 +6,7 @@ set -eu
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
 mkdir -p "$t/bin" "$t/home/.config/picom" "$t/home/.config/gtk-3.0" "$t/home/.local/share/themes" "$t/home/.local/share/icons"
 fail() { echo "apply: $1"; exit 1; }
-run() { script=$1; shift; HOME="$t/home" PATH="$t/bin:/usr/bin:/bin" sh "home/.local/bin/$script" "$@"; }
+run() { script=$1; shift; HOME="$t/home" PATH="$t/bin:/usr/bin:/bin" "home/.local/bin/$script" "$@"; }
 # each stand-in logs its call
 for c in picom pkill pgrep fish pywalfox wal; do printf '#!/bin/sh\necho "%s $*" >> "%s/ran"\n' "$c" "$t" > "$t/bin/$c"; done
 printf '#!/bin/sh\n[ "$1" = -query ] || echo "xrdb $*" >> "%s/ran"\n' "$t" > "$t/bin/xrdb"
@@ -72,9 +72,12 @@ printf '#!/bin/sh\necho "$1" >> "%s/ran"\nfor f; do :; done\necho jpg > "$f"\n' 
 chmod +x "$t/bin/xclip" "$t/bin/magick"
 echo picture > "$t/clip"
 for _ in 1 2; do [ "$(run loom-clip-image "$t/pics")" = "$t/pics/$(md5sum < "$t/clip" | cut -d' ' -f1).png" ] || fail "the clipboard's picture"; done
+[ "$(stat -c %a "$t/pics")" = 700 ] || fail "others can read the clipboard's pictures"
 : > "$t/clip"
 [ -z "$(run loom-clip-image "$t/pics")" ] || fail "an empty picture was kept"
 [ "$(ls "$t/pics" | wc -l)" = 1 ] || fail "a copied picture left files behind: $(ls "$t/pics")"
+printf '#!/bin/sh\necho UTF8_STRING\n' > "$t/bin/xclip"
+[ -z "$(run loom-clip-image "$t/pics" || echo failed)" ] || fail "a clipboard without a picture"
 
 mkdir "$t/walls"; : > "$t/walls/a b.JPG"; : > "$t/walls/c.webp"; : > "$t/walls/notes.txt"
 thumbs() { : > "$t/ran"; sleep 0.05; run loom-thumbs "$t/thumbs" "$t/walls"; sort "$t/ran"; }
