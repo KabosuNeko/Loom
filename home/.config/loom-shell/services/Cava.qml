@@ -8,6 +8,8 @@ Singleton {
   id: root
 
   property var levels: []
+  // 0 to 1 for one of the wave's 24 bars: the 12 bands from the middle outwards, low notes in the middle; flat while nothing plays
+  function level(bar) { return levels.length === 12 ? levels[bar < 12 ? 11 - bar : bar - 12] / 100 : 0 }
 
   Process {
     running: (Media.player?.isPlaying ?? false) && !Settings.s.reduceMotion

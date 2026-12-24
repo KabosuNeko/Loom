@@ -11,7 +11,7 @@ import qs.services
 ColumnLayout {
   id: page
 
-  property var outputs: []      // parsed, as found
+  property var outputs: []      // the connected ones, as found
   property var edits: ({})      // name -> chosen state
   property var previous: []     // arguments that restore what was there before Apply
   property var applied: []      // the arguments Apply ran: what Keep saves, whatever was picked since
@@ -33,9 +33,8 @@ ColumnLayout {
   }
   function argsFor(states) { return states.reduce((a, st) => a.concat(X.outputArgs(st)), []) }
   function apply() {
-    const connected = outputs.filter(o => o.connected)
-    previous = argsFor(connected.map(stateOf))
-    applied = argsFor(connected.map(o => edits[o.name]))
+    previous = argsFor(outputs.map(stateOf))
+    applied = argsFor(outputs.map(o => edits[o.name]))
     Quickshell.execDetached(["xrandr"].concat(applied))
     countdown = 15
   }
@@ -56,9 +55,9 @@ ColumnLayout {
     command: ["xrandr", "--query"]
     stdout: StdioCollector {
       onStreamFinished: {
-        page.outputs = X.parseXrandr(text)
+        page.outputs = X.parseXrandr(text).filter(o => o.connected)
         const e = {}
-        for (const o of page.outputs) if (o.connected) e[o.name] = page.stateOf(o)
+        for (const o of page.outputs) e[o.name] = page.stateOf(o)
         page.edits = e
       }
     }
@@ -86,7 +85,7 @@ ColumnLayout {
   }
 
   Repeater {
-    model: page.outputs.filter(o => o.connected)
+    model: page.outputs
 
     ColumnLayout {
       id: card
@@ -118,7 +117,7 @@ ColumnLayout {
         Select { options: ["normal", "left", "right", "inverted"]; current: card.e.rotation; onPicked: v => page.set(card.modelData.name, "rotation", v) }
       }
       Setting {
-        visible: (card.e.enabled ?? false) && page.outputs.filter(o => o.connected).length > 1
+        visible: (card.e.enabled ?? false) && page.outputs.length > 1
         label: "Position"
         RowLayout {
           spacing: 6
@@ -132,7 +131,7 @@ ColumnLayout {
           Select {
             implicitWidth: 110
             visible: (card.e.place ?? "") !== ""
-            options: page.outputs.filter(o => o.connected && o.name !== card.modelData.name).map(o => o.name)
+            options: page.outputs.filter(o => o.name !== card.modelData.name).map(o => o.name)
             current: card.e.of
             onPicked: v => page.set(card.modelData.name, "of", v)
           }

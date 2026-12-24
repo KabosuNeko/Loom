@@ -14,12 +14,11 @@ for f in "$user"/*.desktop "$system"/*.desktop; do
 	base=${f##*/}
 	[ "$base" = picom.desktop ] && continue
 	case "$f" in "$system"/*) [ -f "$user/$base" ] && continue ;; esac
+	only=$(key OnlyShowIn "$f")
+	case ";${only:-LOOM};" in *";LOOM;"*) ;; *) continue ;; esac
 	on=true
 	[ "$(key Hidden "$f")" = true ] && on=false
-	only=$(key OnlyShowIn "$f")
-	[ -n "$only" ] && case ";$only;" in *";LOOM;"*) ;; *) on=false ;; esac
 	if [ "${1:-}" = --list ]; then
-		[ -n "$only" ] && case ";$only;" in *";LOOM;"*) ;; *) continue ;; esac
 		printf '%s\t%s\t%s\n' "$base" "$(key Name "$f")" "$on"
 		continue
 	fi

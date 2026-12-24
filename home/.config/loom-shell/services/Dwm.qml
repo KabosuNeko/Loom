@@ -17,9 +17,10 @@ Singleton {
   }
 
   // dwm's dock.c reads these root properties as commands (no ClientMessage tool needed)
-  function view(tag) {
-    Quickshell.execDetached(["xprop", "-root", "-f", "_DWM_VIEW", "32c", "-set", "_DWM_VIEW", String(tag)])
+  function command(property, value) {
+    Quickshell.execDetached(["xprop", "-root", "-f", property, "32c", "-set", property, String(value)])
   }
+  function view(tag) { command("_DWM_VIEW", tag) }
   // the next (1) or previous (-1) tag on the focused monitor: touchpad swipes (touchegg)
   function stepTag(dir) {
     const m = monitors.find(m => m.focused)
@@ -49,15 +50,11 @@ Singleton {
     return l >= 0 && l < layouts.length ? l : -1
   }
 
-  function setLayout(i) {
-    Quickshell.execDetached(["xprop", "-root", "-f", "_DWM_SETLAYOUT", "32c", "-set", "_DWM_SETLAYOUT", String(i)])
-  }
+  function setLayout(i) { command("_DWM_SETLAYOUT", i) }
   function cycleLayout(dir) {
     setLayout(((layout + dir) % layouts.length + layouts.length) % layouts.length)
   }
-  function activate(window) {
-    Quickshell.execDetached(["xprop", "-root", "-f", "_DWM_ACTIVATE", "32c", "-set", "_DWM_ACTIVATE", String(window)])
-  }
+  function activate(window) { command("_DWM_ACTIVATE", window) }
 
   // asks a window to close, then waits up to 2 s for it to go: an app may ask about unsaved work and stay
   signal closed()

@@ -91,7 +91,6 @@ ColumnLayout {
     Layout.fillHeight: true
     implicitHeight: 132
 
-    // 24 thin bars: cava's 12 bands from the middle outwards, low notes in the middle; flat while paused
     Row {
       id: wave
       anchors { fill: parent; margins: 12 }
@@ -100,8 +99,7 @@ ColumnLayout {
         model: 24
         Rectangle {
           required property int index
-          readonly property var levels: Cava.levels
-          readonly property real v: levels.length === 12 ? levels[index < 12 ? 11 - index : index - 12] / 100 : 0
+          readonly property real v: Cava.level(index)
           anchors.verticalCenter: parent.verticalCenter
           width: 4
           // a gentle curve lifts quiet passages without flattening loud ones
