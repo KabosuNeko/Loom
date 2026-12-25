@@ -25,7 +25,7 @@ ColumnLayout {
   Process {
     id: pick
     command: ["sh", "-c", 'f=$(zenity --file-selection --title="Choose a picture" --file-filter="Images | *.png *.jpg *.jpeg *.webp *.gif") || exit 1; '
-      + 'magick "$f[0]" -resize 256x256^ -gravity center -extent 256x256 "$1"', "sh", page.pfp]
+      + 'magick "$f[0]" -auto-orient -resize 256x256^ -gravity center -extent 256x256 "$1"', "sh", page.pfp]
     onExited: code => { if (code === 0) page.pictureVersion++ }
   }
   Process { id: remove; command: ["rm", "-f", page.pfp]; onExited: page.pictureVersion++ }
