@@ -34,7 +34,7 @@ Rectangle {
     onAccepted: root.accepted(text)
     onActiveFocusChanged: if (!activeFocus && text !== root.text) root.accepted(text)
     // Esc puts the saved text back; a second Esc goes on to the panel
-    Keys.onEscapePressed: e => { e.accepted = text !== root.text; text = root.text }
+    Keys.onEscapePressed: e => { e.accepted = text !== root.text; text = Qt.binding(() => root.text) }
   }
   T {
     anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
