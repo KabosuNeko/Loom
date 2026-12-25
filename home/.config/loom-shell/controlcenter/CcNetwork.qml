@@ -18,7 +18,9 @@ ColumnLayout {
 
   // scan only while the page is open
   Component.onCompleted: if (wifi) wifi.scannerEnabled = true
-  Component.onDestruction: if (wifi) wifi.scannerEnabled = false
+  Component.onDestruction: { other.enabled = false; if (wifi) wifi.scannerEnabled = false }
+  // the control center's page, closing after it opened Settings on this one, turns it off
+  Connections { id: other; target: page.wifi; function onScannerEnabledChanged() { if (!page.wifi.scannerEnabled) page.wifi.scannerEnabled = true } }
 
   RowLayout {
     Layout.fillWidth: true
