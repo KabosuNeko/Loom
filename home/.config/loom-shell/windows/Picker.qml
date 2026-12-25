@@ -124,8 +124,6 @@ PanelWindow {
   Component.onCompleted: fetch()
   function fetch() {
     lines = []
-    // a search still waiting would empty the new mode's list
-    locate.stop()
     if (["keybinds", "repos", "tmux", "windows"].includes(mode)) runList(mode, listCommand(mode))
     if (mode === "files") indexer.running = true
   }
@@ -142,8 +140,10 @@ PanelWindow {
     id: locate
     interval: 150
     onTriggered: {
+      // started before a switch to another mode, or by the index done after it: that mode's list stays
+      if (win.mode !== "files") return
       win.lines = []
-      if (win.mode === "files" && search.text.trim().length >= 2)
+      if (search.text.trim().length >= 2)
         win.runList("files", ["sh", "-c", 'plocate -d "$2" -i -l 2000 -- "$1" | grep -vF "/." | head -n 200', "sh", search.text.trim(), win.homeDb])
     }
   }

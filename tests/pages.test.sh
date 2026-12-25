@@ -23,6 +23,8 @@ bin "$t/home/.local/bin/loom-windows" <<'SH'
 #!/bin/sh
 printf '0x1a\t2\tkitty\tone\n'
 SH
+# the index of ~ is done only after the launcher left Files
+printf '#!/bin/sh\nsleep 0.9\n' > "$t/bin/updatedb"; chmod +x "$t/bin/updatedb"
 bin "$t/home/.local/bin/loom-autostart" < home/.local/bin/loom-autostart
 
 # a panel needs X: a plain window takes its place
@@ -123,6 +125,7 @@ ShellRoot {
 
       root.all(picker.item.contentItem, "QQuickTextInput")[0].text = "abc"
       Panels.picker = "windows"
+      root.all(picker.item.contentItem, "QQuickTextInput")[0].text = "one"
     }
   }
   Timer {
