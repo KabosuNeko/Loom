@@ -2341,6 +2341,8 @@ wintomon(Window w)
 			return m;
 	if ((c = wintoclient(w)))
 		return c->mon;
+	if (isdockwin(w) && (m = dockmon(w)))
+		return m;
 	return selmon;
 }
 

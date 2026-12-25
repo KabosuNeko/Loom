@@ -34,6 +34,12 @@ XChangeProperty(Display *d, Window w, Atom p, Atom t, int fmt, int mode, const u
 	return 1;
 }
 
+Bool
+XQueryPointer(Display *d, Window w, Window *r, Window *c, int *rx, int *ry, int *x, int *y, unsigned int *mask)
+{
+	return False;
+}
+
 int
 XGetWindowProperty(Display *d, Window w, Atom p, long o, long l, Bool del, Atom t,
 	Atom *at, int *fmt, unsigned long *n, unsigned long *after, unsigned char **data)
@@ -150,6 +156,12 @@ main(void)
 	dockrestoretags(&two);
 	assert(two.tags == 1 << 1);
 	detach(&two);
+
+	/* the pointer on the other monitor's bar selects that monitor: its tags are the ones clicked */
+	docks[ndocks++] = 2;
+	selmon = a;
+	enternotify(&(XEvent){ .xcrossing = { .window = 2, .mode = NotifyNormal } });
+	assert(selmon == b);
 	puts("dwm: ok");
 	return 0;
 }

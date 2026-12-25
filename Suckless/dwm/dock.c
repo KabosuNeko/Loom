@@ -73,7 +73,7 @@ dockmanage(Window w)
 		return 0;
 	if (!isdockwin(w) && ndocks < MAXDOCKS) {
 		docks[ndocks++] = w;
-		XSelectInput(dpy, w, PropertyChangeMask);
+		XSelectInput(dpy, w, PropertyChangeMask|EnterWindowMask);
 	}
 	XMapRaised(dpy, w);
 	dockinputhint(w); /* a launcher maps with its input hint already on */
@@ -197,20 +197,29 @@ dockstruts(Monitor *m)
 	m->wh -= MAX(t, 0) + MAX(b, 0);
 }
 
+/* the monitor a dock is on; not recttomon(): that measures the window area, which a bar's own strut is taken off */
+static Monitor *
+dockmon(Window w)
+{
+	Monitor *m;
+	XWindowAttributes wa;
+
+	if (!XGetWindowAttributes(dpy, w, &wa))
+		return NULL;
+	for (m = mons; m && (wa.x + wa.width / 2 < m->mx || wa.x + wa.width / 2 >= m->mx + m->mw
+		|| wa.y + wa.height / 2 < m->my || wa.y + wa.height / 2 >= m->my + m->mh); m = m->next);
+	return m;
+}
+
 /* docks sit above tiled and floating windows, but not above a fullscreen one on their monitor */
 static void
 dockraise(void)
 {
 	int i;
 	Monitor *m;
-	XWindowAttributes wa;
 
 	for (i = 0; i < ndocks; i++) {
-		if (!XGetWindowAttributes(dpy, docks[i], &wa))
-			continue;
-		/* not recttomon(): that measures the window area, which a bar's own strut is taken off */
-		for (m = mons; m && (wa.x + wa.width / 2 < m->mx || wa.x + wa.width / 2 >= m->mx + m->mw
-			|| wa.y + wa.height / 2 < m->my || wa.y + wa.height / 2 >= m->my + m->mh); m = m->next);
+		m = dockmon(docks[i]);
 		if (!m || !m->sel || !m->sel->isfullscreen)
 			XRaiseWindow(dpy, docks[i]);
 	}

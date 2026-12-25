@@ -12,10 +12,10 @@ index ffa69b4..0c084ee 100644
  	cp config.def.h $@
 diff --git a/dock.c b/dock.c
 new file mode 100644
-index 0000000..0ddfcf6
+index 0000000..a9493e0
 --- /dev/null
 +++ b/dock.c
-@@ -0,0 +1,368 @@
+@@ -0,0 +1,377 @@
 +/* See LICENSE file for copyright and license details.
 + *
 + * External bar support (loom-shell's bar, or any EWMH dock).
@@ -91,7 +91,7 @@ index 0000000..0ddfcf6
 +		return 0;
 +	if (!isdockwin(w) && ndocks < MAXDOCKS) {
 +		docks[ndocks++] = w;
-+		XSelectInput(dpy, w, PropertyChangeMask);
++		XSelectInput(dpy, w, PropertyChangeMask|EnterWindowMask);
 +	}
 +	XMapRaised(dpy, w);
 +	dockinputhint(w); /* a launcher maps with its input hint already on */
@@ -215,20 +215,29 @@ index 0000000..0ddfcf6
 +	m->wh -= MAX(t, 0) + MAX(b, 0);
 +}
 +
++/* the monitor a dock is on; not recttomon(): that measures the window area, which a bar's own strut is taken off */
++static Monitor *
++dockmon(Window w)
++{
++	Monitor *m;
++	XWindowAttributes wa;
++
++	if (!XGetWindowAttributes(dpy, w, &wa))
++		return NULL;
++	for (m = mons; m && (wa.x + wa.width / 2 < m->mx || wa.x + wa.width / 2 >= m->mx + m->mw
++		|| wa.y + wa.height / 2 < m->my || wa.y + wa.height / 2 >= m->my + m->mh); m = m->next);
++	return m;
++}
++
 +/* docks sit above tiled and floating windows, but not above a fullscreen one on their monitor */
 +static void
 +dockraise(void)
 +{
 +	int i;
 +	Monitor *m;
-+	XWindowAttributes wa;
 +
 +	for (i = 0; i < ndocks; i++) {
-+		if (!XGetWindowAttributes(dpy, docks[i], &wa))
-+			continue;
-+		/* not recttomon(): that measures the window area, which a bar's own strut is taken off */
-+		for (m = mons; m && (wa.x + wa.width / 2 < m->mx || wa.x + wa.width / 2 >= m->mx + m->mw
-+			|| wa.y + wa.height / 2 < m->my || wa.y + wa.height / 2 >= m->my + m->mh); m = m->next);
++		m = dockmon(docks[i]);
 +		if (!m || !m->sel || !m->sel->isfullscreen)
 +			XRaiseWindow(dpy, docks[i]);
 +	}
@@ -385,7 +394,7 @@ index 0000000..0ddfcf6
 +	return 1;
 +}
 diff --git a/dwm.c b/dwm.c
-index 7fd3cab..9a10e06 100644
+index 7fd3cab..2d37abe 100644
 --- a/dwm.c
 +++ b/dwm.c
 @@ -23,6 +23,8 @@
@@ -884,7 +893,16 @@ index 7fd3cab..9a10e06 100644
  }
  
  void
-@@ -2262,12 +2383,30 @@ xerrorstart(Display *dpy, XErrorEvent *ee)
+@@ -2220,6 +2341,8 @@ wintomon(Window w)
+ 			return m;
+ 	if ((c = wintoclient(w)))
+ 		return c->mon;
++	if (isdockwin(w) && (m = dockmon(w)))
++		return m;
+ 	return selmon;
+ }
+ 
+@@ -2262,12 +2385,30 @@ xerrorstart(Display *dpy, XErrorEvent *ee)
  void
  xrdb(const Arg *arg)
  {
@@ -921,7 +939,7 @@ index 7fd3cab..9a10e06 100644
  }
  
  void
-@@ -2296,6 +2435,7 @@ main(int argc, char *argv[])
+@@ -2296,6 +2437,7 @@ main(int argc, char *argv[])
  	checkotherwm();
          XrmInitialize();
          loadxrdb();
@@ -929,7 +947,7 @@ index 7fd3cab..9a10e06 100644
  	setup();
  #ifdef __OpenBSD__
  	if (pledge("stdio rpath proc exec", NULL) == -1)
-@@ -2305,5 +2445,7 @@ main(int argc, char *argv[])
+@@ -2305,5 +2447,7 @@ main(int argc, char *argv[])
  	run();
  	cleanup();
  	XCloseDisplay(dpy);
