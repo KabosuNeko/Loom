@@ -8,6 +8,8 @@ static Window raised[8];
 static int nraised;
 static long rootvalue;
 static int mapped;
+/* the CARDINALs dwm left on window 13, by atom */
+static long kept[32];
 
 int
 XRaiseWindow(Display *d, Window w)
@@ -25,14 +27,22 @@ XGetWindowAttributes(Display *d, Window w, XWindowAttributes *wa)
 }
 
 int
+XChangeProperty(Display *d, Window w, Atom p, Atom t, int fmt, int mode, const unsigned char *data, int n)
+{
+	if (w == 13 && p < 32 && t == XA_CARDINAL)
+		kept[p] = *(long *)data;
+	return 1;
+}
+
+int
 XGetWindowProperty(Display *d, Window w, Atom p, long o, long l, Bool del, Atom t,
 	Atom *at, int *fmt, unsigned long *n, unsigned long *after, unsigned char **data)
 {
-	*n = w == root;
+	*n = w == root || (w == 13 && p < 32 && kept[p]);
 	*data = NULL;
-	if (w == root) {
+	if (*n) {
 		*data = malloc(sizeof(long));
-		*(long *)*data = rootvalue;
+		*(long *)*data = w == root ? rootvalue : kept[p];
 	}
 	return Success;
 }
@@ -55,6 +65,7 @@ main(void)
 	Drw d = { .fonts = &font };
 	Monitor *a, *b;
 	Client full = { .win = 10, .tags = 1, .isfullscreen = 1, .isfloating = 1 };
+	Client two = { .win = 13 };
 	Client scratch = { .win = 11, .tags = scratchtag, .isfloating = 1 };
 
 	dpy = (Display *)x11;
@@ -123,6 +134,22 @@ main(void)
 	unmapnotify(&(XEvent){ .xunmap = { .window = 12 } });
 	unmapnotify(&(XEvent){ .xunmap = { .window = 2 } });
 	assert(!wintoclient(12) && !isdockwin(2));
+
+	/* a window on several tags is back on all of them after a restart */
+	netatom[NetWMDesktop] = 20;
+	atomtags = 21;
+	two.mon = a;
+	attach(&two);
+	two.tags = 1 << 1 | 1 << 4;
+	dockpublish();
+	two.tags = 1;
+	dockrestoretags(&two);
+	assert(two.tags == (1 << 1 | 1 << 4));
+	/* one that an older dwm left has only its desktop */
+	kept[atomtags] = 0;
+	dockrestoretags(&two);
+	assert(two.tags == 1 << 1);
+	detach(&two);
 	puts("dwm: ok");
 	return 0;
 }
