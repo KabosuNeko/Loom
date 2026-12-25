@@ -21,6 +21,10 @@ repo=$PWD
 (cd "$t/home" && HOME="$t/home" XDG_RUNTIME_DIR="$t" PATH="$t/bin:$PATH" sh "$repo/home/.local/bin/screenshot" full >/dev/null 2>&1) || true
 [ -f "$t/home/home.png" ] || { echo "capture: the folder ~ is not the home folder"; exit 1; }
 
+# without anpan a magnet link says what is missing, not that there is no link
+printf '#!/bin/sh\necho "$*" >> "%s/notes"\n' "$t" > "$t/bin/notify-send"
+PATH="$t/bin" /bin/sh home/.local/bin/loom-grab link "magnet:?xt=1" >/dev/null 2>&1 || true
+grep -q "anpan is not installed" "$t/notes" || { echo "capture: a magnet link: $(cat "$t/notes")"; exit 1; }
 
 printf '#!/bin/sh\necho "$*" >> "%s/notes"\n' "$t" > "$t/bin/notify-send"
 echo 'shot_dir=/dev/null/no' > "$t/home/.local/state/loom-shell/capture"

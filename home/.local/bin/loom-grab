@@ -35,7 +35,12 @@ qr)
   ;;
 link)
   url=${2:-$(xclip -o -selection clipboard 2>/dev/null | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')}
-  command -v anpan >/dev/null || exec "$0" video "$url"
+  if ! command -v anpan >/dev/null; then
+    case "$url" in
+    magnet:\?* | *.torrent | *.torrent\?*) note dialog-warning "anpan is not installed" "Magnet and .torrent links need it."; exit 1 ;;
+    esac
+    exec "$0" video "$url"
+  fi
   # what anpan's IsLikelyTarget takes starts downloading at once; anything else opens anpan, which offers a link
   # found in the clipboard (Tab pastes it) or takes a search
   case "$url" in
