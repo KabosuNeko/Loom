@@ -15,9 +15,12 @@ PanelWindow {
   color: "transparent"
   focusable: true
 
+  function draw() { if (Panels.qr) encode.exec(["sh", "-c", 'printf "%s" "$1" | qrencode -o - -s 8 -m 2 | base64 -w0', "sh", Panels.qr.text]) }
+  Component.onCompleted: draw()
+  // a second croc send opens its code over the first's
+  Connections { target: Panels; function onQrChanged() { win.draw() } }
   Process {
-    running: true
-    command: ["sh", "-c", 'printf "%s" "$1" | qrencode -o - -s 8 -m 2 | base64 -w0', "sh", Panels.qr?.text ?? ""]
+    id: encode
     stdout: StdioCollector { onStreamFinished: win.png = text.trim() }
   }
 
