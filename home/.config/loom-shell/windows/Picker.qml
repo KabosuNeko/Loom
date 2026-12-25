@@ -124,6 +124,8 @@ PanelWindow {
   Component.onCompleted: fetch()
   function fetch() {
     lines = []
+    // a search still waiting would empty the new mode's list
+    locate.stop()
     if (["keybinds", "repos", "tmux", "windows"].includes(mode)) runList(mode, listCommand(mode))
     if (mode === "files") indexer.running = true
   }
