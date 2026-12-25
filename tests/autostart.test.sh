@@ -11,9 +11,10 @@ d "$t/sys/c.desktop" C "touch $t/ran-c" "OnlyShowIn=GNOME;"
 d "$t/sys/e.desktop" E "touch $t/ran-e" "OnlyShowIn=GNOME;LOOM;"
 d "$t/sys/d.desktop" D "touch $t/ran-d" "TryExec=no-such-tool-xyz"
 d "$t/sys/picom.desktop" Picom "touch $t/ran-picom"
+d "$t/sys/f.desktop" F "touch $t/ran-f-100%% %F"
 run() { XDG_CONFIG_HOME="$t/user" LOOM_XDG_AUTOSTART="$t/sys" sh home/.local/bin/loom-autostart "$@"; }
 list=$(run --list | sort)
-[ "$list" = "$(printf 'a.desktop\tA\ttrue\nb.desktop\tB\tfalse\nd.desktop\tD\ttrue\ne.desktop\tE\ttrue')" ] || { echo "bad list: $list"; exit 1; }
+[ "$list" = "$(printf 'a.desktop\tA\ttrue\nb.desktop\tB\tfalse\nd.desktop\tD\ttrue\ne.desktop\tE\ttrue\nf.desktop\tF\ttrue')" ] || { echo "bad list: $list"; exit 1; }
 run; sleep 0.3
-[ -f "$t/ran-a" ] && [ -f "$t/ran-e" ] && [ ! -e "$t/ran-b" ] && [ ! -e "$t/ran-c" ] && [ ! -e "$t/ran-d" ] && [ ! -e "$t/ran-picom" ] || { ls "$t"; exit 1; }
+[ -f "$t/ran-a" ] && [ -f "$t/ran-e" ] && [ -f "$t/ran-f-100%" ] && [ ! -e "$t/ran-b" ] && [ ! -e "$t/ran-c" ] && [ ! -e "$t/ran-d" ] && [ ! -e "$t/ran-picom" ] || { ls "$t"; exit 1; }
 echo "loom-autostart: ok"
