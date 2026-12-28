@@ -12,10 +12,10 @@ index ffa69b4..0c084ee 100644
  	cp config.def.h $@
 diff --git a/dock.c b/dock.c
 new file mode 100644
-index 0000000..3a0175e
+index 0000000..a9493e0
 --- /dev/null
 +++ b/dock.c
-@@ -0,0 +1,365 @@
+@@ -0,0 +1,377 @@
 +/* See LICENSE file for copyright and license details.
 + *
 + * External bar support (loom-shell's bar, or any EWMH dock).
@@ -53,7 +53,7 @@ index 0000000..3a0175e
 +/* the dock holding the keyboard: pointer crossings must not take it back */
 +static Window dockkeyboard;
 +static int ndocks;
-+static Atom atomdock, atomstrut, atomstrutpartial, atommonitors, atomview, atomactivate, atomclose, atomsetlayout;
++static Atom atomdock, atomstrut, atomstrutpartial, atommonitors, atomview, atomactivate, atomclose, atomsetlayout, atomtags;
 +
 +static int
 +isdocktype(Window w)
@@ -91,7 +91,7 @@ index 0000000..3a0175e
 +		return 0;
 +	if (!isdockwin(w) && ndocks < MAXDOCKS) {
 +		docks[ndocks++] = w;
-+		XSelectInput(dpy, w, PropertyChangeMask);
++		XSelectInput(dpy, w, PropertyChangeMask|EnterWindowMask);
 +	}
 +	XMapRaised(dpy, w);
 +	dockinputhint(w); /* a launcher maps with its input hint already on */
@@ -215,20 +215,29 @@ index 0000000..3a0175e
 +	m->wh -= MAX(t, 0) + MAX(b, 0);
 +}
 +
++/* the monitor a dock is on; not recttomon(): that measures the window area, which a bar's own strut is taken off */
++static Monitor *
++dockmon(Window w)
++{
++	Monitor *m;
++	XWindowAttributes wa;
++
++	if (!XGetWindowAttributes(dpy, w, &wa))
++		return NULL;
++	for (m = mons; m && (wa.x + wa.width / 2 < m->mx || wa.x + wa.width / 2 >= m->mx + m->mw
++		|| wa.y + wa.height / 2 < m->my || wa.y + wa.height / 2 >= m->my + m->mh); m = m->next);
++	return m;
++}
++
 +/* docks sit above tiled and floating windows, but not above a fullscreen one on their monitor */
 +static void
 +dockraise(void)
 +{
 +	int i;
 +	Monitor *m;
-+	XWindowAttributes wa;
 +
 +	for (i = 0; i < ndocks; i++) {
-+		if (!XGetWindowAttributes(dpy, docks[i], &wa))
-+			continue;
-+		/* not recttomon(): that measures the window area, which a bar's own strut is taken off */
-+		for (m = mons; m && (wa.x + wa.width / 2 < m->mx || wa.x + wa.width / 2 >= m->mx + m->mw
-+			|| wa.y + wa.height / 2 < m->my || wa.y + wa.height / 2 >= m->my + m->mh); m = m->next);
++		m = dockmon(docks[i]);
 +		if (!m || !m->sel || !m->sel->isfullscreen)
 +			XRaiseWindow(dpy, docks[i]);
 +	}
@@ -272,6 +281,9 @@ index 0000000..3a0175e
 +				long d = ffs(c->tags) - 1;
 +				XChangeProperty(dpy, c->win, netatom[NetWMDesktop], XA_CARDINAL, 32,
 +					PropModeReplace, (unsigned char *)&d, 1);
++				d = c->tags;
++				XChangeProperty(dpy, c->win, atomtags, XA_CARDINAL, 32,
++					PropModeReplace, (unsigned char *)&d, 1);
 +				c->ptags = c->tags;
 +			}
 +			occ |= c->tags;
@@ -309,30 +321,40 @@ index 0000000..3a0175e
 +	atomactivate = XInternAtom(dpy, "_DWM_ACTIVATE", False);
 +	atomclose = XInternAtom(dpy, "_DWM_CLOSE", False);
 +	atomsetlayout = XInternAtom(dpy, "_DWM_SETLAYOUT", False);
++	atomtags = XInternAtom(dpy, "_DWM_TAGS", False);
 +	XChangeProperty(dpy, root, netatom[NetNumberOfDesktops], XA_CARDINAL, 32,
 +		PropModeReplace, (unsigned char *)&ntags, 1);
 +}
 +
-+/* after a restart, a client goes back to the tag dockpublish left in its _NET_WM_DESKTOP */
-+static void
-+dockrestoretags(Client *c)
++/* reads a property of one number; 0 when there is none */
++static int
++getlong(Window w, Atom prop, long *v)
 +{
-+	int di;
++	int di, ok;
 +	unsigned long n, dl;
 +	unsigned char *p = NULL;
 +	Atom da;
-+	long d;
 +
-+	if (XGetWindowProperty(dpy, c->win, netatom[NetWMDesktop], 0L, 1L, False, XA_CARDINAL,
-+		&da, &di, &n, &dl, &p) != Success || !p || n != 1) {
-+		if (p)
-+			XFree(p);
-+		return;
-+	}
-+	d = *(long *)p;
-+	XFree(p);
-+	if (d >= 0 && d < (long)LENGTH(tags))
-+		c->tags = 1 << d;
++	ok = XGetWindowProperty(dpy, w, prop, 0L, 1L, False, AnyPropertyType,
++		&da, &di, &n, &dl, &p) == Success && p && n == 1;
++	if (ok)
++		*v = *(long *)p;
++	if (p)
++		XFree(p);
++	return ok;
++}
++
++/* after a restart, a client goes back to the tags dockpublish left in its _DWM_TAGS;
++ * a dwm older than that one left only the first, in _NET_WM_DESKTOP */
++static void
++dockrestoretags(Client *c)
++{
++	long v;
++
++	if (getlong(c->win, atomtags, &v) && v & TAGMASK)
++		c->tags = v & TAGMASK;
++	else if (getlong(c->win, netatom[NetWMDesktop], &v) && v >= 0 && v < (long)LENGTH(tags))
++		c->tags = 1 << v;
 +}
 +
 +/* commands from a dock through root properties, so it needs no ClientMessage tool:
@@ -343,23 +365,13 @@ index 0000000..3a0175e
 +static int
 +dockrootproperty(Atom prop)
 +{
-+	int di;
-+	unsigned long n, dl;
-+	unsigned char *p = NULL;
-+	Atom da;
 +	long v;
 +	Client *c;
 +
 +	if (prop != atomview && prop != atomactivate && prop != atomclose && prop != atomsetlayout)
 +		return 0;
-+	if (XGetWindowProperty(dpy, root, prop, 0L, 1L, False, AnyPropertyType,
-+		&da, &di, &n, &dl, &p) != Success || !p || n != 1) {
-+		if (p)
-+			XFree(p);
++	if (!getlong(root, prop, &v))
 +		return 1;
-+	}
-+	v = *(long *)p;
-+	XFree(p);
 +	if (prop == atomview) {
 +		if (v >= 0 && v < (long)LENGTH(tags))
 +			view(&(Arg){ .ui = 1 << v });
@@ -382,7 +394,7 @@ index 0000000..3a0175e
 +	return 1;
 +}
 diff --git a/dwm.c b/dwm.c
-index 7fd3cab..9a10e06 100644
+index 7fd3cab..2d37abe 100644
 --- a/dwm.c
 +++ b/dwm.c
 @@ -23,6 +23,8 @@
@@ -881,7 +893,16 @@ index 7fd3cab..9a10e06 100644
  }
  
  void
-@@ -2262,12 +2383,30 @@ xerrorstart(Display *dpy, XErrorEvent *ee)
+@@ -2220,6 +2341,8 @@ wintomon(Window w)
+ 			return m;
+ 	if ((c = wintoclient(w)))
+ 		return c->mon;
++	if (isdockwin(w) && (m = dockmon(w)))
++		return m;
+ 	return selmon;
+ }
+ 
+@@ -2262,12 +2385,30 @@ xerrorstart(Display *dpy, XErrorEvent *ee)
  void
  xrdb(const Arg *arg)
  {
@@ -918,7 +939,7 @@ index 7fd3cab..9a10e06 100644
  }
  
  void
-@@ -2296,6 +2435,7 @@ main(int argc, char *argv[])
+@@ -2296,6 +2437,7 @@ main(int argc, char *argv[])
  	checkotherwm();
          XrmInitialize();
          loadxrdb();
@@ -926,7 +947,7 @@ index 7fd3cab..9a10e06 100644
  	setup();
  #ifdef __OpenBSD__
  	if (pledge("stdio rpath proc exec", NULL) == -1)
-@@ -2305,5 +2445,7 @@ main(int argc, char *argv[])
+@@ -2305,5 +2447,7 @@ main(int argc, char *argv[])
  	run();
  	cleanup();
  	XCloseDisplay(dpy);

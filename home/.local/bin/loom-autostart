@@ -25,7 +25,7 @@ for f in "$user"/*.desktop "$system"/*.desktop; do
 	[ "$on" = true ] || continue
 	try=$(key TryExec "$f")
 	[ -n "$try" ] && ! command -v "$try" >/dev/null 2>&1 && continue
-	# field codes (%f %U ...) mean nothing at login
-	cmd=$(key Exec "$f" | sed 's/ *%[fFuUdDnNickvm]//g')
+	# field codes (%f %U ...) mean nothing at login; %% is a plain %
+	cmd=$(key Exec "$f" | sed 's/%%/\n/g; s/ *%[fFuUdDnNickvm]//g; s/\n/%/g')
 	[ -n "$cmd" ] && sh -c "$cmd" >/dev/null 2>&1 &
 done

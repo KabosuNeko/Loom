@@ -118,7 +118,7 @@ ColumnLayout {
     const file = name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".desktop"
     if (page.entries.some(e => e.file === file)) return false
     change.command = ["sh", "-c", 'u="${XDG_CONFIG_HOME:-$HOME/.config}/autostart"; mkdir -p "$u"; '
-      + '[ -e "$u/$1" ] && exit 1; printf "[Desktop Entry]\\nType=Application\\nName=%s\\nExec=%s\\n" "$2" "$3" > "$u/$1"', "sh", file, name, cmd]
+      + '[ -e "$u/$1" ] && exit 1; printf "[Desktop Entry]\\nType=Application\\nName=%s\\nExec=%s\\n" "$2" "$3" > "$u/$1"', "sh", file, name, cmd.replace(/%/g, "%%")]
     change.running = true
     return true
   }

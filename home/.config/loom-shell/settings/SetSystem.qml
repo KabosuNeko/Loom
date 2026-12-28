@@ -75,7 +75,7 @@ ColumnLayout {
   Process {
     id: measure
     running: true
-    command: ["sh", "-c", 'printf "%s\\t%s\\t%s\\n" "$(paccache -d -k1 2>/dev/null | sed -n "s/.*disk space saved: \\(.*\\))/\\1/p")" '
+    command: ["sh", "-c", 'printf "%s\\t%s\\t%s\\n" "$({ paccache -dvvk1; paccache -dvvuk0; } 2>/dev/null | grep "^/" | sort -u | tr "\\n" "\\0" | du -ch --files0-from=- 2>/dev/null | sed -n "\\$s/\\t.*//p" | grep -vx 0)" '
       + '"$(du -sh "$HOME/.local/share/Trash" 2>/dev/null | cut -f1)" "$(du -sh "$HOME/.cache/yay" 2>/dev/null | cut -f1)"; pacman -Qdtq 2>/dev/null']
     stdout: StdioCollector {
       onStreamFinished: {
