@@ -61,6 +61,17 @@ sh tests/all.sh        # every check CI runs, except building dwm and slock; sto
 
 A new test goes in `tests/all.sh`, which is the only list: CI calls it too.
 
+After changing QML, lint it too, from the repo root:
+
+```
+~/.agents/skills/quickshell/scripts/quickshell-qmllint --root "$PWD/home/.config/loom-shell"
+```
+
+The script belongs to omochi's quickshell skill, which CI does not have, so it stays out of `tests/all.sh`. On a
+machine without it, skip it and say it was not run. It always exits non-zero for now: about 288 old warnings remain,
+mostly `[unqualified]`. Ignore the exit code, compare the output before and after your change, and fix only new
+warnings in files you touched. "PanelWindow is not creatable" and "Type margins ... not resolved" are false alarms.
+
 The live shell hot-reloads every saved file (~/.config/loom-shell is this folder). After a change, read its log
 (`/run/user/$(id -u)/quickshell/by-pid/$(pgrep -x qs | head -1)/log.log`; not the newest log, which an offscreen test run may own) for ERROR lines, and look at UI changes:
 open panels with `qs ipc -p ~/.config/loom-shell call <target> <fn>` (`qs ipc ... show` lists them) and
