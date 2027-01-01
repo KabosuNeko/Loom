@@ -99,6 +99,15 @@ main(void)
 		dockraise();
 		assert(nraised == 1 && raised[0] == 2);
 	}
+	/* but the one with the keyboard is seen: a password is not typed into a hidden window */
+	dockkeyboard = 1;
+	nraised = 0;
+	dockraise();
+	assert(nraised == 2);
+	full.isfullscreen = 0;
+	setfullscreen(&full, 1);
+	assert(nraised == 5 && raised[2] == full.win && raised[3] == 1);
+	dockkeyboard = None;
 	selmon = a;
 	detach(&full);
 	detachstack(&full);

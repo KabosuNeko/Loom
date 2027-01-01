@@ -211,7 +211,7 @@ dockmon(Window w)
 	return m;
 }
 
-/* docks sit above tiled and floating windows, but not above a fullscreen one on their monitor */
+/* docks sit above tiled and floating windows; above a fullscreen one on their monitor only with the keyboard */
 static void
 dockraise(void)
 {
@@ -220,7 +220,7 @@ dockraise(void)
 
 	for (i = 0; i < ndocks; i++) {
 		m = dockmon(docks[i]);
-		if (!m || !m->sel || !m->sel->isfullscreen)
+		if (docks[i] == dockkeyboard || !m || !m->sel || !m->sel->isfullscreen)
 			XRaiseWindow(dpy, docks[i]);
 	}
 }
