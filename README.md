@@ -23,7 +23,7 @@ An Arch Linux desktop: patched **dwm** on X11, **slock**, and **loom-shell**, a 
 control center, launcher, notifications and Settings.<br/>
 **Every colour follows the wallpaper.**
 
-<img src="https://github.com/user-attachments/assets/87e84ba0-c700-4985-9a3d-f6e0d2a876db" alt="Loom desktop: Firefox on its new tab, btop, cava and nvim tiled under the bar" width="100%" />
+<img src="https://github.com/user-attachments/assets/d2a6f3c6-ce41-4143-baf2-5ee93e54ac29" alt="Loom desktop: Firefox on its new tab, btop, cava and nvim tiled under the bar" width="100%" />
 
 [Features](#features) - [Install](#install) - [Good to know](#good-to-know) - [Keys](#keys) - [dwm and slock](#dwm-and-slock) - [Credits](#credits) - [Hacking](#hacking)
 
@@ -36,7 +36,7 @@ control center, launcher, notifications and Settings.<br/>
 <td width="50%" valign="top">
 
 #### Control center
-<img src="https://github.com/user-attachments/assets/5353853e-5f49-4748-8288-e4d9a2baa165" alt="Control center" width="100%" />
+<img src="https://github.com/user-attachments/assets/6be8cdac-d831-4799-a775-f6c59c7b8af1" alt="Control center" width="100%" />
 
 <kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>C</kbd>: toggles, audio, network, Bluetooth, media, notifications, calendar, weather, monitor, power.
 
@@ -44,7 +44,7 @@ control center, launcher, notifications and Settings.<br/>
 <td width="50%" valign="top">
 
 #### Settings
-<img src="https://github.com/user-attachments/assets/3fbfb580-b9f7-4d1b-b9ac-dee25048bb8e" alt="Settings" width="100%" />
+<img src="https://github.com/user-attachments/assets/ab94cd9d-318d-490a-bd1c-e43e2bf55bd7" alt="Settings" width="100%" />
 
 <kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>S</kbd>: every setting in detail, most used pages first.
 
@@ -54,7 +54,7 @@ control center, launcher, notifications and Settings.<br/>
 <td width="50%" valign="top">
 
 #### Launcher
-<img src="https://github.com/user-attachments/assets/e3350f42-285c-4c0d-9bbc-981c23422fe5" alt="Launcher" width="100%" />
+<img src="https://github.com/user-attachments/assets/a24a1fbf-88bd-443e-b360-692117bec4e8" alt="Launcher" width="100%" />
 
 <kbd>Super</kbd> <kbd>D</kbd>: apps, windows, files, clipboard, keybinds and tools; a calculator too.
 
@@ -62,7 +62,7 @@ control center, launcher, notifications and Settings.<br/>
 <td width="50%" valign="top">
 
 #### Wallpaper picker
-<img src="https://github.com/user-attachments/assets/abba88bc-e9a6-4546-ac0e-428da960747c" alt="Wallpaper picker" width="100%" />
+<img src="https://github.com/user-attachments/assets/72ffbfa3-bef4-4ff4-9973-05f611b33e8f" alt="Wallpaper picker" width="100%" />
 
 <kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>W</kbd>: each picture previews live and recolours everything; <kbd>Esc</kbd> puts the old one back.
 
@@ -72,7 +72,7 @@ control center, launcher, notifications and Settings.<br/>
 <td width="50%" valign="top">
 
 #### Layouts
-<img src="https://github.com/user-attachments/assets/fd88cc4b-d9da-4f20-8d3a-d42eeea24bd2" alt="Layout popup switching layouts" width="100%" />
+<img src="https://github.com/user-attachments/assets/c062117b-7fb5-40d8-877d-6642a2a2c3a7" alt="Layout popup switching layouts" width="100%" />
 
 14 dwm layouts with gaps; the layout icon on the bar opens the picker, master size and gaps.
 
@@ -80,7 +80,7 @@ control center, launcher, notifications and Settings.<br/>
 <td width="50%" valign="top">
 
 #### Notifications and OSD
-<img src="https://github.com/user-attachments/assets/d5ca69aa-5732-4be8-a7ce-38421a692b02" alt="Brightness OSD in the bar" width="100%" />
+<img src="https://github.com/user-attachments/assets/5866486b-aa37-4fcf-911a-fe6ee0d4a5d4" alt="Brightness OSD in the bar" width="100%" />
 
 Notifications with actions and history; volume and brightness take the centre of the bar for a moment.
 
@@ -90,7 +90,7 @@ Notifications with actions and history; volume and brightness take the centre of
 <td width="50%" valign="top">
 
 #### Firefox
-<img src="https://github.com/user-attachments/assets/3879fa1e-3b51-4cea-b9c1-8816fdb59fa8" alt="Firefox: vertical tabs, the Ctrl+L launcher and colours that follow the wallpaper" width="100%" />
+<img src="https://github.com/user-attachments/assets/48031593-7a7a-4daf-8185-59a36fe049d7" alt="Firefox: vertical tabs, the Ctrl+L launcher and colours that follow the wallpaper" width="100%" />
 
 Vertical tabs, the buttons and the address box share one sidebar (Ctrl+Alt+Z hides it, the left edge calls it back), and Ctrl+L opens the address bar as Loom's launcher. It lives in <code>firefox/</code>; pywalfox recolours it with every wallpaper. Its settings can come from <a href="https://github.com/KabosuNeko/YuzuFox">YuzuFox</a>, which install.sh offers.
 
@@ -98,7 +98,7 @@ Vertical tabs, the buttons and the address box share one sidebar (Ctrl+Alt+Z hid
 <td width="50%" valign="top">
 
 #### Lock screen
-<img src="https://github.com/user-attachments/assets/9be26900-eb31-40e8-a716-9ae79aee704e" alt="Lock screen" width="100%" />
+<img src="https://github.com/user-attachments/assets/8bfadaa0-5cb9-4110-a36b-d96a5cee4bcb" alt="Lock screen" width="100%" />
 
 slock, drawn by Loom: the wallpaper blurred, time and date, a dot per key, Caps Lock warning, Reboot and Shutdown
 (click twice, or <kbd>Tab</kbd> then <kbd>Enter</kbd> twice).
