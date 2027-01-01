@@ -24,7 +24,7 @@ PanelWindow {
   function submit() {
     if (!flow?.isResponseRequired) return
     flow.submit(input.text)
-    input.clear()
+    input.text = ""  // clear() could be undone
   }
 
   PanelBox {
@@ -52,7 +52,7 @@ PanelWindow {
             required property var modelData
             text: modelData.string
             accent: modelData === win.flow?.selectedIdentity
-            onClicked: { win.flow.selectedIdentity = modelData; input.clear(); input.forceActiveFocus() }
+            onClicked: { win.flow.selectedIdentity = modelData; input.text = ""; input.forceActiveFocus() }
           }
         }
       }
