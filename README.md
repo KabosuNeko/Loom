@@ -44,7 +44,7 @@ control center, launcher, notifications and Settings.<br/>
 <td width="50%" valign="top">
 
 #### Settings
-<img src="https://github.com/user-attachments/assets/ab94cd9d-318d-490a-bd1c-e43e2bf55bd7" alt="Settings" width="100%" />
+<img src="https://github.com/user-attachments/assets/11f1dd60-31ae-4187-be7d-115c273e0213" alt="Settings" width="100%" />
 
 <kbd>Super</kbd> <kbd>Ctrl</kbd> <kbd>S</kbd>: every setting in detail, most used pages first.
 
