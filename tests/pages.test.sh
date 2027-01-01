@@ -138,6 +138,7 @@ ShellRoot {
       root.check(!root.all(updates.item, "Section").some(s => s.text === "Pending" && s.visible), "Pending with nothing under it")
 
       const box = polkit.item.contentItem, pw = root.all(box, "QQuickTextInput")[0]
+      root.check(!picker.item.focusable, "the launcher takes the keyboard from the admin password")
       root.check(flow.selectedIdentity.string === SysInfo.user, "the password asked for is not the user's own")
       root.check(pw.echoMode === TextInput.Password, "the admin password is readable")
       pw.text = "pw"; pw.accepted()
@@ -148,6 +149,7 @@ ShellRoot {
       root.all(box, "Button").find(b => b.text === "Cancel").clicked()
       root.check(flow.calls.join() === "pw,cancelled", "polkit got " + flow.calls.join())
       Polkit.flow = null
+      root.check(picker.item.focusable, "the launcher has no keyboard once the admin password is done")
 
       panel.source = ""
       root.check(Networking.wifi.scannerEnabled, "the control center's page stopped the scan of the one in Settings")
