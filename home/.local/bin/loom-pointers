@@ -10,20 +10,7 @@ if [ "${1:-}" = touchpad ]; then
     exit 1
 fi
 speed=0 flat="1 0 0" left=0 pad_speed=0 natural=0 tap=1 drag=1 typing_off=1 click="1 0" scroll="1 0 0"
-for a; do
-    case ${a%%=*} in
-        speed) speed=${a#*=} ;;
-        flat) flat=${a#*=} ;;
-        left) left=${a#*=} ;;
-        pad_speed) pad_speed=${a#*=} ;;
-        natural) natural=${a#*=} ;;
-        tap) tap=${a#*=} ;;
-        drag) drag=${a#*=} ;;
-        typing_off) typing_off=${a#*=} ;;
-        click) click=${a#*=} ;;
-        scroll) scroll=${a#*=} ;;
-    esac
-done
+for a; do export "${a?}"; done
 
 # set_prop <property> <value>...
 set_prop() { p=$1; shift; xinput set-prop "$id" "libinput $p" "$@" 2>/dev/null; }
