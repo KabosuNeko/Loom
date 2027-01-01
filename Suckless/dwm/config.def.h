@@ -89,7 +89,6 @@ static const char *scratchpadcmd[] = { "sh", "-c", "exec ~/.local/bin/loom-term 
 
 static const Key keys[] = {
 	/* modifier                     key        function        argument */
-	/* loom-shell */
 	{ MODKEY|ShiftMask,             XK_p,      spawn,          LOOM("cc", "open power") }, /* Power menu */
 	{ MODKEY|ControlMask,           XK_c,      spawn,          LOOM("cc", "toggle") }, /* Control center */
 	{ MODKEY,                       XK_d,      spawn,          LOOM("picker", "open launcher") }, /* Launcher */
@@ -106,7 +105,7 @@ static const Key keys[] = {
 	{ MODKEY,                       XK_p,      spawn,          LOOM("colorPicker", "toggle") }, /* Colour picker */
 	{ MODKEY|ControlMask,           XK_w,      spawn,          LOOM("wallpaper", "toggle") }, /* Wallpaper picker */
 	{ MODKEY|ControlMask|ShiftMask, XK_w,      spawn,          LOOM("wallpaper", "random") }, /* Random wallpaper */
-	/* media, volume and brightness; the shell's OSD follows PipeWire, brightness asks for it */
+	/* the shell's OSD follows PipeWire; brightness has to ask for it */
 	{ 0, XF86XK_AudioRaiseVolume,              spawn,          LOOM("osd", "volumeUp") }, /* Volume up */
 	{ 0, XF86XK_AudioLowerVolume,              spawn,          SHCMD("wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-") }, /* Volume down */
 	{ 0, XF86XK_AudioMute,                     spawn,          SHCMD("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle") }, /* Mute */
@@ -118,7 +117,6 @@ static const Key keys[] = {
 	{ 0, XF86XK_AudioNext,                     spawn,          LOOM("media", "next") }, /* Next track */
 	{ 0, XF86XK_MonBrightnessUp,               spawn,          SHCMD("brightnessctl -q set 5%+; qs ipc -p ~/.config/loom-shell call osd brightness") }, /* Brightness up */
 	{ 0, XF86XK_MonBrightnessDown,             spawn,          SHCMD("brightnessctl -q set 5%-; qs ipc -p ~/.config/loom-shell call osd brightness") }, /* Brightness down */
-	/* Loom scripts */
 	{ MODKEY,                       XK_s,      spawn,          SHCMD("~/.local/bin/screenshot") }, /* Screenshot a region */
 	{ MODKEY|ShiftMask,             XK_t,      spawn,          SHCMD("~/.local/bin/loom-grab text") }, /* Copy text from the screen (OCR) */
 	{ MODKEY|ShiftMask,             XK_x,      spawn,          SHCMD("~/.local/bin/loom-grab qr") }, /* Scan a QR code on the screen */
@@ -128,12 +126,10 @@ static const Key keys[] = {
 	{ MODKEY,                       XK_F11,    spawn,          LOOM("recorder", "toggle") }, /* Start or stop recording */
 	{ 0,                            XK_Print,  spawn,          SHCMD("~/.local/bin/screenshot") }, /* Screenshot a region */
 	{ ControlMask,                  XK_Print,  spawn,          SHCMD("~/.local/bin/screenshot full") }, /* Screenshot all screens */
-	/* apps */
 	{ MODKEY,                       XK_Return, spawn,          {.v = termcmd } }, /* Terminal */
 	{ MODKEY,                       XK_b,      spawn,          {.v = firefoxcmd } }, /* Firefox */
 	{ MODKEY,                       XK_e,      spawn,          {.v = filescmd } }, /* File manager */
 	{ MODKEY,                       XK_grave,  togglescratch,  {.v = scratchpadcmd } }, /* Scratchpad terminal */
-	/* windows */
 	{ MODKEY,                       XK_f,      togglefullscr,  {0} }, /* Fullscreen */
 	{ MODKEY,                       XK_j,      focusstack,     {.i = +1 } }, /* Focus the next window */
 	{ MODKEY,                       XK_k,      focusstack,     {.i = -1 } }, /* Focus the previous window */
@@ -149,7 +145,6 @@ static const Key keys[] = {
 	{ MODKEY,                       XK_z,      zoom,           {0} }, /* Swap with the master window */
 	{ MODKEY,                       XK_q,      killclient,     {0} }, /* Close the window (again after 2 s: kill the app) */
 	{ MODKEY,                       XK_Tab,    view,           {0} }, /* Back to the previous tag */
-	/* gaps */
 	{ MODKEY|Mod1Mask,              XK_u,      incrgaps,       {.i = +1 } }, /* All gaps wider */
 	{ MODKEY|Mod1Mask|ShiftMask,    XK_u,      incrgaps,       {.i = -1 } }, /* All gaps narrower */
 	{ MODKEY|Mod1Mask,              XK_i,      incrigaps,      {.i = +1 } }, /* Inner gaps wider */
@@ -166,7 +161,6 @@ static const Key keys[] = {
 	{ MODKEY|Mod1Mask|ShiftMask,    XK_9,      incrovgaps,     {.i = -1 } }, /* Outer vertical gaps narrower */
 	{ MODKEY|Mod1Mask,              XK_0,      togglegaps,     {0} }, /* Gaps on or off */
 	{ MODKEY|Mod1Mask|ShiftMask,    XK_0,      defaultgaps,    {0} }, /* Default gaps */
-	/* layouts */
 	{ MODKEY,                       XK_t,      setlayout,      {.v = &layouts[1]} }, /* Layout: tile */
 	{ MODKEY,                       XK_m,      setlayout,      {.v = &layouts[10]} }, /* Layout: monocle */
 	{ MODKEY|ControlMask|ShiftMask, XK_s,      setlayout,      {.v = &layouts[9]} }, /* Layout: spiral */
@@ -178,7 +172,6 @@ static const Key keys[] = {
 	{ MODKEY,                       XK_x,      setlayout,      {.v = &layouts[4]} }, /* Layout: floating */
 	{ MODKEY,                       XK_space,  setlayout,      {0} }, /* Previous layout */
 	{ MODKEY|ShiftMask,             XK_space,  togglefloating, {0} }, /* Float or tile the window */
-	/* tags and monitors */
 	{ MODKEY,                       XK_0,      view,           {.ui = ~0 } }, /* Show every tag */
 	{ MODKEY|ShiftMask,             XK_0,      tag,            {.ui = ~0 } }, /* Window on every tag */
 	{ MODKEY,                       XK_comma,  focusmon,       {.i = -1 } }, /* Focus the previous monitor */

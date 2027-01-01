@@ -21,7 +21,6 @@ ColumnLayout {
     command: ["sh", "-c", 'getent passwd "$(id -un)" | cut -d: -f5 | cut -d, -f1']
     stdout: StdioCollector { onStreamFinished: page.fullName = text.trim() }
   }
-  // a square 256 px copy
   Process {
     id: pick
     command: ["sh", "-c", 'f=$(zenity --file-selection --title="Choose a picture" --file-filter="Images | *.png *.jpg *.jpeg *.webp *.gif") || exit 1; '

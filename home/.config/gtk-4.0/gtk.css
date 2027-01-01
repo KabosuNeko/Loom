@@ -3,8 +3,3 @@
 /* the shell's own accent (a preset theme or one picked in Settings), which pywal's colours do not carry */
 @import url("../../.cache/loom/gtk-accent.css");
 @define-color accent_bg_color @accent_color;
-
-/* The palette and the libadwaita rules live in the wal template
-   (~/.config/wal/templates/gtk4-colors), which pywal renders into
-   ~/.cache/wal/ on every wallpaper change.
-   Add application specific tweaks below the import. */

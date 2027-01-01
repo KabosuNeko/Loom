@@ -40,7 +40,6 @@ Singleton {
     JsonAdapter {
       id: adapter
 
-      // appearance
       property string wallpaper: ""
       property string wallpaperDir: "~/Pictures/Wallpapers"
       property string wallpaperFit: "fill"
@@ -118,7 +117,6 @@ Singleton {
       property string recordQuality: "very_high"
       property bool recordCursor: true
 
-      // notifications
       property bool dnd: false
       property int popupSeconds: 5
       // top-right, top-left, bottom-right or bottom-left
@@ -127,7 +125,6 @@ Singleton {
       // app names (as they send them) whose notifications skip the popup and only land in the history
       property var mutedApps: []
 
-      // night light and weather; an empty location means the timezone's city
       property bool nightLight: true
       property int nightTemperature: 4500
       // sun: sunset to sunrise at the weather location; hours: nightStart to nightEnd (HH:MM); always
@@ -136,6 +133,7 @@ Singleton {
       property string nightEnd: "06:30"
       // Xft.dpi for apps started after a change: 96 is 100%
       property int dpi: 96
+      // empty: the timezone's city
       property string weatherLocation: ""
       property string weatherUnit: "C"
       property int weatherMinutes: 60
@@ -143,7 +141,6 @@ Singleton {
       // display: the xrandr arguments last kept, replayed at login
       property var displayArgs: []
 
-      // input
       property int repeatDelay: 200
       property int repeatRate: 35
       property string kbLayout: "us"
@@ -168,7 +165,6 @@ Singleton {
       property int gapOuter: 10
       property int borderPx: 1
 
-      // compositor
       property bool picomEnabled: true
       property real activeOpacity: 1.0
       property real inactiveOpacity: 0.85

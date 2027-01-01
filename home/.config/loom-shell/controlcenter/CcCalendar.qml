@@ -34,7 +34,6 @@ RowLayout {
       T { text: "Week " + Dates.week(page.today); color: Theme.dim; size: -1 }
       T { text: page.daysLeft + (page.daysLeft === 1 ? " day" : " days") + " to " + (page.today.getFullYear() + 1); color: Theme.dim; size: -1 }
     }
-    // back to this month
     Press { onActivated: page.month = page.today }
   }
 

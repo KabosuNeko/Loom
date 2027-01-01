@@ -19,7 +19,6 @@ Overlay {
   onModeChanged: { search.text = ""; list.currentIndex = 0; fetch() }
   // lines from the mode's command (keybinds, repos, tmux, windows, files)
   property var lines: []
-  // the terminal chosen in Settings > Apps
   readonly property string term: Settings.home("~/.local/bin/loom-term")
   property bool anpan: false
   Process { running: true; command: ["sh", "-c", "command -v anpan"]; onExited: code => win.anpan = code === 0 }

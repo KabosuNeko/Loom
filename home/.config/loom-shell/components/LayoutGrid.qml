@@ -30,7 +30,6 @@ GridLayout {
       Column {
         anchors.centerIn: parent
         spacing: 4
-        // the layout drawn as its windows
         Item {
           anchors.horizontalCenter: parent.horizontalCenter
           width: 36

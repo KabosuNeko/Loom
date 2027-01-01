@@ -57,7 +57,6 @@ ColumnLayout {
           color: Theme.dim
           size: -1
         }
-        // a paired device: unpair it
         ConfirmButton { id: forget; visible: modelData.paired; implicitHeight: 22; label: "󰆴"; onConfirmed: modelData.forget() }
       }
 
