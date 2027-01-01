@@ -33,12 +33,10 @@ command -v xsettingsd >/dev/null && xsettingsd -c "$x" &
 # Loom's shell (~/.config/loom-shell): bar, panels, wallpaper and palette, and it
 # applies Settings (keyboard, pointer, screen blanking, displays, dwm layout) on start
 qs -n -d -p "$HOME/.config/loom-shell" &
-# XDG autostart entries (fcitx5, ...), switchable in Settings
+# XDG autostart entries (fcitx5, touchegg's client for gestures, ...), switchable in Settings
 "$HOME/.local/bin/loom-autostart"
 # -l: suspend waits until loom-lock has locked
 xss-lock -l -- "$HOME/.local/bin/loom-lock" &
-# touchpad gestures (~/.config/touchegg): the client, talking to touchegg's system service
-command -v touchegg >/dev/null && touchegg &
 
 # loom-dwm-apply installs here and restarts it in place; /usr/local/bin/dwm is the fallback
 if [ -x "$HOME/.local/bin/dwm" ]; then exec "$HOME/.local/bin/dwm"; else exec dwm; fi

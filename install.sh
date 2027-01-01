@@ -78,7 +78,7 @@ is_asus=n; grep -qi asus /sys/class/dmi/id/sys_vendor 2>/dev/null && is_asus=y
 if ask "Set up laptop extras (touchpad gestures, battery charge limit)?" "$is_laptop"; then
     if ask "Touchpad gestures with touchegg (3 fingers: tags, launcher, control center; 4: layouts)?" y; then
         yay -S --needed --noconfirm touchegg && sudo systemctl enable --now touchegg.service \
-            && echo ":: touchegg on: log in again so .xinitrc starts its client."
+            && echo ":: touchegg on: log in again to start its client."
     fi
     bat=$(ls -d /sys/class/power_supply/BAT* 2>/dev/null | head -n 1) || true
     if [ -n "$bat" ] && [ -f "$bat/charge_control_end_threshold" ] && ask "Stop charging at 80% (longer battery life)?" y; then

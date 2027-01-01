@@ -8,7 +8,7 @@ ColumnLayout {
   id: page
   readonly property var s: Settings.s
   property bool hasTouchpad: false
-  // gestures: touchegg's client runs in the session (.xinitrc), its daemon as a system service
+  // gestures: touchegg's client is an XDG autostart entry of its package, its daemon as a system service
   property string gestures: ""
   spacing: 10
 
