@@ -19,6 +19,8 @@ Singleton {
     stdout: StdioCollector {
       onStreamFinished: root.rows = text.split("\n").map(l => l.split("\t")).filter(f => f.length === 3)
         .map(f => ({ level: f[0], name: f[1], detail: f[2].trim() }))
+        .concat([Polkit.registered ? { level: "ok", name: "Polkit agent", detail: "running" }
+                                   : { level: "bad", name: "Polkit agent", detail: "not registered: another one runs, or apps cannot ask for admin rights" }])
     }
   }
 }

@@ -35,7 +35,7 @@ ColumnLayout {
     command: ["timedatectl", "list-timezones"]
     stdout: StdioCollector { onStreamFinished: page.zones = text.split("\n").filter(z => z !== "") }
   }
-  // polkit prompts through loom-polkit; reread whatever the outcome
+  // polkit may ask for the password first; reread whatever the outcome
   Process { id: change; onExited: read.running = true }
   function run(cmd) { change.command = cmd; change.running = true }
 

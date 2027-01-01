@@ -101,6 +101,11 @@ ShellRoot {
   }
 
   LazyLoader {
+    active: Polkit.flow !== null
+    PolkitPopup { screen: root.focusedScreen; flow: Polkit.flow }
+  }
+
+  LazyLoader {
     active: Panels.colorPicker
     ColorPicker { screen: root.focusedScreen }
   }

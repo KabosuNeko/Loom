@@ -38,7 +38,9 @@ FloatingWindow {
   property bool focusable
 }
 QML
-sed -i 's/^import Quickshell$/&\nimport qs.fake as Fake/; s/^PanelWindow {/Fake.PanelWindow {/' "$t/cfg/components/Overlay.qml"
+sed -i 's/^import Quickshell$/&\nimport qs.fake as Fake/; s/^PanelWindow {/Fake.PanelWindow {/' "$t/cfg/components/Overlay.qml" "$t/cfg/windows/PolkitPopup.qml"
+# never the real agent: it would answer for the session the tests run in
+printf 'pragma Singleton\nimport QtQuick\nQtObject { property var flow: null; property bool registered: false }\n' > "$t/cfg/services/Polkit.qml"
 cat > "$t/cfg/fake/Networking.qml" <<'QML'
 pragma Singleton
 import QtQuick
@@ -87,6 +89,22 @@ ShellRoot {
     Loader { id: updates; source: "settings/SetUpdates.qml" }
     Loader { id: panel; source: "controlcenter/CcNetwork.qml" }
   }
+  QtObject {
+    id: flow
+    property string message: "Run a tool"
+    property string actionId: "org.test"
+    property string inputPrompt: "Password: "
+    property string supplementaryMessage
+    property bool isResponseRequired: true
+    property bool responseVisible: false
+    property bool failed: false
+    property var identities: [{ string: "root", isGroup: false }, { string: SysInfo.user, isGroup: false }]
+    property var selectedIdentity: identities[0]
+    property var calls: []
+    function submit(v) { calls.push(v); isResponseRequired = false }
+    function cancelAuthenticationRequest() { calls.push("cancelled") }
+  }
+  LazyLoader { id: polkit; active: Polkit.flow !== null; PolkitPopup { flow: Polkit.flow } }
   LazyLoader { id: qr; active: Panels.qr !== null; QrPopup {} }
   LazyLoader { id: picker; active: Panels.picker !== ""; Picker {} }
 
@@ -104,6 +122,7 @@ ShellRoot {
       // after the keys: a panel's window would take them
       Panels.qr = { title: "", text: "one", hint: "" }
       Panels.picker = "files"
+      Polkit.flow = flow
     }
   }
   Timer {
@@ -116,6 +135,18 @@ ShellRoot {
 
       Updates.repo = []; Updates.aur = []; Updates.loomBehind = 2
       root.check(!root.all(updates.item, "Section").some(s => s.text === "Pending" && s.visible), "Pending with nothing under it")
+
+      const box = polkit.item.contentItem, pw = root.all(box, "QQuickTextInput")[0]
+      root.check(flow.selectedIdentity.string === SysInfo.user, "the password asked for is not the user's own")
+      root.check(pw.echoMode === TextInput.Password, "the admin password is readable")
+      pw.text = "pw"; pw.accepted()
+      root.check(pw.text === "", "the admin password stays in the field")
+      pw.text = "early"; pw.accepted()
+      flow.failed = true; flow.isResponseRequired = true
+      root.check(root.all(box, "T").some(o => o.visible && o.text.startsWith("Wrong password")), "a wrong admin password says nothing")
+      root.all(box, "Button").find(b => b.text === "Cancel").clicked()
+      root.check(flow.calls.join() === "pw,cancelled", "polkit got " + flow.calls.join())
+      Polkit.flow = null
 
       panel.source = ""
       root.check(Networking.wifi.scannerEnabled, "the control center's page stopped the scan of the one in Settings")
@@ -141,7 +172,7 @@ ShellRoot {
   }
 }
 QML
-HOME="$t/home" XDG_RUNTIME_DIR="$t" PATH="$t/bin:$PATH" QT_QPA_PLATFORM=offscreen timeout 20 qs -p "$t/cfg" > "$t/log" 2>&1 || true
+HOME="$t/home" XDG_RUNTIME_DIR="$t" USER=tester PATH="$t/bin:$PATH" QT_QPA_PLATFORM=offscreen timeout 20 qs -p "$t/cfg" > "$t/log" 2>&1 || true
 grep -q "pages ran" "$t/log" || { cat "$t/log"; echo "pages: did not run"; exit 1; }
 if grep "FAILED" "$t/log"; then exit 1; fi
 

@@ -31,7 +31,6 @@ xss-lock
 redshift
 brightnessctl
 libnotify
-polkit-gnome
 pacman-contrib
 cava
 

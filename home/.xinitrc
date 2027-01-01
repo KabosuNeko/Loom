@@ -33,8 +33,6 @@ command -v xsettingsd >/dev/null && xsettingsd -c "$x" &
 # Loom's shell (~/.config/loom-shell): bar, panels, wallpaper and palette, and it
 # applies Settings (keyboard, pointer, screen blanking, displays, dwm layout) on start
 qs -n -d -p "$HOME/.config/loom-shell" &
-# GUI password prompts for apps asking polkit for root
-"$HOME/.local/bin/loom-polkit" &
 # XDG autostart entries (fcitx5, ...), switchable in Settings
 "$HOME/.local/bin/loom-autostart"
 # -l: suspend waits until loom-lock has locked
