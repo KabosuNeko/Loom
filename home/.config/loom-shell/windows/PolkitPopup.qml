@@ -38,7 +38,7 @@ PanelWindow {
       anchors { left: parent.left; right: parent.right; top: parent.top; margins: 16 }
       spacing: 10
 
-      T { text: "󰌾  Admin password"; font.bold: true }
+      T { text: "Admin password"; font.bold: true }
       T { Layout.fillWidth: true; text: win.flow?.message ?? ""; wrapMode: Text.Wrap; maximumLineCount: 8 }
       T { Layout.fillWidth: true; text: win.flow?.actionId ?? ""; color: Theme.dim; size: -2 }
 
@@ -87,12 +87,12 @@ PanelWindow {
       }
 
       T {
-        readonly property bool retry: !!win.flow?.failed && win.flow.isResponseRequired
+        readonly property bool retry: !!win.flow?.failed && win.flow.isResponseRequired && !win.flow.supplementaryIsError
         Layout.fillWidth: true
-        visible: text !== ""
-        // what PAM says (a fingerprint reader, a locked account), then how the last try went
-        text: [win.flow?.supplementaryMessage, retry ? "Wrong password, try again" : ""].filter(t => t).join("\n")
-        color: Theme.accent
+        // what PAM says (a fingerprint reader, a locked account), or that the last try was wrong;
+        // a blank line until then, or the popup would jump
+        text: [win.flow?.supplementaryMessage, retry ? "Wrong password, try again" : ""].filter(t => t).join("\n") || " "
+        color: retry || win.flow?.supplementaryIsError ? Theme.danger : Theme.fg
         wrapMode: Text.Wrap
         maximumLineCount: 4
       }

@@ -95,6 +95,7 @@ ShellRoot {
     property string actionId: "org.test"
     property string inputPrompt: "Password: "
     property string supplementaryMessage
+    property bool supplementaryIsError: false
     property bool isResponseRequired: true
     property bool responseVisible: false
     property bool failed: false
