@@ -121,7 +121,7 @@ ColumnLayout {
   }
   T { text: "systemd-logind handles these: changing one asks for the admin password"; color: Theme.dim; size: -2 }
 
-  Section { text: "Power profile"; visible: PowerProfiles.profile !== undefined }
+  Section { text: "Power profile" }
   Setting {
     label: "Profile"
     hint: "power-profiles-daemon"

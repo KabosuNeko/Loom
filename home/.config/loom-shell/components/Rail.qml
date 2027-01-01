@@ -67,7 +67,7 @@ ColumnLayout {
           onHoveredChanged: rail.hovered = hovered ? parent.modelData.id : rail.hovered === parent.modelData.id ? "" : rail.hovered
         }
         TapHandler { onTapped: rail.picked(parent.modelData.id) }
-        FocusRing { shown: rail.active && parent.current }
+        FocusRing { visible: rail.active && parent.current }
       }
     }
   }

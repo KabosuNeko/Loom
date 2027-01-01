@@ -1,12 +1,11 @@
 import QtQuick
 import qs.services
 
-// The keyboard's place: an accent outline round the parent while `shown`
+// The keyboard's place: an accent outline round the parent while it holds the keys
 Rectangle {
-  property bool shown: parent.activeFocus
   anchors { fill: parent; margins: -3 }
   color: "transparent"
   border.width: 2
   border.color: Theme.accent
-  visible: shown
+  visible: parent.activeFocus
 }
