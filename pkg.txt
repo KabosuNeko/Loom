@@ -63,7 +63,6 @@ croc
 
 # secrets for apps
 gnome-keyring
-libsecret
 
 # input method: fcitx5 with its GTK and Qt modules (.xinitrc points apps at them), Vietnamese through lotus
 fcitx5
@@ -87,7 +86,6 @@ thunar
 tumbler
 thunar-archive-plugin
 file-roller
-udisks2
 gvfs
 gvfs-mtp
 ffmpegthumbnailer
