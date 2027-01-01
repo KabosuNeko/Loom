@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Io
 import qs.components
 import qs.services
@@ -14,7 +15,7 @@ ColumnLayout {
   property string locale: ""
   spacing: 10
 
-  Component.onCompleted: { Health.refresh(); SysInfo.refresh() }
+  Component.onCompleted: { Health.refresh(); SysInfo.refresh(); SysInfo.findGpu() }
 
   Process {
     id: read
@@ -44,7 +45,38 @@ ColumnLayout {
   Process { id: change; onExited: read.running = true }
   function run(cmd) { change.command = cmd; change.running = true }
 
-  Loader { Layout.fillWidth: true; source: "../controlcenter/CcSystem.qml" }
+  GridLayout {
+    Layout.fillWidth: true
+    columns: 2
+    columnSpacing: 14
+    rowSpacing: 6
+
+    Repeater {
+      model: [
+        ["󰣇  OS", SysInfo.info.os],
+        ["󰒋  Host", SysInfo.info.host],
+        ["󰌽  Kernel", SysInfo.info.kernel],
+        ["󰅐  Uptime", SysInfo.uptimeText()],
+        ["󰻠  CPU", (SysInfo.info.cpu ?? "") + " (" + (SysInfo.info.cores ?? "?") + ")"],
+        ["󰍛  Memory", ((SysInfo.info.mem ?? 0) / 1048576).toFixed(1) + " GiB"],
+        ["󰢮  GPU", SysInfo.gpu],
+        ["  Shell", SysInfo.info.shell],
+        ["󰕮  WM", "dwm"],
+        ["  Loom", SysInfo.info.loom],
+        ["󰍹  Display", Quickshell.screens.map(s => s.width + "x" + s.height).join(", ")]
+      ]
+      delegate: Repeater {
+        required property var modelData
+        model: 2
+        T {
+          required property int index
+          Layout.fillWidth: index === 1
+          text: modelData[index] ?? ""
+          color: index === 0 ? Theme.accent : Theme.fg
+        }
+      }
+    }
+  }
 
   Section { text: "Time and name" }
   Setting {
