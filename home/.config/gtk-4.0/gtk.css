@@ -1,3 +1,4 @@
+@import url("../../.cache/wal/gtk-colors");
 @import url("../../.cache/wal/gtk4-colors");
 /* the shell's own accent (a preset theme or one picked in Settings), which pywal's colours do not carry */
 @import url("../../.cache/loom/gtk-accent.css");
