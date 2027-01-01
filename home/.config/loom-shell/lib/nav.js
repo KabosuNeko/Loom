@@ -4,13 +4,12 @@
 // `page` is the page's Loader: going in starts after it, so the header's buttons come last. Returns whether the key was used.
 function key(key, mods, panel, page, focused, step, close) {
   const inside = !panel.activeFocus
-  const back = key === Qt.Key_Backtab || (key === Qt.Key_Tab && (mods & Qt.ShiftModifier))
   if (key === Qt.Key_Escape) inside ? panel.forceActiveFocus() : close()
   else if (!inside && (key === Qt.Key_Up || key === Qt.Key_Down)) step(key === Qt.Key_Up ? -1 : 1)
   else if (!inside && [Qt.Key_Right, Qt.Key_Tab, Qt.Key_Return, Qt.Key_Enter].includes(key)) walk(page, true)
   else if (inside && key === Qt.Key_Left) panel.forceActiveFocus()
   else if (inside && [Qt.Key_Up, Qt.Key_Down, Qt.Key_Tab, Qt.Key_Backtab].includes(key))
-    walk(focused, key === Qt.Key_Down || (key === Qt.Key_Tab && !back))
+    walk(focused, key === Qt.Key_Down || (key === Qt.Key_Tab && !(mods & Qt.ShiftModifier)))
   else return false
   return true
 }
