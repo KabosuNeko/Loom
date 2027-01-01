@@ -4,7 +4,7 @@ import Quickshell
 import Quickshell.Io
 import "../lib/dwm.js" as Parse
 
-// dwm's per-monitor tag state, pushed by `xprop -spy` whenever dwm republishes it
+// dwm's per-monitor tag state and the focused window, pushed by `xprop -spy` whenever dwm rewrites them
 Singleton {
   id: root
 
@@ -67,14 +67,10 @@ Singleton {
 
   Process {
     running: true
-    command: ["xprop", "-root", "-spy", "_DWM_MONITORS"]
-    stdout: SplitParser { onRead: line => root.monitors = Parse.parseMonitors(line) }
-  }
-  Process {
-    running: true
-    command: ["xprop", "-root", "-spy", "_NET_ACTIVE_WINDOW"]
+    command: ["xprop", "-root", "-spy", "_DWM_MONITORS", "_NET_ACTIVE_WINDOW"]
     stdout: SplitParser {
       onRead: line => {
+        if (line.startsWith("_DWM_MONITORS")) { root.monitors = Parse.parseMonitors(line); return }
         const id = parseInt(line.match(/0x[0-9a-f]+$/i)?.[0] ?? "0", 16)
         if (id !== 0) root.recent = [id].concat(root.recent.filter(w => w !== id)).slice(0, 100)
       }
