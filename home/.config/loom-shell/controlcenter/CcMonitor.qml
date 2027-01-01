@@ -25,7 +25,9 @@ GridLayout {
 
   Process {
     id: sample
-    command: ["sh", "-c", "head -1 /proc/stat; awk '/^(MemTotal|MemAvailable):/{print $2}' /proc/meminfo; df -k --output=used,size / | tail -1; cat /sys/class/thermal/thermal_zone0/temp 2>/dev/null || echo -1"]
+    // builtins read /proc and df takes the shell's place: one process a sample
+    command: ["sh", "-c", 'read -r l < /proc/stat; echo "$l"; while read -r k v _; do case $k in MemTotal:|MemAvailable:) echo "$v" ;; esac; done < /proc/meminfo; '
+      + '{ read -r t < /sys/class/thermal/thermal_zone0/temp; } 2>/dev/null || t=-1; echo "$t"; exec df -k --output=used,size /']
     stdout: StdioCollector {
       onStreamFinished: {
         const l = text.trim().split("\n")
@@ -35,10 +37,11 @@ GridLayout {
         page.last = { idle: idle, total: total }
         page.memTotal = Number(l[1])
         page.memUsed = page.memTotal - Number(l[2])
-        const d = l[3].trim().split(/\s+/).map(Number)
+        page.temp = Number(l[3]) / 1000
+        // l[4] is df's header
+        const d = l[5].trim().split(/\s+/).map(Number)
         page.diskUsed = d[0]
         page.diskTotal = d[1]
-        page.temp = Number(l[4]) / 1000
       }
     }
   }
