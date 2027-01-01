@@ -20,19 +20,13 @@ ColumnLayout {
   Process {
     id: read
     running: true
-    command: ["sh", "-c", 'echo "zone=$(timedatectl show -p Timezone --value)"; echo "ntp=$(timedatectl show -p NTP --value)"; '
-      + 'echo "host=$(hostnamectl hostname 2>/dev/null || cat /etc/hostname)"; echo "locale=$(localectl status | sed -n "s/.*LANG=//p" | head -n1)"']
+    // one line each, empty when unknown
+    command: ["sh", "-c", 'echo "$(timedatectl show -p Timezone --value)"; echo "$(timedatectl show -p NTP --value)"; '
+      + 'echo "$(hostnamectl hostname 2>/dev/null || cat /etc/hostname)"; localectl status | sed -n "s/.*LANG=//p" | head -n1']
     stdout: StdioCollector {
       onStreamFinished: {
-        for (const l of text.split("\n")) {
-          const i = l.indexOf("=")
-          if (i < 0) continue
-          const k = l.slice(0, i), v = l.slice(i + 1)
-          if (k === "zone") page.zone = v
-          else if (k === "ntp") page.ntp = v === "yes"
-          else if (k === "host") page.host = v
-          else if (k === "locale") page.locale = v
-        }
+        const l = text.split("\n")
+        page.zone = l[0]; page.ntp = l[1] === "yes"; page.host = l[2]; page.locale = l[3]
       }
     }
   }
