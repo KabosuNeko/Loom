@@ -17,8 +17,8 @@ Singleton {
   readonly property int count: repo.length + aur.length + (loomBehind > 0 ? 1 : 0)
 
   function refresh() { if (!check.running) check.running = true }
-  function updateSystem() { Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/loom-term", "-t", "Update", "sh", "-c", 'yay -Syu; s=$?; printf "\\nDone (%s). Enter closes.\\n" "$s"; read -r _']) }
-  function updateLoom() { Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/loom-term", "-t", "Update Loom", "sh", "-c", '"$HOME/.local/bin/loom-update"; printf "\\nEnter closes.\\n"; read -r _']) }
+  function updateSystem() { Session.bin("loom-term", "-t", "Update", "sh", "-c", 'yay -Syu; s=$?; printf "\\nDone (%s). Enter closes.\\n" "$s"; read -r _') }
+  function updateLoom() { Session.bin("loom-term", "-t", "Update Loom", "sh", "-c", '"$HOME/.local/bin/loom-update"; printf "\\nEnter closes.\\n"; read -r _') }
 
   // the page also checks when it opens; the timer runs only while the bar widget is shown, and waits out the login
   Timer {

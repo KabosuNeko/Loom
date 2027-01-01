@@ -99,7 +99,7 @@ ColumnLayout {
   Process {
     id: listing
     running: true
-    command: [Quickshell.env("HOME") + "/.local/bin/loom-autostart", "--list"]
+    command: [Settings.home("~/.local/bin/loom-autostart"), "--list"]
     stdout: StdioCollector {
       onStreamFinished: page.entries = text.split("\n").map(l => l.split("\t")).filter(f => f.length === 3)
         .map(f => ({ file: f[0], name: f[1] || f[0], on: f[2] === "true" }))

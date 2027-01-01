@@ -20,22 +20,22 @@ Overlay {
   // lines from the mode's command (keybinds, repos, tmux, windows, files)
   property var lines: []
   // the terminal chosen in Settings > Apps
-  readonly property string term: Quickshell.env("HOME") + "/.local/bin/loom-term"
+  readonly property string term: Settings.home("~/.local/bin/loom-term")
   property bool anpan: false
   Process { running: true; command: ["sh", "-c", "command -v anpan"]; onExited: code => win.anpan = code === 0 }
-  readonly property var grab: what => () => Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/loom-grab"].concat(what))
+  readonly property var grab: (...what) => () => Session.bin("loom-grab", ...what)
   // run from the apps list, ranked by use like the apps
   readonly property var tools: [
-    { name: "Copy text from screen", sub: "Pick a region: its text goes to the clipboard (OCR)", glyph: "󰊄", key: "loom:text", run: grab(["text"]) },
-    { name: "Scan QR code", sub: "Pick a region with a QR code: its text goes to the clipboard", glyph: "󰐲", key: "loom:qr", run: grab(["qr"]) },
+    { name: "Copy text from screen", sub: "Pick a region: its text goes to the clipboard (OCR)", glyph: "󰊄", key: "loom:text", run: grab("text") },
+    { name: "Scan QR code", sub: "Pick a region with a QR code: its text goes to the clipboard", glyph: "󰐲", key: "loom:qr", run: grab("qr") },
     { name: "Show clipboard as QR code", sub: "For a phone to scan", glyph: "󰐳", key: "loom:qrshow",
       run: () => Panels.qr = { title: "Clipboard", text: Quickshell.clipboardText, hint: "Scan with a phone camera to open or copy it there" } },
     // the key stays loom:video: it holds the entry's use count
     { name: "Download from clipboard link", sub: "Video, audio, magnet or .torrent in anpan (yt-dlp when anpan is missing), like Super+Shift+Y",
-      glyph: "󰕧", key: "loom:video", run: grab(["link"]) },
+      glyph: "󰕧", key: "loom:video", run: grab("link") },
     // anpan offers audio in its own quality list: this one is for a machine without it
-    { name: "Download audio from clipboard link", sub: "yt-dlp, as mp3, into ~/Downloads", glyph: "󰎆", key: "loom:audio", run: grab(["audio"]) },
-    { name: "Send files", sub: "To another computer with croc; Shift+Enter in Files sends the file picked there", glyph: "󰒖", key: "loom:send", run: grab(["send"]) }
+    { name: "Download audio from clipboard link", sub: "yt-dlp, as mp3, into ~/Downloads", glyph: "󰎆", key: "loom:audio", run: grab("audio") },
+    { name: "Send files", sub: "To another computer with croc; Shift+Enter in Files sends the file picked there", glyph: "󰒖", key: "loom:send", run: grab("send") }
   ].concat([100, 90, 80, 70, 60].map(n => ({ name: "Window opacity " + n + "%", sub: "Every window of the focused app (Settings > Windows)",
     glyph: "󰂵", key: "loom:opacity" + n, run: () => Session.setFocusedOpacity(n) })))
 
@@ -65,7 +65,7 @@ Overlay {
         + 'if [ -n "$c" ]; then tmux switch-client -c "$c" -t "$1"; else exec "$2" tmux attach -t "$1"; fi', "sh", n, win.term]) }))
     if (mode === "files")
       return lines.map(f => ({ name: f.slice(f.lastIndexOf("/") + 1), detail: f.slice(0, f.lastIndexOf("/")).replace(Quickshell.env("HOME"), "~"),
-        glyph: "󰈔", run: () => Quickshell.execDetached(["xdg-open", f]), send: grab(["send", f]) }))
+        glyph: "󰈔", run: () => Quickshell.execDetached(["xdg-open", f]), send: grab("send", f) }))
     return []
   }
   property string hoveredMode: ""
@@ -76,7 +76,7 @@ Overlay {
   readonly property string link: mode === "apps" ? Link.link(search.text) : ""
   readonly property var linkItems: link === "" ? [] : (link.startsWith("magnet:") ? [] : [
     { name: "Open in browser", sub: link, glyph: "󰖟", run: () => Quickshell.execDetached(["xdg-open", link]) }
-  ]).concat([{ name: "Download with anpan", sub: link + (anpan ? "" : "   (yt-dlp: anpan is not installed)"), glyph: "󰇚", run: grab(["link", link]) }])
+  ]).concat([{ name: "Download with anpan", sub: link + (anpan ? "" : "   (yt-dlp: anpan is not installed)"), glyph: "󰇚", run: grab("link", link) }])
   // "?words" searches the web, nothing else listed; text that matches nothing offers it too
   readonly property bool asked: mode === "apps" && search.text.startsWith("?")
   readonly property string query: (asked ? search.text.slice(1) : search.text).trim()

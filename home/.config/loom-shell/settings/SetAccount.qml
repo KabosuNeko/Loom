@@ -79,7 +79,7 @@ ColumnLayout {
   Setting {
     label: "Password"
     hint: "passwd asks for the old one and the new one in a terminal"
-    Button { text: "Change…"; onClicked: Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/loom-term", "-t", "Password", "sh", "-c", 'passwd; printf "\\nPress Enter to close. "; read -r _']) }
+    Button { text: "Change…"; onClicked: Session.bin("loom-term", "-t", "Password", "sh", "-c", 'passwd; printf "\\nPress Enter to close. "; read -r _') }
   }
   Item { Layout.fillHeight: true }
 }
