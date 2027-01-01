@@ -1,15 +1,11 @@
 import QtQuick
 import Quickshell
+import qs.components
 import qs.services
 
 // Click a pixel: its hex goes to the clipboard and a notification
-PanelWindow {
+Overlay {
   id: win
-
-  anchors { top: true; bottom: true; left: true; right: true }
-  exclusionMode: ExclusionMode.Ignore
-  color: "transparent"
-  focusable: true
 
   Item {
     anchors.fill: parent

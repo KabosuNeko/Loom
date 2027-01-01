@@ -26,7 +26,7 @@ home/                 stowed into ~ (stow --restow --no-folding -t ~ home); ~/.c
   .config/loom-shell/ the shell; QML imports a folder as `import qs.<folder>`
     shell.qml         the bar per screen, panel loaders, every IPC target
     services/         singletons, no UI (Settings, Theme, Scheme, Session, Panels, Dwm, ...)
-    components/       shared controls (T, Button, Toggle, Slider, Range, Select, Field, Setting, Rail, Press, ...)
+    components/       shared controls (T, Button, Toggle, Slider, Range, Select, Field, Setting, Rail, Press, Overlay, ...)
     bar/ windows/     the bar; top-level panels and popups
     controlcenter/    Cc<Name>.qml pages, loaded by file name (some reused in Settings)
     settings/         Set<Name>.qml pages, loaded by file name

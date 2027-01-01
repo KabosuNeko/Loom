@@ -38,7 +38,7 @@ FloatingWindow {
   property bool focusable
 }
 QML
-sed -i 's/^import Quickshell$/&\nimport qs.fake as Fake/; s/^PanelWindow {/Fake.PanelWindow {/' "$t/cfg/windows/Picker.qml" "$t/cfg/windows/QrPopup.qml"
+sed -i 's/^import Quickshell$/&\nimport qs.fake as Fake/; s/^PanelWindow {/Fake.PanelWindow {/' "$t/cfg/components/Overlay.qml"
 cat > "$t/cfg/fake/Networking.qml" <<'QML'
 pragma Singleton
 import QtQuick

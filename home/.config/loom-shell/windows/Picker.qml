@@ -12,7 +12,7 @@ import qs.services
 
 // One searchable list for apps (and Loom's tools, and a calculator), open windows, files, clipboard history,
 // ~/Projects, tmux sessions and keybinds: type to filter, Up/Down to pick, Enter to run
-PanelWindow {
+Overlay {
   id: win
 
   readonly property string mode: Panels.picker
@@ -115,10 +115,7 @@ PanelWindow {
     item.run()
   }
 
-  anchors { top: true; bottom: true; left: true; right: true }
-  exclusionMode: ExclusionMode.Ignore
-  color: "transparent"
-  focusable: true
+  onDismissed: Panels.picker = ""
 
   // run per mode, not bound to it: switching between two listed modes must run the new one's command
   Component.onCompleted: fetch()
@@ -174,10 +171,8 @@ PanelWindow {
     }
   }
 
-  MouseArea { anchors.fill: parent; onClicked: Panels.picker = "" }
-
   // the search field takes the bar's centre (the bar fades its own out), the list drops under the bar
-  Rectangle {
+  PanelBox {
     id: field
     transform: Appear { target: field }
     x: Math.round((parent.width - width) / 2)
@@ -185,11 +180,6 @@ PanelWindow {
     // one width for every mode: a mode switch must not make the panel jump
     width: Settings.s.launcherWidth
     height: Theme.pillHeight
-    color: Theme.panel
-    radius: Theme.radius
-    border.color: Theme.edge
-
-    MouseArea { anchors.fill: parent }
 
     RowLayout {
       anchors { fill: parent; leftMargin: 4; rightMargin: 10 }
@@ -265,7 +255,7 @@ PanelWindow {
     }
   }
 
-  Rectangle {
+  PanelBox {
     id: panel
     transform: Appear { target: panel }
     x: field.x
@@ -274,11 +264,6 @@ PanelWindow {
     // as tall as its rows, up to 9 of them, easing to a new count of rows
     height: Math.min(9 * 42, Math.max(40, list.contentHeight)) + keys.height + 28
     Behavior on height { enabled: !Settings.s.reduceMotion; NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
-    color: Theme.panel
-    radius: Theme.radius
-    border.color: Theme.edge
-
-    MouseArea { anchors.fill: parent }
 
     T {
       anchors.centerIn: list

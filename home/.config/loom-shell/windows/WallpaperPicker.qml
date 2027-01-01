@@ -1,13 +1,12 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 import Qt.labs.folderlistmodel
 import qs.components
 import qs.services
 
 // Super+Ctrl+W: a strip of wallpapers along the bottom, the chosen one large in the middle.
 // Left/Right browse and set it as browsing pauses, Enter keeps it, typing filters, Esc puts the old one back.
-PanelWindow {
+Overlay {
   id: win
 
   property string filter: ""
@@ -30,14 +29,9 @@ PanelWindow {
     close()
   }
 
-  anchors { top: true; bottom: true; left: true; right: true }
-  exclusionMode: ExclusionMode.Ignore
-  color: "transparent"
-  focusable: true
+  onDismissed: win.close()
 
   Component.onCompleted: { was = Wallpaper.current; Wallpaper.makeThumbs() }
-
-  MouseArea { anchors.fill: parent; onClicked: win.close() }
 
   FolderListModel {
     id: folder
@@ -61,16 +55,11 @@ PanelWindow {
     onTriggered: if (strip.currentIndex >= 0) Wallpaper.apply(folder.get(strip.currentIndex, "filePath"))
   }
 
-  Rectangle {
+  PanelBox {
     id: panel
     transform: Appear { target: panel; from: 8; shown: Panels.wallpaperOpen }
     anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 24 }
     height: 300
-    radius: Theme.radius
-    color: Theme.panel
-    border.color: Theme.edge
-
-    MouseArea { anchors.fill: parent }
 
     ColumnLayout {
       anchors { fill: parent; margins: 14 }

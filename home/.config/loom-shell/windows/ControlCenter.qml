@@ -1,12 +1,11 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 import "../lib/nav.js" as Nav
 import qs.components
 import qs.services
 
 // Drop-down control center: a rail of page icons, one page loaded at a time, as tall as it needs
-PanelWindow {
+Overlay {
   id: win
 
   readonly property var pages: [
@@ -24,29 +23,18 @@ PanelWindow {
   readonly property var page: pages.find(p => p.id === Panels.ccPage) ?? pages[0]
   function step(d) { Panels.ccPage = pages[(pages.indexOf(page) + d + pages.length) % pages.length].id }
 
-  anchors { top: true; bottom: true; left: true; right: true }
-  exclusionMode: ExclusionMode.Ignore
-  color: "transparent"
-  focusable: true
+  onDismissed: Panels.ccOpen = false
 
   Component.onCompleted: SysInfo.refresh()
 
-  // a click anywhere outside the panel closes it
-  MouseArea { anchors.fill: parent; onClicked: Panels.ccOpen = false }
-
   // the page's name and buttons take the bar's centre (the bar fades its own out), as the launcher's search does
-  Rectangle {
+  PanelBox {
     id: title
     transform: Appear { target: title; shown: Panels.ccOpen }
     x: panel.x
     y: Math.round((Theme.barHeight - height) / 2)
     width: panel.width
     height: Theme.pillHeight
-    color: Theme.panel
-    radius: Theme.radius
-    border.color: Theme.edge
-
-    MouseArea { anchors.fill: parent }
 
     RowLayout {
       anchors { fill: parent; leftMargin: 10; rightMargin: 2 }
@@ -67,7 +55,7 @@ PanelWindow {
     }
   }
 
-  Rectangle {
+  PanelBox {
     id: panel
     transform: Appear { target: panel; shown: Panels.ccOpen }
     x: Math.round((parent.width - width) / 2)
@@ -76,13 +64,8 @@ PanelWindow {
     height: Math.min(560, Math.max(rail.implicitHeight, body.item?.implicitHeight ?? 0) + 20)
     // a page of another height grows or shrinks to it rather than jumping
     Behavior on height { enabled: !Settings.s.reduceMotion; NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-    color: Theme.panel
-    radius: Theme.radius
-    border.color: Theme.edge
     focus: true
     Keys.onPressed: e => e.accepted = Nav.key(e.key, e.modifiers, panel, body, Window.activeFocusItem, win.step, () => Panels.ccOpen = false)
-
-    MouseArea { anchors.fill: parent }
 
     RowLayout {
       anchors.fill: parent
