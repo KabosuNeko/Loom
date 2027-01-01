@@ -244,6 +244,7 @@ password and Caps Lock warnings, Reboot and Shutdown buttons, in the palette's c
 [Quickshell](https://quickshell.org) and its fork [dux-qt-runtime](https://github.com/duxlabs-dev/dux-qt-runtime)
 for the shell; [pywal16](https://github.com/eylles/pywal16) and
 [pywalfox](https://github.com/Frewacom/pywalfox) for the colours; [Reversal](https://github.com/yeyushengfan258/Reversal-icon-theme) for the icons; [XLibre](https://github.com/X11Libre/xserver) for X11.
+On Wayland instead? [Ringo](https://github.com/KabosuNeko/Ringo) is the same idea on niri, with one island for a bar.
 
 ## Hacking
 
