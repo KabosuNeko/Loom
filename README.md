@@ -195,6 +195,7 @@ A Firefox profile's own `userChrome.css` was kept as `.bak` next to it; rename i
 | **pywal16** | Palette from the wallpaper, and templates for GTK, Qt, nvim, btop, Equicord |
 | **kitty** | Terminal, one process for every window |
 | **fish** | Shell, with short commands that expand as you type: `i` install, `r` remove, `s` search, `u` update, `cl` clean up, `gcl` clone, `v` nvim |
+| **fastfetch** | System summary, with the loom of the logo |
 | **fcitx5, touchegg** | Input methods, touchpad gestures |
 
 Memory (RSS) in use: dwm 11 MiB, loom-shell about 120 MiB once every panel has been opened, picom about 70 MiB.
